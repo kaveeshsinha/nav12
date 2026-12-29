@@ -1,0 +1,70 @@
+{
+  "ferrari": {
+    "hero": "ferrari-250-gto",
+    "hero_year": 1962,
+    "description": "Follow Ferrari from the first run of the 125 S to the 296 GTB. Explore five cars from Maranello and see how a front-mounted V12 and a mid-mounted hybrid V6 deliver their power.",
+    "milestones": [
+      {
+        "year": 1947,
+        "model": "125 S",
+        "title": "The first drive",
+        "text": "On 12 March, Enzo Ferrari took a bare chassis out on the road from Maranello. It still needed bodywork, but its 1.5-litre V12 was ready. The first car to carry his name was on its way.",
+        "image": "ferrari-125-s",
+        "caption": "125 S re-creation, Salon Privé, 2022",
+        "source": "https://www.ferrari.com/en-EN/history/moments/1947/first-victory"
+      },
+      {
+        "year": 1962,
+        "model": "250 GTO",
+        "title": "A winning debut",
+        "text": "A long, low nose tucked the three-litre V12 out of the wind. At its first race, the 12 Hours of Sebring, the 250 GTO won the GT class and finished second overall.",
+        "image": "ferrari-250-gto-rear",
+        "caption": "250 GTO, Goodwood, 2017",
+        "source": "https://www.ferrari.com/en-EN/history/moments/1962/masterpiece"
+      },
+      {
+        "year": 1987,
+        "model": "F40",
+        "title": "Forty years in red",
+        "text": "For its 40th anniversary, Ferrari put a twin-turbo V8 behind the seats and wrapped it in lightweight composite bodywork. Look through the slotted rear screen and you can see the engine.",
+        "image": "ferrari-f40",
+        "caption": "F40, Newport Beach, 2014",
+        "source": "https://www.ferrari.com/en-EN/auto/f40"
+      },
+      {
+        "year": 2017,
+        "model": "812 Superfast",
+        "title": "Seventy years of V12s",
+        "text": "The 812 returned to a familiar shape. A long bonnet stretches ahead of a cabin set far back. Under it, a 6.5-litre V12 reaches 800 PS at 8,500 rpm without a turbocharger.",
+        "image": "ferrari-812-superfast-front",
+        "caption": "812 Superfast",
+        "source": "https://www.ferrari.com/en-EN/auto/812-superfast"
+      },
+      {
+        "year": 2021,
+        "model": "296 GTB",
+        "title": "An electric departure",
+        "text": "The 296 can ease out of the garage on electric power alone. Behind the seats, a twin-turbo V6 joins the electric motor to send up to 830 PS to the rear wheels in Qualify mode.",
+        "image": "ferrari-296-gtb-rear",
+        "caption": "296 GTB",
+        "source": "https://www.ferrari.com/en-EN/auto/296-gtb"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "ferrari-812-superfast",
+        "title": "Twelve up front.",
+        "text": "The 812 carries its V12 just behind the front axle. A shaft runs beneath the cabin to the gearbox at the rear, spreading the weight between the two ends of the car.",
+        "guide": "na-v12",
+        "source": "https://cdn.ferrari.com/cms/network/media/pdf/cs_ferrari_812_superfast_gbr.pdf"
+      },
+      {
+        "car": "ferrari-296-gtb",
+        "title": "Six behind you.",
+        "text": "In the 296, the two banks of three cylinders open out to 120 degrees to make room for the turbos. A single electric motor sits between the V6 and the gearbox, adding torque as you press the pedal.",
+        "guide": "v6",
+        "source": "https://cdn.ferrari.com/cms/network/media/pdf/CS_296_GTB_final_gbr.pdf"
+      }
+    ]
+  }
+}

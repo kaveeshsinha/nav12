@@ -7,6 +7,7 @@ from flask import Blueprint, abort, render_template, request
 CATALOGUE_DIR = Path(__file__).resolve().parent / 'catalogue'
 DATA = json.loads((CATALOGUE_DIR / 'vehicles.json').read_text())
 ASSETS = json.loads((CATALOGUE_DIR / 'assets.json').read_text())
+BRAND_STORIES = json.loads((CATALOGUE_DIR / 'brand_stories.json').read_text())
 ENGINES = {engine['slug']: engine for engine in json.loads((CATALOGUE_DIR / 'engines.json').read_text())}
 BRANDS = {brand['slug']: brand for brand in DATA['brands']}
 CARS = {car['slug']: car for car in DATA['cars']}
@@ -135,7 +136,9 @@ def register_collection(app, login_required=None):
         brand = BRANDS.get(brand_slug)
         if brand is None:
             abort(404)
-        return render_template('collection/brand.html', title=brand['name'], brand=brand,
+        story = BRAND_STORIES.get(brand_slug)
+        template = 'collection/brand_story.html' if story else 'collection/brand.html'
+        return render_template(template, title=brand['name'], brand=brand, story=story,
                                cars=BY_BRAND[brand_slug], featured=BY_BRAND[brand_slug][0])
 
     @catalogue.get('/cars/<car_slug>')

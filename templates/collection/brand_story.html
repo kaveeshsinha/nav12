@@ -1,0 +1,155 @@
+{% extends 'collection/base.html' %}
+{% block body_class %}collection-page marque{% endblock %}
+{% block meta_description %}{{ story.description }}{% endblock %}
+{% block head_extra %}
+{{ super() }}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/brand_story.css') }}">
+{% endblock %}
+
+{% macro controls(noun) -%}
+<div class="ms-controls" hidden>
+  <button type="button" data-step="-1" aria-label="Previous {{ noun }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+  <button type="button" data-step="1" aria-label="Next {{ noun }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+</div>
+{%- endmacro %}
+
+{% block content %}
+{% set lead = gallery_assets[story.hero] %}
+<a class="nv-skip" href="#gallery-content">Skip to the brand story</a>
+<article id="gallery-content">
+  <header class="ms-hero" id="overview">
+    <picture class="ms-backdrop">
+      <source type="image/webp" sizes="(max-aspect-ratio: 5/4) 140vw, 100vw"
+        srcset="{% for size in [480, 960, 1600, 2560] %}{{ url_for('static', filename=lead.file ~ '-' ~ size ~ '.webp') }} {{ size }}w{% if not loop.last %}, {% endif %}{% endfor %}">
+      <img src="{{ url_for('static', filename=lead.file ~ '-1600.jpg') }}" alt="{{ lead.alt }}" width="{{ lead.width }}" height="{{ lead.height }}" fetchpriority="high">
+    </picture>
+    <nav class="nv-path-line" aria-label="Breadcrumb">
+      {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
+      <span aria-hidden="true">/</span><a href="{{ url_for('collection.index') }}">Collection</a>
+      <span aria-hidden="true">/</span><span aria-current="page">{{ brand.name }}</span>
+    </nav>
+    <div class="ms-title">
+      <p>{{ brand.origin }} <span>·</span> Since {{ story.milestones[0].year }}</p>
+      <h1>{{ brand.name }}</h1>
+    </div>
+    <div class="ms-hero-links">
+      <a href="#history" class="ms-start"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></span>Explore the story</a>
+      <a href="#year-{{ story.hero_year }}" class="ms-subject">{{ story.hero_year }} <span>/</span> {{ lead.depicted_model }} {{ arrow() }}</a>
+    </div>
+  </header>
+  <nav class="ms-nav" aria-label="{{ brand.name }} chapters">
+    <a href="#overview">{{ brand.name }}</a>
+    <a href="#history">History</a>
+    <a href="#engineering">Engineering</a>
+    <a href="#models">Models</a>
+  </nav>
+
+  <section class="ms-history ms-section" id="history" aria-labelledby="ms-history-title" data-switcher>
+    <div class="ms-heading" data-enter>
+      <div><p class="ms-eyebrow">01 &nbsp; / &nbsp; Heritage</p><h2 id="ms-history-title">A history in five cars.</h2></div>
+      {{ controls('milestone') }}
+    </div>
+    <div class="ms-years" data-tabs aria-label="Milestone year" hidden>
+      {% for entry in story.milestones %}
+      <button type="button" aria-controls="year-{{ entry.year }}">{{ entry.year }}</button>
+      {% endfor %}
+    </div>
+    <div class="ms-panels">
+      {% for entry in story.milestones %}
+      <div class="ms-era" id="year-{{ entry.year }}" data-panel>
+        <figure>
+          {{ photo(brand, gallery_assets, asset_id=entry.image, sizes='(max-width: 800px) 90vw, 52vw') }}
+          <figcaption><a href="{{ url_for('collection.credits') }}#{{ entry.image }}">{{ entry.caption }} {{ arrow() }}</a></figcaption>
+        </figure>
+        <div>
+          <p class="ms-eyebrow">{{ entry.year }} &nbsp; / &nbsp; {{ entry.title }}</p>
+          <h3>{{ entry.model }}</h3>
+          <p class="ms-copy">{{ entry.text }}</p>
+          <a class="ms-link" href="{{ entry.source }}" target="_blank" rel="noopener noreferrer">Ferrari archive {{ arrow() }}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if brand_quote %}
+  <figure class="ms-quote">
+    <div data-enter>
+      <blockquote cite="{{ brand_quote.source }}">“{{ brand_quote.text }}”</blockquote>
+      <figcaption>
+        <a href="{{ brand_quote.source }}" target="_blank" rel="noopener noreferrer">{{ brand_quote.speaker }} {{ arrow() }}</a>
+        <a href="{{ url_for('quotes_page', brand=brand.slug) }}">More {{ brand.name }} quotes</a>
+      </figcaption>
+    </div>
+  </figure>
+  {% endif %}
+
+  <section class="ms-section ms-engineering" id="engineering" data-switcher aria-labelledby="ms-engineering-title">
+    <div class="ms-heading" data-enter>
+      <div><p class="ms-eyebrow">02 &nbsp; / &nbsp; Engineering</p><h2 id="ms-engineering-title">Where the power sits.</h2></div>
+      <div class="ms-select" data-tabs aria-label="Engine layout" hidden>
+        {% for layout in story.engineering %}
+        <button type="button" aria-controls="layout-{{ layout.car }}">{{ gallery_cars[layout.car].name }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="ms-panels">
+      {% for layout in story.engineering %}
+      {% set car = gallery_cars[layout.car] %}
+      <div class="ms-layout" id="layout-{{ layout.car }}" data-panel>
+        <figure>
+          {% include 'collection/powertrain.svg.html' %}
+          <figcaption><span>Engine</span>{% if car.powertrain == 'Plug-in hybrid' %}<span>Electric motor</span>{% endif %}<small>Layout illustration</small></figcaption>
+        </figure>
+        <div>
+          <p class="ms-eyebrow">{{ car.name }}</p>
+          <h3>{{ layout.title }}</h3>
+          <p class="ms-copy">{{ layout.text }}</p>
+          <div class="ms-links">
+            <a class="ms-link" href="{{ url_for('collection.engine', engine_slug=layout.guide) }}">{{ engine_types[layout.guide].short_name }} guide {{ arrow() }}</a>
+            <a class="ms-link" href="{{ layout.source }}" rel="noopener noreferrer" target="_blank">Technical sheet (PDF) {{ arrow() }}</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="ms-section ms-models" id="models" aria-labelledby="ms-model-title">
+    <div class="ms-heading" data-enter>
+      <div><p class="ms-eyebrow">03 &nbsp; / &nbsp; The collection</p><h2 id="ms-model-title">Choose your {{ brand.name }}.</h2></div>
+      <a class="ms-link" href="{{ url_for('collection.index') }}">All marques {{ arrow() }}</a>
+    </div>
+    <div class="ms-pair">
+      {% for car in cars %}
+      <article class="ms-model" data-enter>
+        <div class="ms-gallery" role="group" aria-label="{{ car.name }} photographs">
+          {% for image in car.images %}
+          <a class="ms-angle" href="{{ url_for('collection.car', car_slug=car.slug) }}" {% if not loop.first %}hidden{% endif %}>
+            {{ photo(car, gallery_assets, asset_id=image, sizes='(max-width: 800px) 90vw, 43vw') }}
+          </a>
+          {% endfor %}
+          <div class="ms-counter" aria-live="polite" aria-atomic="true" hidden></div>
+          {{ controls(car.name ~ ' photograph') }}
+        </div>
+        <a class="nv-card-link" href="{{ url_for('collection.car', car_slug=car.slug) }}">
+          <p class="ms-eyebrow">{{ car.year }} &nbsp; / &nbsp; {{ car.character }}</p>
+          <h3>{{ car.name }} {{ arrow() }}</h3>
+          <p>{{ car.engine }}</p>
+        </a>
+        {% include 'garage/favourite.html' %}
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  <div class="ms-end">
+    {{ explore_nav('nav') }}
+    <a class="ms-link" href="{{ url_for('collection.credits') }}#{{ story.hero }}">Photography credits {{ arrow() }}</a>
+  </div>
+</article>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script defer src="{{ url_for('static', filename='collection/brand_story.js') }}"></script>
+{% endblock %}

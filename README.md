@@ -12,7 +12,9 @@ For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up**
 
 The Ferrari 812 Superfast feature at `/cars/ferrari-812-superfast` includes a full-screen gallery with swipe, arrow-key navigation and zoom. It respects reduced motion, and the photographs link to JPEGs when JavaScript is disabled. Catalogue cards load their second angle on hover or keyboard focus.
 
-Sources, creators, licences and editing notes for the 98 photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
+The Ferrari brand feature at `/brands/ferrari` pairs an interactive history with a verified founder quote, engine layout illustrations and two model galleries. Select a year with the arrow keys or swipe a photograph to move through the timeline. All milestones and engine layouts remain readable without JavaScript. The feature respects reduced motion. Editorial data lives in `catalogue/brand_stories.json`. Brands without a story keep the standard page.
+
+Sources, creators, licences and editing notes for 98 model photographs and four Ferrari history photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
 
 ## My Garage and favourites
 
