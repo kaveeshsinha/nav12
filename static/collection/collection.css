@@ -860,3 +860,46 @@
 .nv-credit-photo {display:block;max-width:100%;border-radius:12px;margin:12px 0 24px}
 .nv-credit .nv-spec-table dd {overflow-wrap:anywhere}
 @media (max-width:680px) {.nv-credit {scroll-margin-top:160px}}
+
+/* Links between a model, its engine guides and the next cars to explore. */
+.nv-engine-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.nv-engine-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 15px;
+  border: 1px solid var(--nv-line);
+  border-radius: 24px;
+  background: #ffffff06;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.25;
+  transition: background var(--nv-fast), border-color var(--nv-fast);
+}
+.nv-engine-links a span { color: var(--nv-muted); font-size: 12px; font-weight: 400; white-space: nowrap; }
+.nv-engine-links a svg { flex: none; color: var(--nv-red); }
+.nv-engine-links a:is(:hover, :focus-visible) { background: #ffffff12; border-color: #ffffff6b; }
+.nv-card-link { position: relative; }
+.nv-match-reason {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  max-width: calc(100% - 28px);
+  padding: 8px 13px;
+  border: 1px solid #ffffff30;
+  border-radius: 18px;
+  background: #090b0dd9;
+  color: white;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+@media (min-width: 769px) {
+  .nv-brand-models { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

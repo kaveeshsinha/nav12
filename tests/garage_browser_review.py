@@ -64,12 +64,17 @@ def run():
                 page.locator(f'form[action="/garage/add/{slug}"] button').click()
                 expect(page.locator(f'form[action="/garage/remove/{slug}"] button')).to_contain_text('Saved to favourites')
             page.goto(base + '/collection?brand=bmw')
-            page.locator('.nv-favourite-button').first.click()
+            expect(page.locator('.nv-card')).to_have_count(2)
+            m3 = page.locator('.nv-card:has(.nv-card-link[href="/cars/bmw-m3-e30"]) .nv-favourite-button')
+            m4 = page.locator('.nv-card:has(.nv-card-link[href="/cars/bmw-m4-competition"]) .nv-favourite-button')
+            m3.click()
             assert 'brand=bmw' in page.url
-            expect(page.locator('.nv-favourite-button').first).to_contain_text('Saved to favourites')
-            page.locator('.nv-favourite-button').first.click()
+            expect(m3).to_contain_text('Saved to favourites')
+            expect(m4).to_contain_text('Save to favourites')
+            m3.click()
             assert 'brand=bmw' in page.url
-            expect(page.locator('.nv-favourite-button').first).to_contain_text('Save to favourites')
+            expect(m3).to_contain_text('Save to favourites')
+            expect(m4).to_contain_text('Save to favourites')
             page.goto(base + '/garage')
             expect(page.locator('.nv-garage-card')).to_have_count(3)
             # A full-page capture alone does not reliably load lazy pictures.

@@ -9,7 +9,7 @@
     </div>
     <a class="nv-garage-browse" href="{{ url_for('garage.index') }}"><span aria-hidden="true">←</span> Back to My Garage</a>
   </header>
-  <p class="nv-garage-compare-note" id="compare-note">Manufacturer figures for the listed reference variants. PS is metric horsepower; hybrid power is combined system output. Unverified figures stay marked. Scroll the table sideways on smaller screens.</p>
+  <p class="nv-garage-compare-note" id="compare-note">Manufacturer figures for the listed reference variants. PS is metric horsepower. Plug-in hybrids show combined output. The mild hybrid shows engine output. Unverified figures stay marked. Scroll the table sideways on smaller screens.</p>
   <div class="nv-garage-table-scroll" role="region" aria-label="Saved car specification comparison" aria-describedby="compare-note" tabindex="0">
     <table class="nv-garage-table">
       <caption class="nv-sr-only">Comparison of {{ compare_cars|length }} cars saved in your garage</caption>
@@ -39,7 +39,7 @@
         {% for label, key in [('Transmission', 'transmission'), ('Driven wheels', 'drive'), ('Market / reference', 'market')] %}
         <tr><th scope="row">{{ label }}</th>{% for car in compare_cars %}<td>{{ car[key] }}</td>{% endfor %}</tr>
         {% endfor %}
-        <tr><th scope="row">Specification source</th>{% for car in compare_cars %}<td><a class="nv-garage-source" href="{{ car.source }}" target="_blank" rel="noopener noreferrer">Manufacturer source <span aria-hidden="true">↗</span><span class="nv-sr-only"> for {{ car.name }} (opens a new tab)</span></a><small>Checked {{ car.verified }}</small></td>{% endfor %}</tr>
+        <tr><th scope="row">Specification source</th>{% for car in compare_cars %}<td><a class="nv-garage-source" href="{{ car.source }}" target="_blank" rel="noopener noreferrer">Specification source <span aria-hidden="true">↗</span><span class="nv-sr-only"> for {{ car.name }} (opens a new tab)</span></a><small>Checked {{ car.verified }}</small></td>{% endfor %}</tr>
       </tbody>
     </table>
   </div>

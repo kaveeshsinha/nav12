@@ -1,5 +1,6 @@
 """Read-only vehicle catalogue, independent of account storage."""
 import json
+from collections import Counter
 from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 
@@ -21,8 +22,61 @@ CHARACTERS = {
 }
 POWERTRAINS = {
     'Petrol': 'Combustion power, in very different forms.',
+    'Mild hybrid': 'An electric system supports the engine and recovers energy under braking.',
     'Plug-in hybrid': 'A combustion engine, electric motors and a rechargeable battery.',
 }
+
+
+# Reverse the existing guide membership so filtering and model links always agree.
+GUIDES_BY_CAR = {slug: [] for slug in CARS}
+for guide_slug, models in BY_ENGINE.items():
+    for model in models:
+        GUIDES_BY_CAR[model['slug']].append(guide_slug)
+
+
+def related_guides(slug):
+    """Rank other guides by how many cars they share with this guide."""
+    overlap = Counter(other for car in BY_ENGINE[slug]
+                      for other in GUIDES_BY_CAR[car['slug']] if other != slug)
+    return [ENGINES[key] for key, _ in overlap.most_common(3)]
+
+
+def recommendations(car):
+    """Offer three different paths out of a model page, with an explicit reason."""
+    def rank(other):
+        return (other['engine_layout'] != car['engine_layout'],
+                other['induction'] != car['induction'],
+                other['character'] != car['character'],
+                other['body'] != car['body'],
+                abs(other['year'] - car['year']), other['slug'])
+
+    candidates = sorted((other for other in CARS.values() if other['slug'] != car['slug']),
+                        key=rank)
+    chosen = []
+
+    def select(matches, reason):
+        if len(chosen) == 3:
+            return False
+        for index, other in enumerate(candidates):
+            if matches(other):
+                chosen.append((candidates.pop(index), reason))
+                return True
+        return False
+
+    layout = ENGINES[car['engine_layout']]['short_name']
+    induction = ENGINES[car['induction']]['short_name']
+    marque = BRANDS[car['brand']]['name']
+    # Leave siblings available for the marque slot even when they share an engine.
+    select(lambda other: other['brand'] != car['brand']
+           and other['engine_layout'] == car['engine_layout'], f'Same layout · {layout}')
+    select(lambda other: other['brand'] == car['brand'], f'Also from {marque}')
+    same_type = select(lambda other: other['character'] == car['character']
+                       and other['body'] == car['body'], f'{car["character"]} · {car["body"]}')
+    if not same_type:
+        select(lambda other: other['character'] == car['character'], f'Same character · {car["character"]}')
+    select(lambda other: other['induction'] == car['induction'], f'Same induction · {induction}')
+    select(lambda other: other['body'] == car['body'], f'Same body style · {car["body"]}')
+    return chosen
 
 
 def register_collection(app, login_required=None):
@@ -74,7 +128,7 @@ def register_collection(app, login_required=None):
         if engine is None:
             abort(404)
         return render_template('collection/engine.html', title=engine['name'], engine=engine,
-                               cars=BY_ENGINE[engine_slug])
+                               cars=BY_ENGINE[engine_slug], related_engines=related_guides(engine_slug))
 
     @catalogue.get('/brands/<brand_slug>')
     def brand(brand_slug):
@@ -89,17 +143,10 @@ def register_collection(app, login_required=None):
         car = CARS.get(car_slug)
         if car is None:
             abort(404)
-        if car_slug == 'ferrari-812-superfast':
-            template = 'collection/superfast.html'
-            # A second V12, another grand tourer and a high-revving flat-six.
-            related = [CARS[slug] for slug in ('lamborghini-revuelto', 'aston-martin-db12', 'porsche-911-gt3')]
-        else:
-            template = 'collection/car.html'
-            related = sorted((c for c in CARS.values() if c['slug'] != car_slug),
-                             key=lambda c: (c['character'] != car['character'],
-                                            c['brand'] != car['brand']))[:3]
+        template = 'collection/superfast.html' if car_slug == 'ferrari-812-superfast' else 'collection/car.html'
         return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
-                               car=car, brand=BRANDS[car['brand']], related=related)
+                               car=car, brand=BRANDS[car['brand']], related=recommendations(car),
+                               guides=[ENGINES[key] for key in GUIDES_BY_CAR[car_slug]])
 
     @catalogue.get('/collection/credits')
     def credits():

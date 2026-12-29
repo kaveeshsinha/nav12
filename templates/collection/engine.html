@@ -8,5 +8,14 @@
 {% if cars %}<div class="nv-grid">{% for car in cars %}{{ card(car, gallery_brands, gallery_assets) }}{% endfor %}</div><a class="nv-text-link" href="{{ url_for('collection.index', engine=engine.slug) }}#catalogue">Filter these cars by brand or character <span aria-hidden="true">→</span></a>
 {% else %}<div class="nv-empty"><p class="nv-kicker">The guide keeps going</p><h3>No matching cars in this collection yet.</h3><p>You can still explore the engineering above, or discover the engine types in our current selection.</p><a class="nv-button" href="{{ url_for('collection.engines') }}">Browse engine types <span aria-hidden="true">→</span></a></div>{% endif %}
 </section>
-<div class="nv-engine-next"><div><p class="nv-kicker">Keep exploring</p><h2>Follow a different rhythm.</h2></div><div>{% for slug in ['na-v12', 'v8', 'flat-six', 'turbocharged'] if slug != engine.slug %}<a href="{{ url_for('collection.engine', engine_slug=slug) }}">{{ engine_types[slug].short_name }} {{ arrow() }}</a>{% endfor %}</div></div>
+{% if related_engines %}
+<div class="nv-engine-next">
+  <div><p class="nv-kicker">Related guides</p><h2>More about these engines</h2></div>
+  <div>
+    {% for guide in related_engines %}
+    <a href="{{ url_for('collection.engine', engine_slug=guide.slug) }}">{{ guide.short_name }} {{ arrow() }}</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
 {% endblock %}
