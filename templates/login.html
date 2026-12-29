@@ -10,6 +10,7 @@
 
 <form method="post" action="{{ url_for('login') }}" class="account-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if auth_next %}<input type="hidden" name="next" value="{{ auth_next }}">{% endif %}
 
   <label for="username">Username</label>
   <input id="username" name="username" placeholder="Your username"
@@ -32,12 +33,9 @@
             title="Show password"
             hidden>
       <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
-        <!-- Headlight housing -->
         <path d="M19 7 C25 7 29 11 29 16
                  C29 21 25 25 19 25 Z"/>
-        <!-- Headlight lens -->
         <path d="M22 10 C25 13 25 19 22 22"/>
-        <!-- Light beams -->
         <g class="light-beams">
           <path d="M3 7 L14 10"/>
           <path d="M2 13 L14 14"/>
@@ -57,7 +55,7 @@
 
 <p class="switch">
   New to NaV12?
-  <a href="{{ url_for('signup') }}">Create an account</a>
+  <a href="{{ url_for('signup', next=auth_next) if auth_next else url_for('signup') }}">Create an account</a>
 </p>
 <div class="panel-foot">BUILT FOR PEOPLE WHO LOVE CARS.</div>
 {% endblock %}

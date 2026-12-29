@@ -4,31 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · NaV12</title>
+  <meta name="description" content="{% block meta_description %}NaV12: manufacturer-sourced car specifications, verified automotive founder quotes, an interactive V12 engine study, and your personal dream-car garage.{% endblock %}">
+  <meta property="og:title" content="{{ title }} · NaV12">
+  <meta property="og:description" content="Explore iconic performance machines, verified founder philosophy, and NaV12's interactive 65° V12 engine study.">
+  <meta property="og:type" content="website">
   {% include 'styles.html' %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='recovery.css') }}">{% endblock %}
   {% if session.get('username') %}<link rel="stylesheet" href="{{ url_for('static', filename='garage/garage.css') }}">{% endif %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <header class="site-header">
-      <a class="logo" href="{{ url_for('index') }}">NaV<span>12</span></a>
-    <nav aria-label="Main navigation">
-      <a class="engine-nav-link" href="{{ url_for('engine') }}" {% if request.endpoint == 'engine' %}aria-current="page"{% endif %}>Engine study</a>
-      {% if session.get('username') %}
-
-      <span class="member-tag">● DRIVER CONNECTED</span>
-      <a class="security-nav-link" href="{{ url_for('recovery.account_security') }}" {% if (request.endpoint or '') in ('recovery.account_security', 'recovery.change_password') %}aria-current="page"{% endif %}>Account security</a>
-
-      <a class="nv-garage-link" href="{{ url_for('garage.index') }}" {% if (request.endpoint or '').startswith('garage.') %}aria-current="page"{% endif %}>My Garage <span class="nv-garage-count">{{ garage_count }}</span></a>
-
-      <form method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="nav-button" type="submit">Log out</button>
-      </form>
-      {% else %}
-      <a href="{{ url_for('login') }}">Login</a>
-      <a class="nav-button" href="{{ url_for('signup') }}">Join the garage ↗</a>
-      {% endif %}
+    <a class="logo" href="{{ url_for('index') }}">NaV<span>12</span></a>
+    <nav class="site-nav-wrap" aria-label="Main navigation">
+      <div class="site-nav-primary">
+        {% if not session.get('username') %}
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Overview</a>
+        {% endif %}
+        <a href="{{ url_for('collection.index') }}" {% if (request.endpoint or '').startswith('collection.') %}aria-current="page"{% endif %}>Collection</a>
+        <a class="engine-nav-link" href="{{ url_for('engine') }}" {% if request.endpoint == 'engine' %}aria-current="page"{% endif %}>Engine study</a>
+        <a href="{{ url_for('quotes_page') }}" {% if request.endpoint == 'quotes_page' %}aria-current="page"{% endif %}>Quotes</a>
+      </div>
+      <div class="site-nav-account">
+        {% if session.get('username') %}
+        <span class="member-tag">● DRIVER CONNECTED</span>
+        <a class="security-nav-link" href="{{ url_for('recovery.account_security') }}" {% if (request.endpoint or '') in ('recovery.account_security', 'recovery.change_password') %}aria-current="page"{% endif %}>Account security</a>
+        <a class="nv-garage-link" href="{{ url_for('garage.index') }}" {% if (request.endpoint or '').startswith('garage.') %}aria-current="page"{% endif %}>My Garage <span class="nv-garage-count">{{ garage_count }}</span></a>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="nav-button" type="submit">Log out</button>
+        </form>
+        {% else %}
+        <a class="auth-pill auth-header-login" href="{{ url_for('login', next=auth_next) if auth_next else url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+          <span>Log in</span>
+        </a>
+        <a class="auth-pill auth-header-signup" href="{{ url_for('signup', next=auth_next) if auth_next else url_for('signup') }}" {% if request.endpoint == 'signup' %}aria-current="page"{% endif %}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.8"/><path d="M2.5 20a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/></svg>
+          <span>Sign up</span>
+        </a>
+        {% endif %}
+      </div>
     </nav>
   </header>
   <main id="main-content">

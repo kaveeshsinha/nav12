@@ -196,5 +196,86 @@ class NaV12Tests(unittest.TestCase):
         self.assertNotIn('USER_FILE', app.config)
         self.assertFalse((Path(_storage.name) / 'users.xlsx').exists())
 
+    def test_public_landing_page_header_and_member_redirect(self):
+        guest = self.client.get('/')
+        self.assertEqual(guest.status_code, 200)
+        self.assertIn("script-src 'none'", guest.headers['Content-Security-Policy'])
+        for expected in (b'auth-header-login', b'auth-header-signup', b'Log in', b'Sign up',
+                         b'Quote of the day', b'812 Superfast', b'911 GT3', b'Revuelto',
+                         b'The V12 engine study', b'Why join the garage', b'href="/quotes"'):
+            self.assertIn(expected, guest.data)
+        self.member()
+        member_root = self.client.get('/')
+        self.assertEqual(member_root.status_code, 302)
+        self.assertEqual(member_root.location, '/dashboard')
+
+    def test_verified_quotes_catalogue_daily_rotation_and_filtering(self):
+        from datetime import date
+        from quotes import ENRICHED_QUOTES, QUOTES, quote_of_the_day
+        self.assertGreaterEqual(len(QUOTES), 10)
+        for q in ENRICHED_QUOTES:
+            self.assertTrue(q['verified'])
+            self.assertTrue(q['source'].startswith('https://'), q['id'])
+            self.assertTrue(q['source_title'])
+            self.assertTrue(q['speaker'] and q['role'] and q['text'])
+            if q['brand'] is not None:
+                self.assertIn(q['brand'], BRANDS)
+            if q['car'] is not None:
+                self.assertIn(q['car'], CARS)
+            if q['photo'] is not None:
+                self.assertIn(q['photo'], ASSETS)
+        q1 = quote_of_the_day(date(2026, 12, 28))
+        q2 = quote_of_the_day(date(2026, 12, 29))
+        self.assertNotEqual(q1['id'], q2['id'])
+        all_resp = self.client.get('/quotes')
+        self.assertEqual(all_resp.status_code, 200)
+        self.assertIn("script-src 'none'", all_resp.headers['Content-Security-Policy'])
+        self.assertEqual(all_resp.data.count(b'<article class="nv-quote-card'), len(ENRICHED_QUOTES))
+        ferrari_resp = self.client.get('/quotes?brand=ferrari')
+        self.assertEqual(ferrari_resp.status_code, 200)
+        self.assertIn(b'Enzo Ferrari', ferrari_resp.data)
+        self.assertNotIn(b'Ferry Porsche', ferrari_resp.data)
+        heritage_resp = self.client.get('/quotes?brand=heritage')
+        self.assertEqual(heritage_resp.status_code, 200)
+        self.assertIn(b'Henry Ford', heritage_resp.data)
+        fallback_resp = self.client.get('/quotes?brand=not-a-brand')
+        self.assertEqual(fallback_resp.data.count(b'<article class="nv-quote-card'), len(ENRICHED_QUOTES))
+
+    def test_unified_auth_tabs_auto_login_on_signup_and_safe_next_redirects(self):
+        gated = self.client.get('/cars/ferrari-812-superfast')
+        self.assertEqual(gated.status_code, 302)
+        self.assertEqual(gated.location, '/login?next=/cars/ferrari-812-superfast')
+        login_page = self.client.get(gated.location)
+        self.assertEqual(login_page.status_code, 200)
+        self.assertIn(b'nv-auth-tabs', login_page.data)
+        self.assertIn(b'Back to home', login_page.data)
+        self.assertIn(b'/signup?next=/cars/ferrari-812-superfast', login_page.data)
+        signup_token = self.token('/signup?next=/cars/ferrari-812-superfast')
+        created = self.client.post('/signup', data={
+            'csrf_token': signup_token,
+            'username': 'InstantDriver',
+            'password': 'Instant-password-2026',
+            'next': '/cars/ferrari-812-superfast',
+        })
+        self.assertEqual(created.status_code, 302)
+        self.assertEqual(created.location, '/cars/ferrari-812-superfast')
+        # Signed in immediately after signup without a separate login POST.
+        self.assertEqual(self.client.get('/cars/ferrari-812-superfast').status_code, 200)
+        self.client.post('/logout', data={'csrf_token': self.token('/dashboard')})
+        # Malicious or loop next targets always fall back safely to /dashboard.
+        for unsafe in ('https://evil.example/phish', '//evil.example', '/\\evil.example',
+                       '/%2fevil.example', '/login', '/signup', '/logout'):
+            with self.subTest(unsafe=unsafe):
+                resp = self.client.post('/login', data={
+                    'csrf_token': self.token('/login'),
+                    'username': 'InstantDriver',
+                    'password': 'Instant-password-2026',
+                    'next': unsafe,
+                })
+                self.assertEqual(resp.status_code, 302)
+                self.assertEqual(resp.location, '/dashboard')
+                self.client.post('/logout', data={'csrf_token': self.token('/dashboard')})
+
 
 if __name__=='__main__': unittest.main()
+

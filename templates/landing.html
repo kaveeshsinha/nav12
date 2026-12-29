@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+{% block body_class %}landing-page{% endblock %}
+{% block content %}
+<div class="nv-landing">
+  <section class="nv-hero" aria-labelledby="landing-hero-title">
+    {% set hero_asset = gallery_assets.get(hero_car.images[0]) %}
+    {% if hero_asset %}
+    <div class="nv-hero-media" aria-hidden="true">
+      <picture>
+        <source type="image/webp" srcset="{{ url_for('static', filename=hero_asset.file ~ '-480.webp') }} 480w, {{ url_for('static', filename=hero_asset.file ~ '-960.webp') }} 960w, {{ url_for('static', filename=hero_asset.file ~ '-1600.webp') }} 1600w" sizes="100vw">
+        <img src="{{ url_for('static', filename=hero_asset.file ~ '-1600.jpg') }}" alt="" width="{{ hero_asset.width }}" height="{{ hero_asset.height }}" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
+    {% endif %}
+    <div class="nv-hero-inner">
+      <div class="nv-hero-copy">
+        <p class="eyebrow"><span class="dot"></span> THE AUTOMOTIVE COLLECTIVE · {{ total_brands }} MARQUES · {{ total_cars }} MACHINES</p>
+        <h1 id="landing-hero-title">Life's better in<br>the <em>fast lane.</em></h1>
+        <p class="nv-hero-lead">Experience the heritage, engineering and verified performance of iconic sports cars, grand tourers and twelve-cylinder masterpieces.</p>
+        <div class="nv-hero-actions">
+          <a class="nv-btn-primary" href="{{ url_for('signup') }}">Join the garage <span aria-hidden="true">↗</span></a>
+          <a class="nv-btn-ghost" href="{{ url_for('engine') }}">Explore the V12 study <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <aside class="nv-hero-quote" aria-label="Quote of the day">
+        <p class="nv-hero-quote-kicker"><span>Quote of the day</span><span>·</span><span>Verified source</span></p>
+        <blockquote>“{{ daily_quote.text }}”</blockquote>
+        <div class="nv-hero-quote-foot">
+          <span><strong>{{ daily_quote.speaker }}</strong> · {{ daily_quote.role }}</span>
+          <span>
+            <a href="{{ daily_quote.source }}" target="_blank" rel="noopener noreferrer">Source ↗</a>
+            ·
+            <a href="{{ url_for('quotes_page') }}">All {{ total_quotes }} quotes →</a>
+          </span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="nv-quote-strip" aria-label="Founder philosophy">
+    <div class="nv-quote-strip-grid">
+      {% for quote in strip_quotes %}
+      <article class="nv-strip-item">
+        <blockquote>“{{ quote.text }}”</blockquote>
+        <div class="nv-strip-meta">
+          <span>— {{ quote.speaker }} · {{ quote.brand_name }}</span>
+          <a href="{{ quote.source }}" target="_blank" rel="noopener noreferrer">Verified ↗</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="nv-section" aria-labelledby="featured-collection-title">
+    <div class="nv-container">
+      <div class="nv-section-head">
+        <div>
+          <p class="nv-section-kicker">Featured machines</p>
+          <h2 id="featured-collection-title">The current collection</h2>
+        </div>
+        <a class="nv-section-link" href="{{ url_for('collection.index') }}">Sign in to browse all {{ total_cars }} cars →</a>
+      </div>
+
+      <div class="nv-showcase-grid">
+        {% for car in featured_cars %}
+        {% set brand = gallery_brands[car.brand] %}
+        {% set asset = gallery_assets.get(car.images[0]) if car.images else none %}
+        <article class="nv-showcase-card">
+          {% if asset %}
+          <div class="nv-showcase-photo">
+            <picture>
+              <source type="image/webp" srcset="{{ url_for('static', filename=asset.file ~ '-480.webp') }} 480w, {{ url_for('static', filename=asset.file ~ '-960.webp') }} 960w, {{ url_for('static', filename=asset.file ~ '-1600.webp') }} 1600w" sizes="(max-width: 980px) 92vw, 30vw">
+              <img src="{{ url_for('static', filename=asset.file ~ '-1600.jpg') }}" alt="{{ asset.alt }}" width="{{ asset.width }}" height="{{ asset.height }}" loading="lazy" decoding="async">
+            </picture>
+          </div>
+          {% endif %}
+          <div class="nv-showcase-body">
+            <p class="nv-showcase-brand">{{ brand.name }} · {{ car.year }} · {{ car.character }}</p>
+            <h3>{{ brand.name }} {{ car.name }}</h3>
+            <div class="nv-showcase-specs">
+              <span><strong>{{ '{:,}'.format(car.power) }} PS</strong>{% if car.powertrain == 'Plug-in hybrid' %} combined{% endif %}</span>
+              <span>·</span>
+              <span><strong>0–100 km/h {{ car.acceleration }} s</strong></span>
+              <span>·</span>
+              <span>{{ car.engine_layout }}</span>
+            </div>
+            <a class="nv-showcase-cta" href="{{ url_for('collection.car', car_slug=car.slug) }}">View details <span aria-hidden="true">→</span></a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="nv-section" aria-labelledby="landing-study-title">
+    <div class="nv-container">
+      <article class="nv-study-banner">
+        <div class="nv-study-copy">
+          <p class="nv-section-kicker">Deep dive · Public interactive study</p>
+          <h2 id="landing-study-title">The V12 engine study</h2>
+          <p>Explore the 65° architecture, intake breathing, mechanical rhythm and high-rpm character of a naturally aspirated twelve-cylinder engine — open to everyone, no sign-in required.</p>
+          <a class="nv-btn-primary" href="{{ url_for('engine') }}">Enter the study <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="nv-study-visual">
+          <img src="{{ url_for('static', filename='engine/engine-teaser.webp') }}" width="1200" height="900" alt="NaV12 concept 65-degree V12 engine with metallic cylinder banks, intake plenums and exhaust headers" loading="lazy" decoding="async">
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="nv-section" aria-labelledby="why-join-title">
+    <div class="nv-container">
+      <div class="nv-section-head">
+        <div>
+          <p class="nv-section-kicker">Member benefits</p>
+          <h2 id="why-join-title">Why join the garage</h2>
+        </div>
+        <a class="nv-section-link" href="{{ url_for('quotes_page') }}">Read founder quotes →</a>
+      </div>
+
+      <div class="nv-why-grid">
+        <article class="nv-why-card">
+          <div class="nv-why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5 12 4l9 6.5V20H3v-9.5Z"/><path d="M7 20v-6h10v6"/></svg>
+          </div>
+          <h3>My Garage</h3>
+          <p>Curate and save your personal shortlist of iconic road and track machines across ten marques.</p>
+        </article>
+        <article class="nv-why-card">
+          <div class="nv-why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h1v.01M3.5 12h1v.01M3.5 18h1v.01"/></svg>
+          </div>
+          <h3>Rank your dream cars</h3>
+          <p>Order your saved favourites at any time — position #1 crowns your ultimate dream machine.</p>
+        </article>
+        <article class="nv-why-card">
+          <div class="nv-why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="17" r="2.2"/></svg>
+          </div>
+          <h3>Compare 2–4 cars</h3>
+          <p>Line up two to four saved cars side by side across displacement, power, torque and acceleration.</p>
+        </article>
+        <article class="nv-why-card">
+          <div class="nv-why-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+          </div>
+          <h3>Verified specs & quotes</h3>
+          <p>Every specification and founder quote in NaV12 links directly to its manufacturer or archival source.</p>
+        </article>
+      </div>
+
+      <div class="nv-join-band">
+        <div>
+          <h3>Ready for the driver's seat?</h3>
+          <p>Create an account in seconds — or sign in from the top right at any time.</p>
+        </div>
+        <div class="nv-hero-actions">
+          <a class="nv-btn-primary" href="{{ url_for('signup') }}">Sign up free <span aria-hidden="true">↗</span></a>
+          <a class="nv-btn-ghost" href="{{ url_for('login') }}">Log in</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
