@@ -1,13 +1,13 @@
 {% extends 'base.html' %}
 {% block body_class %}quotes-page{% endblock %}
-{% block meta_description %}Verified quotes from the founders and pioneers of Ferrari, Porsche, Bentley, McLaren, Bugatti, Mercedes-Benz, Aston Martin, BMW and Ford — each with its primary source.{% endblock %}
+{% block meta_description %}Explore verified quotes from automotive founders, designers, artists and engineers. Filter by marque and follow each quote to its original source.{% endblock %}
 {% block content %}
 <div class="nv-landing">
   <section class="nv-quotes-hero" aria-labelledby="quotes-page-title">
     <div class="nv-container">
       <p class="eyebrow"><span class="dot"></span> AUTOMOTIVE PHILOSOPHY · PRIMARY-SOURCED ARCHIVE</p>
       <h1 id="quotes-page-title">Words from the people<br>who built the <em>machines.</em></h1>
-      <p class="nv-hero-lead">Every quote in NaV12 is checked against an official marque archive, newsroom release, or published book — no unverified folklore.</p>
+      <p class="nv-hero-lead">Every quote in NaV12 is checked against an official marque archive, newsroom release, interview or published book — no unverified folklore.</p>
 
       <nav class="nv-quotes-filters" aria-label="Filter quotes by marque">
         <a class="nv-filter-pill" href="{{ url_for('quotes_page') }}" {% if not selected_brand %}aria-current="true"{% endif %}>All ({{ total_quotes }})</a>

@@ -1,10 +1,19 @@
 {# Plan view. Draw one side of the body around the driveline and reflect it. #}
-{% set front = car.engine_layout == 'v12' %}
+{% set front = layout.position == 'front' %}
+{% set rear = layout.position == 'rear' %}
+{% set electric = car.powertrain == 'Plug-in hybrid' %}
+{% set awd = car.drive == 'All-wheel drive' %}
 {% set id = 'ms-' ~ car.slug %}
-{% set cabin = 283 if front else 182 %}
-{% set engine = 146 if front else 454 %}
-{% set cylinders = 6 if front else 3 %}
-<svg class="ms-powertrain" viewBox="0 0 760 350" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"
+{% set cabin = 283 if front else 218 if rear else 182 %}
+{% set rows, cylinders = {
+  'inline-four': (1, 4), 'inline-six': (1, 6), 'flat-six': (2, 3),
+  'v6': (2, 3), 'v8': (2, 4), 'v10': (2, 5), 'v12': (2, 6),
+  'w12': (4, 3), 'w16': (4, 4)
+}[car.engine_layout] %}
+{% set center = (218 if not awd else 157) if front else 654 if rear else 482 %}
+{% set scale = 0.82 if not front and cylinders > 4 else 1 %}
+{% set length = cylinders * 24 %}
+<svg class="ms-powertrain" data-position="{{ layout.position }}" data-engine="{{ car.engine_layout }}" viewBox="0 0 760 350" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"
      fill="none" stroke-linecap="round" stroke-linejoin="round">
   <defs>
     <linearGradient id="{{ id }}-shell" x2="0" y2="1">
@@ -67,13 +76,19 @@
                  M203 103 L264 125 V175 M81 175 Q81 123 100 112 L183 105" stroke-opacity=".7"/>
         <path d="M46 83 L53 50 Q53 24 39 21 Q26 20 30 41 L39 86 Z" fill="#282d33"/>
         <path d="M36 30 L42 65" stroke-opacity=".5"/>
+        {% if car.slug != 'mclaren-f1' %}
         <g stroke="#728090" fill="#191e25">
           <rect x="121" y="116" width="70" height="45" rx="13"/>
           <rect x="160" y="114" width="21" height="50" rx="8"/>
           <rect x="174" y="126" width="16" height="25" rx="5"/>
           <path d="M125 126 H152 M125 151 H152 M93 117 V162 M97 169 H203" fill="none"/>
         </g>
+        {% endif %}
       </g>
+    </g>
+    <g id="{{ id }}-motor" fill="#124c6b" stroke="#96e8ff" stroke-width="2">
+      <rect x="-12" y="-34" width="24" height="68" rx="5"/>
+      <path d="M-6 -26 V26 M0 -26 V26 M6 -26 V26" stroke="#57caff" stroke-width="3"/>
     </g>
     <g id="{{ id }}-bank" stroke="#ff7771">
       <rect x="-4" y="122" width="{{ 24 * cylinders + 8 }}" height="40" rx="7" fill="#76171b" stroke-width="2"/>
@@ -90,27 +105,59 @@
 
   <use href="#{{ id }}-half"/>
   <use href="#{{ id }}-half" transform="translate(0 350) scale(1 -1)"/>
-  <ellipse class="ms-engine-glow" cx="{{ engine + cylinders * 12 }}" cy="175" rx="{{ cylinders * 12 + 85 }}" ry="124" fill="url(#{{ id }}-glow)"/>
-  {# Rear transaxle and driven wheels. #}
+  {% if car.slug == 'mclaren-f1' %}
+  <g stroke="#728090" fill="#191e25">
+    <rect x="285" y="151" width="70" height="48" rx="12"/>
+    <rect x="327" y="149" width="20" height="52" rx="7"/>
+    <rect x="328" y="103" width="72" height="40" rx="11"/>
+    <rect x="328" y="207" width="72" height="40" rx="11"/>
+  </g>
+  {% endif %}
+  <ellipse class="ms-engine-glow" cx="{{ center }}" cy="175" rx="{{ length / 2 + 85 }}" ry="124" fill="url(#{{ id }}-glow)"/>
+  {# Only the driven axles are connected. The Revuelto drives its front wheels electrically. #}
   <g stroke="#a9b1bd" fill="#242830" stroke-width="1.5">
-    <path d="M581 90 V260" stroke="#464c55" stroke-width="9"/>
-    <path d="M581 90 V260" stroke-width="2"/>
-    <path d="M556 146 H596 L618 155 V195 L596 204 H556 Z"/>
-    <path d="M568 151 V199 M580 151 V199 M592 151 V199 M604 157 V193" stroke="#69717a" stroke-width="4"/>
-    {% if front %}
-    <path d="M290 175 H556" stroke="#08090a" stroke-width="18"/>
-    <path d="M290 175 H556" stroke="#464c55" stroke-width="10"/>
-    <path d="M290 175 H556" stroke="#b4bcc7" stroke-width="2"/>
-    {% else %}
-    <path d="M525 175 H556" stroke-width="10"/>
-    <rect x="530" y="137" width="24" height="76" rx="5" fill="#124c6b" stroke="#96e8ff" stroke-width="2"/>
-    <path d="M536 144 V206 M542 144 V206 M548 144 V206" stroke="#57caff" stroke-width="3"/>
+    {% if not (awd and electric) %}
+    {% set start = 161 if awd else center %}
+    <path d="M{{ start }} 175 H581" stroke="#08090a" stroke-width="18"/>
+    <path d="M{{ start }} 175 H581" stroke="#464c55" stroke-width="10"/>
+    <path d="M{{ start }} 175 H581" stroke="#b4bcc7" stroke-width="2"/>
+    {% endif %}
+    {% for axle in ([161, 581] if awd else [581]) %}
+    <g transform="translate({{ axle }} 175)">
+      {% if axle == 161 and electric %}
+      <path d="M0 -85 V-50 M0 85 V50" stroke="#96e8ff" stroke-width="5"/>
+      <use href="#{{ id }}-motor" y="-38"/>
+      <use href="#{{ id }}-motor" y="38"/>
+      {% else %}
+      <path d="M0 -85 V85" stroke="#464c55" stroke-width="9"/>
+      <path d="M0 -85 V85" stroke-width="2"/>
+      <path d="M-25 -29 H15 L37 -20 V20 L15 29 H-25 Z"/>
+      <path d="M-13 -24 V24 M-1 -24 V24 M11 -24 V24 M23 -18 V18" stroke="#69717a" stroke-width="4"/>
+      {% endif %}
+    </g>
+    {% endfor %}
+    {% if electric %}
+    <use href="#{{ id }}-motor" x="{{ 632 if awd else 540 }}" y="175"/>
     {% endif %}
   </g>
-  <g transform="translate({{ engine }} 0)">
-    <rect x="0" y="158" width="{{ cylinders * 24 }}" height="34" rx="6" fill="#4b1114" stroke="#ff4944" stroke-width="3"/>
-    <path d="M5 172 H{{ cylinders * 24 - 5 }} M5 178 H{{ cylinders * 24 - 5 }}" stroke="#ff7468" stroke-width="2"/>
-    <use href="#{{ id }}-bank"/>
-    <use href="#{{ id }}-bank" transform="translate(0 350) scale(1 -1)"/>
+  {# The bank is centred at y=142. Arrange one row, opposed pairs or staggered double pairs. #}
+  <g transform="translate({{ center }} 175) rotate({{ 90 if layout.transverse else 0 }}) scale({{ scale }}) translate({{ -length / 2 }} 0)">
+    {% if rows == 1 %}
+    <use href="#{{ id }}-bank" y="-142"/>
+    {% else %}
+    {% set gap = 51 if car.engine_layout == 'flat-six' else 33 %}
+    <rect x="0" y="{{ 16 - gap }}" width="{{ length }}" height="{{ 2 * gap - 32 }}" rx="6" fill="#4b1114" stroke="#ff4944" stroke-width="3"/>
+    <path d="M5 -3 H{{ length - 5 }} M5 3 H{{ length - 5 }}" stroke="#ff7468" stroke-width="2"/>
+    {% for side in [1, -1] %}
+    <g transform="scale(1 {{ side }})">
+      {% if rows == 4 %}
+      <use href="#{{ id }}-bank" transform="translate(-6 -63) scale(1 .68) translate(0 -142)"/>
+      <use href="#{{ id }}-bank" transform="translate(6 -29) scale(1 .68) translate(0 -142)"/>
+      {% else %}
+      <use href="#{{ id }}-bank" y="{{ -142 - gap }}"/>
+      {% endif %}
+    </g>
+    {% endfor %}
+    {% endif %}
   </g>
 </svg>

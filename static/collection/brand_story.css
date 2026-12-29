@@ -45,7 +45,7 @@ body.marque {
 .marque figure { margin: 0; }
 .marque .ms-section[id], .marque [data-panel] { scroll-margin-top: var(--ms-rail); }
 
-/* Keep the entire car visible across the Goodwood photograph. */
+/* Full-bleed cover and sticky chapter rail. */
 .ms-hero {
   position: relative;
   overflow: hidden;
@@ -80,7 +80,7 @@ body.marque {
 .ms-title p { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .ms-title p::before {
   content: ""; width: 24px; height: 12px;
-  background: linear-gradient(90deg,#16a36a 33.33%,white 33.33% 66.66%,#f33a42 66.66%);
+  background: var(--signature, linear-gradient(90deg,#16a36a 33.33%,white 33.33% 66.66%,#f33a42 66.66%));
 }
 .ms-title h1 {
   margin: 12px 0 0;
@@ -113,7 +113,7 @@ body.marque {
 .ms-nav a:is(:hover, [aria-current]) { color: white; }
 .ms-nav a:not(:first-child)::after {
   content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
-  background: var(--nv-red); transform: scaleX(0); transition: transform .35s var(--ms-ease);
+  background: var(--accent, var(--nv-red)); transform: scaleX(0); transition: transform .35s var(--ms-ease);
 }
 .ms-nav a[aria-current]::after { transform: scaleX(1); }
 
@@ -125,11 +125,11 @@ body.marque {
 .ms-section h2 { font-size: clamp(38px, 5vw, 86px); font-weight: 515; letter-spacing: -.065em; margin: 16px 0 0; }
 .ms-section .ms-eyebrow { color: var(--nv-muted); }
 .ms-heading .ms-eyebrow { display: flex; align-items: center; gap: 12px; }
-.ms-heading .ms-eyebrow::before { content: ""; width: 32px; height: 2px; background: var(--nv-red); }
+.ms-heading .ms-eyebrow::before { content: ""; width: 32px; height: 2px; background: var(--accent, var(--nv-red)); }
 .ms-section h3 { font-size: clamp(32px, 4vw, 74px); letter-spacing: -.058em; margin: 14px 0 20px; }
 .ms-copy { max-width: 46ch; font-size: clamp(16px, 1.22vw, 21px); line-height: 1.65; text-wrap: pretty; }
 .ms-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; font-weight: 550; }
-.ms-link .nv-arrow { color: var(--nv-red); }
+.ms-link .nv-arrow { color: var(--accent, var(--nv-red)); }
 .ms-link, .ms-hero-links a { letter-spacing: -.01em; }
 .marque .nv-arrow { transition: transform .28s var(--ms-ease); }
 .marque a:hover .nv-arrow { transform: translate(2px,-2px); }
@@ -151,7 +151,7 @@ body.marque {
 .ms-years::after {
   content: ""; height: 22px; position: absolute; bottom: -1px; left: 0;
   width: var(--step); transform: translateX(calc(var(--current) * 100%));
-  background: linear-gradient(var(--nv-red),var(--nv-red)) center / 3px 100% no-repeat;
+  background: linear-gradient(var(--accent, var(--nv-red)),var(--accent, var(--nv-red))) center / 3px 100% no-repeat;
   pointer-events: none; transition: transform .6s var(--ms-ease);
 }
 .ms-panels { display: grid; gap: var(--ms-space); }
@@ -163,17 +163,17 @@ body.marque {
 .ms-era img { object-position: center 70%; }
 .ms-era figcaption { margin-top: 10px; color: var(--nv-muted); font-size: 12px; }
 .ms-era figcaption svg { width: 13px; }
-.ms-era .ms-eyebrow, .ms-layout .ms-eyebrow { color: #ff7874; }
+.ms-era .ms-eyebrow, .ms-layout .ms-eyebrow { color: var(--accent, #ff7874); }
 .ms-era .ms-link, .ms-links { margin-top: 18px; }
 
-.ms-quote { background: #eeeae2; color: #191919; text-align: center; padding: var(--ms-space) var(--ms-edge); }
+.ms-quote { background: var(--paper,#eeeae2); color: var(--ink,#191919); text-align: center; padding: var(--ms-space) var(--ms-edge); }
 .ms-quote blockquote {
   margin: 0 auto; max-width: 21ch; font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400; font-style: italic; line-height: 1.03; letter-spacing: -.05em;
   font-size: clamp(44px, 6.2vw, 122px); text-wrap: balance;
 }
 .ms-quote figcaption { margin-top: 32px; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 14px; font-weight: 600; }
-.ms-quote figcaption a + a { border-left: 1px solid #19191955; padding-left: 18px; font-weight: 450; }
+.ms-quote figcaption > a { border-left: 1px solid currentColor; padding-left: 18px; font-weight: 450; }
 .ms-quote a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .ms-select { border-radius: 40px; background: #212225; padding: 4px; display: flex; gap: 2px; }
 .ms-select button {
@@ -211,6 +211,158 @@ body.marque {
 .ms-end { padding: 0 var(--ms-edge) 48px; }
 .ms-end .ms-link { margin-top: 22px; }
 
+/* The edition colours carry through the chapter markers, links and pull quote. */
+.marque-lamborghini {
+  --accent: #ffcf21;
+  --paper: linear-gradient(121deg, #ffc928 0 85%, #ffd749 85% 87%, #ffc928 87%);
+  --signature: repeating-linear-gradient(120deg, #ffcf21 0 5px, transparent 5px 8px);
+  --size: 10.3vw; --weight: 820; --tracking: -.055em;
+}
+.marque-lamborghini .ms-title h1 { text-transform: uppercase; transform: skewX(-9deg); }
+.marque-lamborghini .ms-title p::before { clip-path: polygon(22% 0,100% 0,78% 100%,0 100%); }
+.marque-lamborghini .ms-era .nv-photo, .marque-lamborghini .ms-gallery {
+  border-radius: 0; clip-path: polygon(0 0, 93% 0, 100% 13%, 100% 100%, 0 100%);
+}
+.marque-porsche {
+  --accent: #fa534b; --paper: #ecebe7;
+  --signature: linear-gradient(#ff4b43 42%,transparent 42% 58%,#ff4b43 58%);
+  --size: 10.4vw; --weight: 620; --tracking: .16em;
+}
+.marque-porsche .ms-title h1 { text-transform: uppercase; padding-left: .16em; }
+.marque-porsche .ms-title p::before { height: 7px; }
+.marque-porsche .ms-quote blockquote { border-left: 4px solid #d12a28; padding-left: 5%; text-align: left; }
+.marque-mercedes {
+  --accent: #52decb; --paper: linear-gradient(115deg,#e1e6e7,#fafbfc 40%,#9da8af);
+  --signature: repeating-linear-gradient(112deg, #68efda 0 2px, transparent 2px 5px);
+  --size: 10.8vw; --weight: 410; --tracking: -.065em;
+}
+.marque-mercedes .ms-title h1 {
+  background: linear-gradient(#fff 35%, #cbd4db 71%, #fafafa);
+  color: transparent; background-clip: text; line-height: 1.1;
+}
+.marque-bmw {
+  --accent: #56afff; --paper: linear-gradient(113deg, #101e37 88%, #62b8fa 88% 90%, #114c9a 90% 92%, #ea2b43 92% 94%, #101e37 94%);
+  --ink: white; --signature: linear-gradient(90deg,#64bcff 33%,#1642a0 33% 66%,#ed303c 66%);
+  --size: 15vw; --weight: 660; --tracking: -.06em;
+}
+.marque-bmw .ms-title p::before { transform: skew(-22deg); }
+.marque-bmw .ms-quote blockquote { max-width: 28ch; }
+.marque-audi {
+  --accent: #ff645e; --paper: #eeeff0;
+  --signature: linear-gradient(90deg,#f4313a 80%,transparent 80% 87%,#f4313a 87%);
+  --size: 14vw; --weight: 430; --tracking: -.065em;
+}
+.marque-audi .ms-title p::before { height: 4px; }
+.marque-audi :is(.ms-gallery,.ms-era .nv-photo) { border-radius: 0; }
+.marque-audi .ms-quote blockquote { font-weight: 330; }
+.marque-mclaren {
+  --accent: #ff993f; --paper: radial-gradient(ellipse at 100% 120%,#ffba55,#ff871e 65%);
+  --signature: #ff932e; --size: 12vw; --weight: 680; --tracking: -.073em;
+}
+.marque-mclaren .ms-title h1 { transform: skewX(-12deg); }
+.marque-mclaren .ms-title p::before { border-radius: 100% 4px 100% 0; }
+.marque-mclaren .ms-quote blockquote { font-style: italic; font-weight: 620; }
+.marque-aston-martin {
+  --accent: #83d8be; --paper: radial-gradient(ellipse at top left, #165c50, #052e2a);
+  --ink: #f6f2e8; --signature: linear-gradient(to right, transparent, #c9f6df);
+  --size: 8vw; --weight: 400; --tracking: .06em;
+}
+.marque-aston-martin .ms-title p::before, .marque-aston-martin .ms-title p::after {
+  content: ""; width: 4vw; height: 1px; background: var(--signature);
+}
+.marque-aston-martin .ms-title p::after { transform: scaleX(-1); }
+.marque-bentley {
+  --accent: #d5bf8b; --paper: #ede6d7; --ink: #0a372e; --signature: #e1c790;
+  --size: 10vw; --weight: 400; --tracking: .18em;
+}
+.marque-bentley .ms-title h1 { padding-left: .18em; }
+.marque-bentley .ms-title p::before { width: 8px; height: 8px; transform: rotate(45deg); }
+.marque-bentley .ms-quote {
+  background-image: linear-gradient(55deg, transparent 49%,#956a3812 50%,transparent 51%),
+    linear-gradient(-55deg, transparent 49%,#956a3812 50%,transparent 51%);
+  background-size: 64px 92px;
+}
+.marque-bugatti {
+  --accent: #72b5ff; --ink: white; --paper: radial-gradient(ellipse at bottom, #0c5ba4,#06275e);
+  --signature: linear-gradient(90deg,#2586ff 33%,white 33% 66%,#fc464b 66%);
+  --size: 10.2vw; --weight: 780; --tracking: .095em;
+}
+.marque-bugatti .ms-title h1 { text-transform: uppercase; padding-left: .095em; }
+.marque-bugatti .ms-hero { background: #030407; }
+.marque-bugatti .ms-quote blockquote { font-style: normal; }
+.marque-lotus {
+  --accent: #ffed36; --paper: #ffeb2a; --ink: #063f32;
+  --signature: linear-gradient(90deg,#ffee20 45%,transparent 45% 56%,#ffee20 56%);
+  --size: 11.2vw; --weight: 570; --tracking: .32em;
+}
+.marque-lotus .ms-title h1 { text-transform: uppercase; padding-left: .32em; color: #fff489; }
+.marque-lotus .ms-title p::before { width: 8px; height: 14px; }
+.marque-lotus .ms-quote blockquote { max-width: 12ch; font-weight: 380; }
+.marque-jaguar {
+  --accent: #edb697; --paper: linear-gradient(110deg,#ad775d,#ffe0c6 48%,#c89476); --ink: #2d180d;
+  --signature: linear-gradient(90deg,#fabf99,transparent);
+  --size: 15vw; --weight: 400; --tracking: -.04em;
+}
+.marque-jaguar .ms-title h1 { font-style: italic; }
+.marque-jaguar .ms-title p::before { height: 2px; width: 38px; }
+
+.marque:not(.marque-ferrari) .ms-title h1 {
+  font-size: min(var(--size), 17svh, 220px);
+  font-weight: var(--weight);
+  letter-spacing: var(--tracking);
+  white-space: nowrap;
+}
+.marque:not(.marque-ferrari) .ms-title { top: max(60px, 10%); }
+.marque:not(.marque-ferrari) .ms-backdrop img { object-position: 50% 45%; }
+.marque:not(.marque-ferrari) .ms-hero::before {
+  background: linear-gradient(180deg, #030507eb, #04080b88 23%, transparent 48% 64%, #040607e6 98%);
+}
+:is(.marque-aston-martin,.marque-bentley,.marque-jaguar) :is(.ms-title h1,.ms-heading h2,.ms-section h3) {
+  font-family: Georgia, "Times New Roman", serif; font-weight: 400;
+}
+:is(.marque-aston-martin,.marque-bentley) .ms-title h1 { text-transform: uppercase; }
+:is(.marque-aston-martin,.marque-bentley,.marque-jaguar) :is(.ms-heading h2,.ms-section h3) { letter-spacing: -.036em; }
+:is(.marque-bmw,.marque-mclaren,.marque-porsche,.marque-lamborghini,.marque-lotus,.marque-mercedes,.marque-audi) .ms-quote blockquote {
+  font-family: var(--nv-font); line-height: 1.12;
+}
+:is(.marque-bmw,.marque-porsche,.marque-lamborghini,.marque-lotus,.marque-mercedes,.marque-audi) .ms-quote blockquote { font-style: normal; }
+.marque:not(.marque-ferrari) .ms-start span { background: var(--accent); color: #101315; border: 0; }
+.marque:not(.marque-ferrari) .ms-start:hover span { background: white; }
+.ms-era figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; }
+.ms-era figcaption a:hover { text-decoration: underline; }
+.ms-quote.ms-quote-long blockquote { font-size: clamp(30px, 4vw, 72px); max-width: 34ch; line-height: 1.14; }
+.ms-quote figcaption div span { display: block; margin-top: 3px; font-size: .88em; font-weight: 450; }
+.ms-heading h2, .ms-section h3 { text-wrap: balance; }
+.ms-layout figcaption { flex-wrap: wrap; }
+.ms-hero .ms-subject { text-align: right; }
+.ms-hero a svg, .ms-model h3 svg { flex-shrink: 0; }
+
+/* Wide, panned action frames. Keep space between the title and roofline. */
+@media (aspect-ratio > 5/4) {
+  :is(.marque-bmw,.marque-jaguar,.marque-mclaren) .ms-title { left: var(--ms-edge); text-align: left; width: auto; }
+  :is(.marque-bmw,.marque-jaguar,.marque-mclaren) .ms-title p { justify-content: start; }
+  .marque-jaguar.marque .ms-title { left: auto; right: var(--ms-edge); text-align: right; }
+  .marque-jaguar .ms-title p { justify-content: end; }
+  :is(.marque-porsche,.marque-bmw,.marque-mclaren,.marque-bentley,.marque-aston-martin,.marque-jaguar) .ms-backdrop {
+    top: 6%; height: 100%; mask-image: linear-gradient(transparent,black 21%);
+  }
+  .marque-bentley .ms-backdrop { top: 11%; }
+  .marque-bentley.marque .ms-backdrop img { object-position: center 32%; }
+  /* On close crops the cover type sits on a separate band of negative space. */
+  :is(.marque-lamborghini,.marque-mercedes,.marque-bugatti,.marque-audi,.marque-lotus) .ms-backdrop {
+    inset: 28% 0 auto; height: 71%; display: flex; justify-content: center;
+    mask-image: linear-gradient(transparent, black 25% 78%, transparent);
+  }
+  :is(.marque-lamborghini,.marque-mercedes,.marque-bugatti,.marque-audi,.marque-lotus) .ms-backdrop img {
+    width: auto; max-width: 100%; object-fit: cover;
+    mask-image: linear-gradient(to right, transparent, black 15% 85%, transparent);
+  }
+  .marque-mercedes .ms-backdrop { top: 31%; }
+  .marque-lamborghini .ms-hero { background: radial-gradient(ellipse at 50% 55%,#423919, #0a0a08 72%); }
+  .marque-lotus .ms-hero { background: radial-gradient(ellipse at 50% 55%,#46412c, #062b20 84%); }
+  .marque-audi .ms-hero { background: linear-gradient(112deg,#222831,#0b0f14 55%); }
+}
+
 @media (hover:hover) {
   .ms-controls button:hover, .ms-start:hover span { color: black; background: white; }
   .ms-angle:hover .nv-photo img { transform: scale(1.035); }
@@ -242,6 +394,13 @@ body.marque {
 }
 @media (max-aspect-ratio: 5/4) {
   .ms-hero { max-height: none; }
+  .marque:not(.marque-ferrari) .ms-title { top: 15%; }
+  .marque:not(.marque-ferrari) .ms-title h1 { font-size: min(var(--size), 13svh); }
+  .marque:not(.marque-ferrari) .ms-hero::before { background: linear-gradient(#07090ac9,transparent 44% 68%,#080a09); }
+  .marque:not(.marque-ferrari) .ms-backdrop { height: min(var(--portrait, 69vw), 82%); }
+  .marque-aston-martin, .marque-bmw, .marque-jaguar, .marque-porsche, .marque-lotus { --portrait: 87vw; }
+  .marque-lamborghini, .marque-audi { --portrait: 56vw; }
+  .marque-bmw { --paper: linear-gradient(#101e37 97%,#62b8fa 97% 98%,#114c9a 98% 99%,#ea2b43 99%); }
   .ms-title { top: 15%; }
   .ms-title h1 { font-size: min(20vw, 15svh); }
   .ms-backdrop {
@@ -268,7 +427,7 @@ body.marque {
   body.marque { --ms-edge: 5.5vw; --ms-space: 62px; }
   .marque .site-header:has(.nv-garage-link) .site-nav-account { grid-column: 1/-1; justify-content: space-between; }
   .ms-nav { gap: 0; justify-content: space-between; }
-  .ms-nav a:first-child { font-size: 17px; margin-right: 0; }
+  .ms-nav a:first-child { margin-right: 0; }
   .ms-hero .nv-path-line { padding-top: 18px; }
   .ms-hero { min-height: 464px; }
   .ms-title { top: 16%; }
@@ -277,13 +436,27 @@ body.marque {
   .ms-title p::before { width: 19px; height: 10px; }
   .ms-backdrop { top: 57%; }
   .ms-subject { font-size: 11px; }
+  .ms-nav a:first-child { font-size: clamp(13px, 4vw, 17px); line-height: 1.1; }
+  .marque:not(.marque-ferrari) .ms-hero-links { flex-direction: column-reverse; gap: 8px; }
+  .marque:not(.marque-ferrari) .ms-subject { text-align: center; min-height: 38px; }
+  .marque:not(.marque-ferrari) .ms-title { top: 15%; }
+  .marque-audi, .marque-bmw { --size: 21vw; }
+  .marque-bentley, .marque-bugatti, .marque-porsche { --size: 12vw; }
+  .marque-lotus { --size: 14vw; }
+  .marque-aston-martin { --size: 8.8vw; }
+  .marque-jaguar { --size: 18vw; }
+  .marque-mclaren { --size: 16vw; }
+  .marque-lamborghini { --size: 11.3vw; }
+  .marque:not(.marque-ferrari) .ms-backdrop { top: 53%; }
+  .ms-quote blockquote { font-size: clamp(32px,9vw,44px); }
+  .ms-quote.ms-quote-long blockquote { font-size: clamp(25px,6.6vw,34px); }
   .ms-hero-links a { gap: 6px; }
   .ms-start span { width: 36px; height: 36px; }
   .ms-history .ms-heading { position: relative; margin-bottom: 20px; }
   .ms-history .ms-controls { position: absolute; top: -16px; right: 0; }
   .ms-heading h2 { margin-top: 27px; }
-  .ms-quote figcaption { font-size: 12px; gap: 10px; }
-  .ms-quote figcaption a + a { padding-left: 10px; }
+  .ms-quote figcaption { font-size: 12px; flex-direction: column; gap: 16px; }
+  .ms-quote figcaption > a { padding-left: 0; border: 0; text-decoration: underline; }
   .ms-layout figcaption { gap: 9px; flex-wrap: wrap; }
   .ms-select { width: 100%; }
   .ms-select button { flex: 1; padding-inline: 9px; }
@@ -294,8 +467,9 @@ body.marque {
   .marque .site-nav-primary, .marque .site-nav-account, .ms-hero-links { font-size: 11px; }
   .ms-nav { font-size: 11px; }
   .ms-start span { display: none; }
+  .marque:not(.marque-ferrari) .ms-title h1 { margin-top: 8px; }
   .ms-links { gap: 4px 12px; }
-  .ms-layout small { display: none; }
+  .ms-layout small { margin-left: 0; }
 }
 
 @keyframes ms-arrive { from { opacity: 0; transform: translateY(16px); } }

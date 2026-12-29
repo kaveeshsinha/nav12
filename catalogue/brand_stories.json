@@ -2,6 +2,10 @@
   "ferrari": {
     "hero": "ferrari-250-gto",
     "hero_year": 1962,
+    "large_hero": true,
+    "since": 1947,
+    "headline": "A history in five cars.",
+    "engine_title": "Where the power sits.",
     "description": "Follow Ferrari from the first run of the 125 S to the 296 GTB. Explore five cars from Maranello and see how a front-mounted V12 and a mid-mounted hybrid V6 deliver their power.",
     "milestones": [
       {
@@ -56,14 +60,826 @@
         "title": "Twelve up front.",
         "text": "The 812 carries its V12 just behind the front axle. A shaft runs beneath the cabin to the gearbox at the rear, spreading the weight between the two ends of the car.",
         "guide": "na-v12",
-        "source": "https://cdn.ferrari.com/cms/network/media/pdf/cs_ferrari_812_superfast_gbr.pdf"
+        "source": "https://cdn.ferrari.com/cms/network/media/pdf/cs_ferrari_812_superfast_gbr.pdf",
+        "position": "front"
       },
       {
         "car": "ferrari-296-gtb",
         "title": "Six behind you.",
         "text": "In the 296, the two banks of three cylinders open out to 120 degrees to make room for the turbos. A single electric motor sits between the V6 and the gearbox, adding torque as you press the pedal.",
         "guide": "v6",
-        "source": "https://cdn.ferrari.com/cms/network/media/pdf/CS_296_GTB_final_gbr.pdf"
+        "source": "https://cdn.ferrari.com/cms/network/media/pdf/CS_296_GTB_final_gbr.pdf",
+        "position": "mid"
+      }
+    ]
+  },
+  "lamborghini": {
+    "hero": "lamborghini-countach",
+    "hero_year": 1974,
+    "large_hero": true,
+    "since": 1963,
+    "headline": "Drawing the silhouette.",
+    "engine_title": "Ten cylinders or twelve?",
+    "description": "Trace the shape of a Lamborghini from the curves of the Miura to the wedge of the Countach. Then look behind the seats of the Huracán STO and Revuelto.",
+    "milestones": [
+      {
+        "year": 1966,
+        "model": "Miura",
+        "title": "A V12 turned sideways",
+        "text": "To keep the wheelbase short, Lamborghini fitted a four-litre V12 across the car, just behind the seats. Bertone wrapped that compact layout in the low, curved body unveiled at Geneva in March.",
+        "image": "lamborghini-miura",
+        "caption": "1967 Miura P400, London Concours, 2024",
+        "source": "https://www.lamborghini.com/en-en/history/miura"
+      },
+      {
+        "year": 1974,
+        "model": "Countach LP 400",
+        "title": "The doors go up",
+        "text": "Three years after the concept appeared, the first production Countach kept its sharp wedge and upward-opening scissor doors. Look closely at the roof of an LP 400 and you’ll spot the recess for a periscope.",
+        "image": "lamborghini-countach",
+        "caption": "Countach LP 400, Stuttgart, 2025",
+        "source": "https://www.lamborghini.com/en-en/history/countach"
+      },
+      {
+        "year": 1990,
+        "model": "Diablo",
+        "title": "A broader tail",
+        "text": "The Diablo kept the scissor doors but softened the lines of the Countach. Its nose sat low and slim, while the body swelled around the rear wheels. On the first cars, those two wheels took all the power.",
+        "image": "lamborghini-diablo",
+        "caption": "Early Diablo, photographed in 2013",
+        "source": "https://www.lamborghini.com/en-en/history/diablo"
+      },
+      {
+        "year": 2020,
+        "model": "Huracán STO",
+        "title": "A nose in one piece",
+        "text": "Follow the panel gaps around the headlights. The bonnet and both front wings form a single piece called the cofango. It saves weight and shapes the airflow over the front of this road-going relative of the Super Trofeo racer.",
+        "image": "lamborghini-huracan-sto-front",
+        "caption": "Huracán STO",
+        "source": "https://www.lamborghini.com/en-en/history/huracan-sto"
+      },
+      {
+        "year": 2023,
+        "model": "Revuelto",
+        "title": "The engine on show",
+        "text": "For its 60th anniversary, Lamborghini gave the V12 three electric partners. Look between the Y-shaped rear lights and up past the high exhausts. The engine sits out in the open.",
+        "image": "lamborghini-revuelto-rear",
+        "caption": "Revuelto",
+        "source": "https://www.lamborghini.com/en-en/models/revuelto-models/revuelto"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "lamborghini-huracan-sto",
+        "title": "Ten at 8,000 rpm.",
+        "text": "Behind the seats, the 5.2-litre V10 draws its air without a turbocharger. Peak torque arrives at 6,500 rpm. Keep going to 8,000 rpm and it produces 640 PS, driving only the rear wheels.",
+        "guide": "v10",
+        "source": "https://www.lamborghini.com/en-en/history/huracan-sto",
+        "position": "mid"
+      },
+      {
+        "car": "lamborghini-revuelto",
+        "title": "Twelve with electric help.",
+        "text": "The 6.5-litre V12 still breathes naturally. Two electric motors drive the front wheels and a third sits behind the engine. Together they deliver up to 1,015 PS.",
+        "guide": "na-v12",
+        "source": "https://www.lamborghini.com/en-en/models/revuelto-models/revuelto",
+        "position": "mid"
+      }
+    ]
+  },
+  "porsche": {
+    "hero": "porsche-911-carrera-rs",
+    "hero_year": 1972,
+    "since": 1948,
+    "headline": "Reading the tail.",
+    "engine_title": "One layout, two voices.",
+    "description": "Follow the changing tail of a Porsche from the first 356 Roadster to the wing of the 911 GT3. See how the GT3 and Turbo S get their power from a rear-mounted flat-six.",
+    "milestones": [
+      {
+        "year": 1948,
+        "model": "356 No. 1 Roadster",
+        "title": "Behind two seats",
+        "text": "In a small workshop in Gmünd, Austria, Ferry Porsche’s team built an open two-seater by hand. The engine sat just behind the seats, ahead of the rear axle.",
+        "image": "porsche-356-no1",
+        "caption": "356 No. 1 Roadster, Retro Classics, 2020",
+        "source": "https://newsroom.porsche.com/en/history/porsche-356-no-1-roadster-world-tour-16789.html"
+      },
+      {
+        "year": 1972,
+        "model": "911 Carrera RS 2.7",
+        "title": "The ducktail",
+        "text": "A small upward kick at the back of the 911 changed the way air left the car. The new spoiler cut lift at the rear and added 4.5 km/h to the top speed.",
+        "image": "porsche-911-carrera-rs",
+        "caption": "911 Carrera RS 2.7, Bosch Rallye, Austria, 2010",
+        "source": "https://newsroom.porsche.com/en/2022/history/porsche-rear-ducktail-911-carrera-rs-27-christophorus-404-30154.html"
+      },
+      {
+        "year": 1985,
+        "model": "959",
+        "title": "A 959 cut open",
+        "text": "At the Frankfurt motor show, Porsche cut away part of the 959 so visitors could see what lay beneath the bodywork. Two turbochargers, all-wheel drive and electronic chassis controls shared the space.",
+        "image": "porsche-959",
+        "caption": "959, Paris Motor Show, 2018",
+        "source": "https://newsroom.porsche.com/en/2025/history/porsche-iaa-since-1950-ten-milestones-40407.html"
+      },
+      {
+        "year": 2020,
+        "model": "911 Turbo S",
+        "title": "A wing on the move",
+        "text": "Watch the tail of the Turbo S as it gathers speed. A wing rises into the airflow while a flexible lip under the nose extends to keep the car balanced.",
+        "image": "porsche-911-turbo-s-rear",
+        "caption": "911 Turbo S",
+        "source": "https://newsroom.porsche.com/en/2020/products/porsche-new-911-turbo-s-coupe-cabriolet-top-of-the-range-premiere-20110.html"
+      },
+      {
+        "year": 2021,
+        "model": "911 GT3",
+        "title": "Hung from above",
+        "text": "Follow the two curved supports on the GT3. They hook over the top of the rear wing, leaving its underside clear for air to flow beneath it.",
+        "image": "porsche-911-gt3-rear",
+        "caption": "911 GT3",
+        "source": "https://newsroom.porsche.com/en/2021/products/porsche-911-gt3-world-premiere-livestream-23624.html"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "porsche-911-turbo-s",
+        "title": "Adjustable vanes.",
+        "text": "Behind the rear axle, the 3.7-litre flat-six feeds a turbocharger on each side. Small vanes change angle to direct the exhaust gases onto the turbines as the revs rise.",
+        "guide": "turbocharged",
+        "source": "https://newsroom.porsche.com/en_AU/2020/products/porsche-911-turbo-s-a-leap-in-pure-performance-20820.html",
+        "position": "rear"
+      },
+      {
+        "car": "porsche-911-gt3",
+        "title": "Nine thousand revs.",
+        "text": "The GT3 keeps the six cylinders low in the tail. Its naturally aspirated four-litre engine spins to 9,000 rpm and drives the rear wheels alone.",
+        "guide": "flat-six",
+        "source": "https://newsroom.porsche.com/dam/jcr%3A15fa49de-7fc3-4770-a09d-1b8bf451ddbd/PAG-992-911GT3-PDK-EN.pdf",
+        "position": "rear"
+      }
+    ]
+  },
+  "mercedes": {
+    "hero": "mercedes-sls-amg",
+    "hero_year": 2009,
+    "since": 1967,
+    "headline": "From Spa to Affalterbach.",
+    "engine_title": "Torque under the bonnet.",
+    "description": "Trace Mercedes-AMG from a red saloon at the Spa 24 Hours to the gullwing SLS. Compare the twin-turbo V12 of the SL 65 with the V8 in the GT 63.",
+    "milestones": [
+      {
+        "year": 1971,
+        "model": "300 SEL 6.8 AMG",
+        "title": "A saloon at Spa",
+        "text": "AMG took a large red Mercedes saloon to the 24 Hours of Spa. After a full day of racing, the 6.8-litre car had won its class. Only one car finished ahead of it.",
+        "image": "mercedes-300-sel-amg",
+        "caption": "300 SEL 6.8 AMG, factory re-creation, 2008",
+        "source": "https://media.mbusa.com/news/celebrating-50-years-of-mercedes-amg-success"
+      },
+      {
+        "year": 1993,
+        "model": "C 36 AMG",
+        "title": "A shared badge",
+        "text": "The first joint project from Mercedes-Benz and AMG looked much like a familiar C-Class. Under the bonnet, AMG had enlarged the straight-six to 3.6 litres with the help of a modified diesel crankshaft.",
+        "image": "mercedes-c36-amg",
+        "caption": "C 36 AMG, 1997 model",
+        "source": "https://media.mercedes-benz.com/en/article/2e8d7324-b8be-4692-a9fb-7b47a43d3217"
+      },
+      {
+        "year": 2005,
+        "model": "SL 65 AMG",
+        "title": "Room for twelve",
+        "text": "With the hardtop folded under the boot lid, the SL still had 235 litres left for luggage. At the other end of this two-seater, AMG had found room for a V12.",
+        "image": "mercedes-sl-65-amg-front",
+        "caption": "SL 65 AMG",
+        "source": "https://autocatalogarchive.com/wp-content/uploads/2019/01/Mercedes-SL-2005-INT.pdf"
+      },
+      {
+        "year": 2009,
+        "model": "SLS AMG",
+        "title": "Doors to the sky",
+        "text": "The doors swung up from the roof, recalling the 300 SL. For the team in Affalterbach, the SLS marked a first. AMG had developed an entire car in-house.",
+        "image": "mercedes-sls-amg",
+        "caption": "SLS AMG, 2012",
+        "source": "https://media.mbusa.com/news/half-a-century-of-driving-performance"
+      },
+      {
+        "year": 2023,
+        "model": "AMG GT 63",
+        "title": "Steering from the rear",
+        "text": "The GT 63 turns its rear wheels too. At lower speeds they steer against the fronts to help the long coupé turn in. At speed, all four steer in the same direction.",
+        "image": "mercedes-amg-gt-63-rear",
+        "caption": "AMG GT 63",
+        "source": "https://media.mercedes-benz.com/article/a2d225e1-816a-462c-b78a-071ae23a6031"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "mercedes-sl-65-amg",
+        "title": "Twelve up front.",
+        "text": "The SL’s front-mounted six-litre V12 uses two turbochargers to deliver 1,000 Nm through to 4,000 rpm. A five-speed automatic sends that torque to the rear wheels.",
+        "guide": "twin-turbo-v12",
+        "source": "https://autocatalogarchive.com/wp-content/uploads/2019/01/Mercedes-SL-2005-INT.pdf",
+        "position": "front"
+      },
+      {
+        "car": "mercedes-amg-gt-63",
+        "title": "Four driven wheels.",
+        "text": "The GT 63 carries its twin-turbo four-litre V8 under the long bonnet. A nine-speed gearbox feeds a system that varies how much torque goes to the front wheels.",
+        "guide": "v8",
+        "source": "https://media.mercedes-benz.com/article/a2d225e1-816a-462c-b78a-071ae23a6031",
+        "position": "front"
+      }
+    ]
+  },
+  "bmw": {
+    "hero": "bmw-csl-donington",
+    "hero_year": 1973,
+    "large_hero": true,
+    "since": 1916,
+    "headline": "A badge takes shape.",
+    "engine_title": "Four in line, then six.",
+    "description": "See how the M badge took shape at BMW, from the wing of the 3.0 CSL to the wedge of the M1. Compare the four-cylinder M3 E30 with the six-cylinder M4 Competition.",
+    "milestones": [
+      {
+        "year": 1956,
+        "model": "507",
+        "title": "A sketch from New York",
+        "text": "The lines of this open BMW came from a drawing board in New York. Albrecht Graf Görtz gave the 507 a low nose and a long bonnet with room for a 3.2-litre V8.",
+        "image": "bmw-507",
+        "caption": "507 roadster, 2025",
+        "source": "https://www.bmwgroup-classic.com/en/models/bmw-classics/product-description-page.ad-134-1.bmw-507.html"
+      },
+      {
+        "year": 1973,
+        "model": "3.0 CSL",
+        "title": "A wing in the boot",
+        "text": "The tall wing on the back of the racing CSL gave the rear tyres more grip. It was illegal on German roads, so BMW delivered the road car with the wing packed inside the boot.",
+        "image": "bmw-30-csl",
+        "caption": "3.0 CSL, 1973 model",
+        "source": "https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-3-0-csl.html"
+      },
+      {
+        "year": 1978,
+        "model": "M1",
+        "title": "The signature",
+        "text": "Giorgetto Giugiaro drew the wedge that became the BMW M1. On its tail sat a detail that would outlive the car by decades. Three diagonal stripes leaned into a single letter M.",
+        "image": "bmw-m1",
+        "caption": "M1, Techno-Classica, Essen, 2018",
+        "source": "https://www.bmw-m.com/en/topics/magazine-article-pool/italienisches-automobildesign-bmw-m.html"
+      },
+      {
+        "year": 1986,
+        "model": "M3 E30",
+        "title": "Five thousand for the road",
+        "text": "To race the M3 in Group A, BMW had to build 5,000 road cars. The first M3 kept the silhouette of a 3 Series and grew boxy arches over its wheels.",
+        "image": "bmw-m3-e30-rear",
+        "caption": "M3 E30",
+        "source": "https://www.press.bmwgroup.com/usa/article/detail/T0455932EN_US/bmw-debuts-exclusive-new-alpina-model-at-the-31st-amelia-concours-2026-alongside-40-years-of-the-bmw-m3"
+      },
+      {
+        "year": 2021,
+        "model": "M4 Competition",
+        "title": "Weight off the roof",
+        "text": "Look above the broad shoulders of the M4 Competition. A carbon-fibre roof takes weight out of the highest part of the coupé, a modern answer to the thin steel roof of the CSL.",
+        "image": "bmw-m4-competition-front",
+        "caption": "M4 Competition",
+        "source": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0327319EN_GB"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "bmw-m3-e30",
+        "title": "Four without a turbo.",
+        "text": "The original M3 carries a 2.3-litre four up front. Its sixteen valves let the naturally aspirated engine breathe all the way to peak power at 6,750 rpm.",
+        "guide": "inline-four",
+        "source": "https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-e30-portraet.html",
+        "position": "front"
+      },
+      {
+        "car": "bmw-m4-competition",
+        "title": "Six with two turbos.",
+        "text": "Under the M4’s bonnet, two turbochargers supply a three-litre straight-six. In this rear-drive version, an eight-speed automatic sends the power back to the rear axle.",
+        "guide": "inline-six",
+        "source": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0327319EN_GB",
+        "position": "front"
+      }
+    ]
+  },
+  "audi": {
+    "hero": "audi-r8-performance-rear",
+    "hero_year": 2019,
+    "hero_label": "Audi R8 V10 performance",
+    "since": 1909,
+    "headline": "From arches to estates.",
+    "engine_title": "Ten behind, eight ahead.",
+    "description": "Start with the flared arches of the original Audi quattro and follow the line to the TT, R8 and RS 6 Avant. Explore how Audi fits a V10 into a coupé and a V8 into an estate.",
+    "milestones": [
+      {
+        "year": 1980,
+        "model": "quattro",
+        "title": "Four wheels pulling",
+        "text": "The squared-off arches framed four driven wheels. Audi paired permanent all-wheel drive with a turbocharged five-cylinder engine in a coupé that took the idea from the road to the rally stage.",
+        "image": "audi-quattro",
+        "caption": "quattro, Schaffen-Diest, Belgium, 2019",
+        "source": "https://www.audi.com/en/ascent-to-the-premium-segment-17326"
+      },
+      {
+        "year": 1994,
+        "model": "RS 2 Avant",
+        "title": "Porsche wheels, Audi estate",
+        "text": "Look closely at the wheels of the first RS estate. Porsche supplied them, along with the brakes. Inside, five people and their luggage could travel behind a 315 PS five-cylinder engine.",
+        "image": "audi-rs2",
+        "caption": "RS 2 Avant, 2011",
+        "source": "https://www.audi.com/en/on-a-different-level-the-audi-rs-4-avant-14951/legendary-the-history-14958"
+      },
+      {
+        "year": 1998,
+        "model": "TT Coupé",
+        "title": "Drawing a circle",
+        "text": "Trace the curve of the TT’s wheel arches and you’ll see it again in the roofline. Climb inside and the theme continues in the round air vents. Three years after the concept, the shape reached the road.",
+        "image": "audi-tt",
+        "caption": "TT Coupé, Leamington Spa, 2018",
+        "source": "https://www.audi.com/en/media-releases/a-timeless-design-icon-the-audi-tt-turns-25-15317"
+      },
+      {
+        "year": 2019,
+        "model": "R8 V10 performance",
+        "title": "An echo of rallying",
+        "text": "Just above the grille, three narrow slits recall the Audi Sport quattro. Follow the airflow around the sides of the R8 and you’ll find much larger intakes behind the doors.",
+        "image": "audi-r8-performance-front",
+        "caption": "R8 V10 performance",
+        "source": "https://www.audi.com/en/the-audi-r8-until-2024-updated-dynamics-for-the-high-performance-sports-car-11734/facts-and-figures-11736"
+      },
+      {
+        "year": 2024,
+        "model": "RS 6 Avant",
+        "title": "The long roof returns",
+        "text": "Thirty years after the RS 2, Audi still made room for a family under an estate roof. In this RS 6, a 600 PS V8 shares the journey with five seats and a full tailgate.",
+        "image": "audi-rs6-avant-rear",
+        "caption": "RS 6 Avant",
+        "source": "https://www.audi.com/en/the-audi-rs-6-avant-and-the-new-audi-rs-6-avant-performance-12345/engine-12348"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "audi-r8-performance",
+        "title": "Ten behind the seats.",
+        "text": "Between the cabin and rear axle sits a naturally aspirated 5.2-litre V10. Its dry-sump oil system lets Audi mount the engine low in the car.",
+        "guide": "v10",
+        "source": "https://www.audi.com/en/the-audi-r8-until-2024-updated-dynamics-for-the-high-performance-sports-car-11734/engine-11738",
+        "position": "mid"
+      },
+      {
+        "car": "audi-rs6-avant",
+        "title": "Eight under the bonnet.",
+        "text": "In the front of the RS 6, two turbochargers nestle between the banks of the four-litre V8. That shortens the journey from the exhaust valves to the turbines.",
+        "guide": "v8",
+        "source": "https://www.audi.com/en/the-audi-rs-6-avant-and-the-new-audi-rs-6-avant-performance-12345/engine-12348",
+        "position": "front"
+      }
+    ]
+  },
+  "mclaren": {
+    "hero": "mclaren-p1",
+    "hero_year": 2013,
+    "since": 1963,
+    "headline": "The driver at the centre.",
+    "engine_title": "Behind the seats.",
+    "description": "Trace a path from McLaren’s first Formula 1 championship to the three-seat F1, carbon-fibre 12C, hybrid P1 and twin-turbo 750S.",
+    "milestones": [
+      {
+        "year": 1974,
+        "model": "M23",
+        "title": "Fourth for the title",
+        "text": "Emerson Fittipaldi spent the winter testing a longer, wider M23. Fourth place in the season finale in the United States was enough to secure McLaren’s first Formula 1 drivers’ title.",
+        "image": "mclaren-m23",
+        "caption": "Emerson Fittipaldi, Brands Hatch",
+        "source": "https://www.mclaren.com/racing/heritage/formula-1/cars/1974-formula-1-mclaren-m23/"
+      },
+      {
+        "year": 1992,
+        "model": "F1",
+        "title": "Three seats, one centreline",
+        "text": "Open either door of the F1 and a piece of the roof rises with it. The driver climbs across to the centre, with a passenger on either side sitting a little further back.",
+        "image": "mclaren-f1-cockpit",
+        "caption": "F1",
+        "source": "https://www.mclaren.com/cars/me_en/ultimate-models/mclaren-f1"
+      },
+      {
+        "year": 2011,
+        "model": "MP4-12C",
+        "title": "Four hours in the mould",
+        "text": "Each F1 carbon-fibre chassis had taken McLaren 4,000 hours to make. For the 12C, the team could turn out the one-piece carbon passenger cell in just four hours.",
+        "image": "mclaren-12c",
+        "caption": "2011 MP4-12C, photographed in 2023",
+        "source": "https://www.mclaren.com/cars/me_en/legacy/12c"
+      },
+      {
+        "year": 2013,
+        "model": "P1",
+        "title": "An electric head start",
+        "text": "The P1’s electric motor could deliver torque while the two turbos on its 3.8-litre V8 gathered speed. McLaren built just 375 road cars with this pairing.",
+        "image": "mclaren-p1",
+        "caption": "P1, Goodwood, 2024",
+        "source": "https://www.mclaren.com/cars/me_en/ultimate-models/mclaren-p1"
+      },
+      {
+        "year": 2023,
+        "model": "750S",
+        "title": "A view through the corner",
+        "text": "Lift the doors and look past the steering wheel. Slim windscreen pillars help the driver see the apex. Behind the cabin, a moving wing changes angle as the car accelerates and brakes.",
+        "image": "mclaren-750s-doors",
+        "caption": "750S",
+        "source": "https://www.mclaren.com/cars/gl_en/post/750s-five-key-facts"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "mclaren-f1",
+        "title": "A throttle for every cylinder.",
+        "text": "BMW built the F1’s 6.1-litre V12 with twelve individual throttles. It breathes without forced induction and drives the rear wheels through a six-speed manual gearbox mounted across the car.",
+        "guide": "na-v12",
+        "source": "https://www.mclaren.com/cars/me_en/ultimate-models/mclaren-f1",
+        "position": "mid"
+      },
+      {
+        "car": "mclaren-750s",
+        "title": "A pair of turbos.",
+        "text": "The 750S puts a four-litre V8 just behind the cockpit. Two turbochargers help it reach 750 PS, and a seven-speed dual-clutch gearbox passes that power to the rear wheels.",
+        "guide": "v8",
+        "source": "https://cars.mclaren.com/us_en/750s",
+        "position": "mid"
+      }
+    ]
+  },
+  "aston-martin": {
+    "hero": "aston-martin-dbr1",
+    "hero_year": 1959,
+    "large_hero": true,
+    "since": 1913,
+    "headline": "The long bonnet.",
+    "engine_title": "Eight cylinders or twelve?",
+    "description": "Follow Aston Martin from the DBR1 at Le Mans to the DB5 and DB9, then look beneath the long bonnets of the V8 DB12 and V12 Vanquish.",
+    "milestones": [
+      {
+        "year": 1959,
+        "model": "DBR1",
+        "title": "Twenty-four hours in number five",
+        "text": "Roy Salvadori and Carroll Shelby drove to Le Mans in an Aston Martin DB Mk III. For the race they shared the open DBR1, covering 2,701 miles in 24 hours to win outright.",
+        "image": "aston-martin-dbr1",
+        "caption": "DBR1/2, Goodwood, 2019",
+        "source": "https://www.astonmartin.com/en/our-world/news/2019/6/10/aston-martin-ready-to-race-in-the-spirit-of-59-as-it-honours-60th-anniversary-le-mans-victory"
+      },
+      {
+        "year": 1963,
+        "model": "DB5",
+        "title": "A larger six",
+        "text": "At Frankfurt, familiar curves concealed a change under the bonnet. Aston Martin had taken the DB4’s straight-six from 3.7 litres to four for the new DB5.",
+        "image": "aston-martin-db5",
+        "caption": "1963 DB5, photographed in 2015",
+        "source": "https://www.astonmartin.com/en-gb/our-world/news/2023/9/13"
+      },
+      {
+        "year": 2003,
+        "model": "DB9",
+        "title": "A lighter shell",
+        "text": "Forty years later, another DB made its debut in Frankfurt. Aluminium panels and composite wings helped the V12 DB9 shed a quarter of the DB7’s bodyshell weight while doubling its resistance to twisting.",
+        "image": "aston-martin-db9",
+        "caption": "2009 DB9, photographed in 2023",
+        "source": "https://www.astonmartin.com/en/models/past-models/db9"
+      },
+      {
+        "year": 2023,
+        "model": "DB12",
+        "title": "Controls by touch",
+        "text": "Inside the DB12, a touchscreen sits low on the sloping console. Run your hand down towards the armrest and you find physical controls for the gears, suspension and exhaust.",
+        "image": "aston-martin-db12-cockpit",
+        "caption": "DB12",
+        "source": "https://media.astonmartin.com/introducing-the-aston-martin-db12the-worlds-first-super-tourer/?lang=eng"
+      },
+      {
+        "year": 2024,
+        "model": "Vanquish",
+        "title": "A sharp finish",
+        "text": "The third Vanquish gives its two occupants a long view over the bonnet. Behind them the roof sweeps down to an abrupt cut, edged on either side by a row of narrow red light blades.",
+        "image": "aston-martin-vanquish-rear",
+        "caption": "Vanquish",
+        "source": "https://media.astonmartin.com/aston-martin-vanquish-an-icon-returns-to-reign-supreme/?lang=eng"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "aston-martin-db12",
+        "title": "The gearbox moves aft.",
+        "text": "The DB12 keeps its four-litre twin-turbo V8 up front. The eight-speed gearbox sits at the other end of the car, beside the electronic differential that controls how the rear wheels share the drive.",
+        "guide": "v8",
+        "source": "https://media.astonmartin.com/introducing-the-aston-martin-db12the-worlds-first-super-tourer/?lang=eng",
+        "position": "front"
+      },
+      {
+        "car": "aston-martin-vanquish",
+        "title": "Twelve behind the front axle.",
+        "text": "The Vanquish carries its 5.2-litre twin-turbo V12 low in the chassis. A carbon-fibre shaft runs back to the transmission, carrying up to 1,000 Nm from just 2,500 rpm.",
+        "guide": "twin-turbo-v12",
+        "source": "https://media.astonmartin.com/aston-martin-vanquish-an-icon-returns-to-reign-supreme/?lang=eng",
+        "position": "front"
+      }
+    ]
+  },
+  "bentley": {
+    "hero": "bentley-speed-8",
+    "hero_year": 2003,
+    "since": 1919,
+    "headline": "Speed over distance.",
+    "engine_title": "One W12, two bodies.",
+    "description": "Explore Bentley’s Blower, R-Type Continental and Le Mans-winning Speed 8, then compare the W12 in a Continental GT Speed and a Flying Spur Speed.",
+    "milestones": [
+      {
+        "year": 1929,
+        "model": "4½ Litre Blower",
+        "title": "Dorothy Paget backs a bet",
+        "text": "Tim Birkin wanted to fit a supercharger to Bentley’s 4½ Litre. W. O. Bentley objected, but Dorothy Paget funded the racing team. Look just ahead of the radiator for the hardware that gave the Blower its name.",
+        "image": "bentley-blower",
+        "caption": "1931 Blower, Hampton Court, 2023",
+        "source": "https://www.bentleymedia.com/attachment/63e8c952-1a5f-4a4e-81ca-333e67cc255b#page=3"
+      },
+      {
+        "year": 1952,
+        "model": "R-Type Continental",
+        "title": "Room for four",
+        "text": "The R-Type Continental was the fastest four-seater in the world when it arrived. Its roof falls in one long curve towards the rear bumper, a line Bentley would return to half a century later.",
+        "image": "bentley-r-type",
+        "caption": "1955 R-Type Continental, Hampton Court, 2024",
+        "source": "https://www.bentleymedia.com/attachment/62e2c0da-fdfd-4ab3-a7c2-804b566fc85e#page=2"
+      },
+      {
+        "year": 2003,
+        "model": "Speed 8",
+        "title": "Seventy-three years later",
+        "text": "Bentley had last won Le Mans in 1930. On the race’s 80th anniversary two green Speed 8s finished first and second, bringing the marque its sixth victory.",
+        "image": "bentley-speed-8",
+        "caption": "Speed 8, Goodwood, 2024",
+        "source": "https://assets.lemans.org/explorer/pdf/courses/2018/24-heures-du-mans/press-kit/uk/statistiques-historiques-en.pdf#page=159"
+      },
+      {
+        "year": 2021,
+        "model": "Continental GT Speed",
+        "title": "The curve returns",
+        "text": "Trace the roof of the Continental GT Speed back to those high rear wings. Beneath that familiar silhouette, Bentley gave the third-generation coupé four-wheel steering and an electronic limited-slip differential.",
+        "image": "bentley-continental-gt-speed-profile",
+        "caption": "Continental GT Speed",
+        "source": "https://www.bentleymedia.com/en/newsitem/1200-the-most-dynamic-bentley-road-car-in-history-the-new-continental-gt-speed"
+      },
+      {
+        "year": 2024,
+        "model": "Flying Spur Speed",
+        "title": "The turn into town",
+        "text": "The Flying Spur has almost 3.2 metres between its axles. At low speeds the rear wheels turn against the fronts by up to 4.1 degrees, helping the long saloon round a tight corner.",
+        "image": "bentley-flying-spur-speed-profile",
+        "caption": "Flying Spur Speed, 2024 model year",
+        "source": "https://cdn.bentleymotors.com/downloads/en/brochure/global/flying-spur/24MYFlyingSpurCustomerBook%28English%29%28Sept23%29.pdf"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "bentley-continental-gt-speed",
+        "title": "The two-door.",
+        "text": "Under the coupé’s long bonnet, two turbochargers feed a six-litre W12. In this version it makes 659 PS, enough to take the Continental GT Speed to 335 km/h.",
+        "guide": "w12",
+        "source": "https://www.bentleymedia.com/en/newsitem/1200-the-most-dynamic-bentley-road-car-in-history-the-new-continental-gt-speed",
+        "position": "front"
+      },
+      {
+        "car": "bentley-flying-spur-speed",
+        "title": "The four-door.",
+        "text": "The Flying Spur’s front-mounted W12 delivers 635 PS. Both Bentleys have the same 900 Nm of torque, with an eight-speed dual-clutch gearbox sending power to all four wheels.",
+        "guide": "turbocharged",
+        "source": "https://cdn.bentleymotors.com/downloads/en/brochure/global/flying-spur/24MYFlyingSpurCustomerBook%28English%29%28Sept23%29.pdf",
+        "position": "front"
+      }
+    ]
+  },
+  "bugatti": {
+    "hero": "bugatti-chiron-side",
+    "hero_year": 2016,
+    "hero_label": "Bugatti Chiron",
+    "since": 1909,
+    "headline": "The details that endure.",
+    "engine_title": "Inside the W16.",
+    "description": "Follow Bugatti from the cast wheels of the Type 35 to the riveted spine of the Atlantic, then see how the Veyron and Chiron put sixteen cylinders to work.",
+    "milestones": [
+      {
+        "year": 1924,
+        "model": "Type 35",
+        "title": "Eight broad spokes",
+        "text": "At the Grand Prix in Lyon, the Type 35 stood out even at a standstill. Bugatti cast the aluminium wheel and brake drum together at Molsheim. The gaps between eight flat spokes let hot air escape.",
+        "image": "bugatti-type-35",
+        "caption": "Later Type 35 B, Turin, 2009",
+        "source": "https://newsroom.bugatti.com/en/press-releases/aluminium-wheels-as-a-bugatti-invention"
+      },
+      {
+        "year": 1936,
+        "model": "Type 57 S Atlantic",
+        "title": "A seam down the spine",
+        "text": "A line of rivets runs from the split bonnet, over the roof and down the tail. Jean Bugatti kept the seam from an earlier prototype even after switching to aluminium. Just four Atlantics took shape between 1936 and 1938.",
+        "image": "bugatti-atlantic",
+        "caption": "Type 57 S Atlantic, Chantilly, 2017",
+        "source": "https://newsroom.bugatti.com/en/press-releases/bugatti-type-57-sc-atlantic-a-style-icon"
+      },
+      {
+        "year": 1991,
+        "model": "EB 110",
+        "title": "A birthday in Paris",
+        "text": "An EB 110 drove down the Champs-Élysées on what would have been Ettore Bugatti’s 110th birthday. Beneath the body sat a carbon-fibre chassis weighing just 125 kg and a V12 with four turbochargers.",
+        "image": "bugatti-eb110",
+        "caption": "1994 EB 110, Los Angeles, 2016",
+        "source": "https://newsroom.bugatti.com/en/press-releases/30-years-of-the-bugatti-eb-110-the-first-super-sports-car-of-the-modern-era"
+      },
+      {
+        "year": 2005,
+        "model": "Veyron 16.4",
+        "title": "The second key",
+        "text": "Before his record run at Ehra-Lessien, Uwe Novacki turned a second key. The Veyron settled closer to the ground and its rear wing tilted to just two degrees. On the straight it reached 407 km/h.",
+        "image": "bugatti-veyron-16-4-front",
+        "caption": "Veyron 16.4",
+        "source": "https://newsroom.bugatti.com/en/press-releases/407-kmh-a-milestone-in-automotive-history"
+      },
+      {
+        "year": 2016,
+        "model": "Chiron",
+        "title": "Four turbos in pairs",
+        "text": "At Geneva, Bugatti showed a new way to make sixteen cylinders respond. The Chiron pulls away using two turbochargers. At around 3,800 rpm, the other pair joins in.",
+        "image": "bugatti-chiron-front",
+        "caption": "Chiron, Geneva, 2016",
+        "source": "https://newsroom.bugatti.com/en/press-releases/geneva-international-motor-show-2016"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "bugatti-veyron-16-4",
+        "title": "The 1,001 PS original.",
+        "text": "The Veyron packs an eight-litre W16 behind the cabin. Four turbochargers feed the engine, and a seven-speed dual-clutch gearbox sends 1,250 Nm of torque to all four wheels.",
+        "guide": "w16",
+        "source": "https://newsroom.bugatti.com/en/press-releases/407-kmh-a-milestone-in-automotive-history",
+        "position": "mid"
+      },
+      {
+        "car": "bugatti-chiron",
+        "title": "Power in stages.",
+        "text": "The Chiron keeps the eight-litre W16 in the middle of the car. With four turbos working in stages, it delivers 1,600 Nm from 2,000 to 6,000 rpm and a peak of 1,500 PS.",
+        "guide": "turbocharged",
+        "source": "https://newsroom.bugatti.com/en/press-releases/bugatti-chiron-celebrates-its-debut-in",
+        "position": "mid"
+      }
+    ]
+  },
+  "lotus": {
+    "hero": "lotus-elise",
+    "hero_year": 1995,
+    "since": 1948,
+    "headline": "The art of lightness.",
+    "engine_title": "Two ways to 406 PS.",
+    "description": "Explore Lotus through five cars, from the kit-built Seven to the bonded aluminium Elise. Compare two Emiras with the same power and very different gearboxes.",
+    "milestones": [
+      {
+        "year": 1957,
+        "model": "Seven",
+        "title": "Some assembly required",
+        "text": "Most Sevens left Lotus as kits. Owners bolted together a car so light that a small Ford engine and three gears were enough. Lotus lists the first series at just 328 kg.",
+        "image": "lotus-seven",
+        "caption": "Seven Series 1, Nagoya, 2024",
+        "source": "https://www.lotuscars.com/en/lotus-story/road-cars/seven"
+      },
+      {
+        "year": 1975,
+        "model": "Esprit",
+        "title": "From sketch to street",
+        "text": "Giorgetto Giugiaro’s studio showed a silver wedge in Turin in 1972. Three years later the Esprit appeared in Paris, still remarkably close to that first shape, with its engine tucked behind the seats.",
+        "image": "lotus-esprit",
+        "caption": "Esprit S1, photographed in 2012",
+        "source": "https://www.lotuscars.com/en/lotus-story/road-cars/esprit"
+      },
+      {
+        "year": 1995,
+        "model": "Elise",
+        "title": "Held together by glue",
+        "text": "Under the curves of the Elise lay a set of straight aluminium sections. Lotus bonded these extrusions together to make a light, stiff chassis. The car made its debut at Frankfurt in September.",
+        "image": "lotus-elise",
+        "caption": "Elise S1, photographed in 2009",
+        "source": "https://www.lotuscars.com/en/lotus-story/road-cars/elise"
+      },
+      {
+        "year": 2025,
+        "model": "Emira Turbo SE",
+        "title": "Two letters return",
+        "text": "The Esprit Turbo once wore the letters SE. In March, Lotus announced their return on a four-cylinder Emira with another 40 bhp and 50 Nm of torque over the First Edition.",
+        "image": "lotus-emira-turbo-se-front",
+        "caption": "2026 Emira Turbo SE in Purple Haze",
+        "source": "https://www.lotuscars.com/en/press/news/lotus-reveals-revised-emira-line-up-with-new-turbo-se"
+      },
+      {
+        "year": 2026,
+        "model": "Emira V6 SE",
+        "title": "A change you can feel",
+        "text": "For the 2026 model year, Lotus kept the supercharged V6 and put a new mount on the manual gearbox. The aim was a more precise movement each time the driver reached for the next gear.",
+        "image": "lotus-emira-v6-se-front",
+        "caption": "Emira V6 SE Scura, Greenwich, 2026",
+        "source": "https://www.lotuscars.com/en/press/news/lotus-introduces-2026-emira-v6-se-and-emira-turbo"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "lotus-emira-turbo-se",
+        "title": "Four cylinders, eight gears.",
+        "text": "A single twin-scroll turbocharger feeds the two-litre inline-four behind the seats. The engine makes 480 Nm, and the eight-speed dual-clutch gearbox can have the next ratio ready before you pull a paddle.",
+        "guide": "inline-four",
+        "source": "https://www.lotuscars.com/en/press/news/lotus-introduces-2026-emira-v6-se-and-emira-turbo",
+        "position": "mid",
+        "transverse": true
+      },
+      {
+        "car": "lotus-emira-v6-se",
+        "title": "Six cylinders, three pedals.",
+        "text": "In the same space, Lotus fits a 3.5-litre V6 with a supercharger driven by the engine itself. With the standard six-speed manual, your left foot works the clutch and you choose when to shift.",
+        "guide": "supercharged",
+        "source": "https://www.lotuscars.com/en/press/news/lotus-introduces-2026-emira-v6-se-and-emira-turbo",
+        "position": "mid",
+        "transverse": true
+      }
+    ]
+  },
+  "jaguar": {
+    "hero": "jaguar-d-type",
+    "hero_year": 1954,
+    "since": 1922,
+    "headline": "A line drawn in Coventry.",
+    "engine_title": "Six in line, eight in a V.",
+    "description": "Follow Jaguar’s XK engine from the XK120 through the D-Type to the E-Type, then meet the XJ220 and the supercharged F-Type R.",
+    "milestones": [
+      {
+        "year": 1948,
+        "model": "XK120",
+        "title": "A faster run without glass",
+        "text": "Jaguar unveiled its new twin-cam six in the XK120. On a closed stretch of Belgian road at Jabbeke, the car clocked 126 mph. With the windscreen off, it reached 133.",
+        "image": "jaguar-xk120",
+        "caption": "1949 XK120, Pebble Beach, 2012",
+        "source": "https://www.jaguarheritage.com/swallow-sidecar-company-centenary-100-facts/"
+      },
+      {
+        "year": 1954,
+        "model": "D-Type",
+        "title": "The ferry to Le Mans",
+        "text": "Jaguar drove its works cars from Coventry to Dover, took the ferry and carried on by road to Le Mans. The low, slippery D-Type went on to win there three years running, from 1955 to 1957.",
+        "image": "jaguar-d-type",
+        "caption": "D-Type, Goodwood, 2007",
+        "source": "https://www.jaguarheritage.com/vehicle-collection/1954-jaguar-d-type/"
+      },
+      {
+        "year": 1961,
+        "model": "E-Type",
+        "title": "The roof Lyons wanted",
+        "text": "Malcolm Sayer drew on his D-Type for the open E-Type. William Lyons wanted a coupé too. Bob Blake’s sweeping roof made the closed car the founder’s favourite.",
+        "image": "jaguar-e-type-rear",
+        "caption": "E-Type",
+        "source": "https://www.jaguarheritage.com/vehicles/1963%20Jaguar%20E-type%20S1%203.8%20litre%20fhc.pdf"
+      },
+      {
+        "year": 1992,
+        "model": "XJ220",
+        "title": "The Saturday Club",
+        "text": "Jim Randle shaped the first XJ220 passenger cell in cardboard. A dozen designers and engineers developed the concept in their spare time. Production began at Bloxham in 1992.",
+        "image": "jaguar-xj220",
+        "caption": "XJ220, London Concours, 2025",
+        "source": "https://www.jaguarheritage.com/vehicle-collection/1992-jaguar-xj220-production-car/"
+      },
+      {
+        "year": 2021,
+        "model": "F-Type R",
+        "title": "A change of expression",
+        "text": "For the 2021 model year, slim headlamps stretched across the nose of the F-Type. The R kept the long bonnet and two-seat cabin, with a 575 PS supercharged V8 between the front wings.",
+        "image": "jaguar-f-type-r-front",
+        "caption": "F-Type R, 2021 model year",
+        "source": "https://www.jlr.com/news/2019/12/new-jaguar-f-type"
+      }
+    ],
+    "engineering": [
+      {
+        "car": "jaguar-e-type",
+        "title": "Three carburettors.",
+        "text": "A separate frame at the front of the E-Type holds the 3.8-litre XK straight-six. Three carburettors feed the naturally aspirated engine, with a four-speed manual gearbox driving the rear wheels.",
+        "guide": "inline-six",
+        "source": "https://www.jaguarheritage.com/vehicles/1963%20Jaguar%20E-type%20S1%203.8%20litre%20fhc.pdf",
+        "position": "front"
+      },
+      {
+        "car": "jaguar-f-type-r",
+        "title": "One supercharger.",
+        "text": "The F-Type R’s five-litre V8 drives its supercharger directly from the crankshaft. The compressor pushes extra air into the cylinders, helping the engine produce 700 Nm for all four wheels.",
+        "guide": "supercharged",
+        "source": "https://www.jlr.com/news/2019/12/new-jaguar-f-type",
+        "position": "front"
       }
     ]
   }
