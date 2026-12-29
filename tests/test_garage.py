@@ -11,7 +11,7 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateTable
 
 from accounts import AccountStore, StorageUnavailable
-from collection import CARS
+from collection import CARS, MODEL_STORIES
 from garage import GarageStore, favourites
 
 
@@ -79,6 +79,16 @@ class GarageTests(unittest.TestCase):
         html = self.client.get(url).get_data(as_text=True)
         self.assertIn('action="/garage/remove/ferrari-296-gtb"', html)
         self.assertIn('action="/garage/add/ferrari-812-superfast"', html)
+
+    def test_model_shortcuts_save_the_current_car_with_csrf(self):
+        for slug in MODEL_STORIES:
+            with self.subTest(slug=slug):
+                page = self.client.get('/cars/' + slug).get_data(as_text=True)
+                compare = page.split('id="compare"', 1)[1].split('</section>', 1)[0]
+                self.assertIn(f'action="/garage/add/{slug}"', compare)
+                self.assertIn('name="csrf_token" value="Garage-test-token"', compare)
+                self.assertIn(f'name="next" value="/garage?compare={slug}#garage-compare"', compare)
+        self.assertEqual(self.store.list_slugs('GarageAlice'), [])
 
     def test_revuelto_compare_shortcut_preserves_ownership_and_minimum(self):
         slug = 'lamborghini-revuelto'

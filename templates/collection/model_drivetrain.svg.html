@@ -1,0 +1,300 @@
+{# Plan view, nose left. Reflect one side of the shell and keep each selectable
+   system in one group so pointer and keyboard controls address the same part. #}
+{% set slug, make = car.slug, car.brand %}
+{% set front, rear, screen = layout.front, layout.rear, layout.screen %}
+{% set engine, gearbox = layout.engine, layout.gearbox %}
+{% set mid = screen < engine < rear %}
+{% set awd = car.drive == 'All-wheel drive' %}
+{% set flat = car.engine_layout == 'flat-six' %}
+{% set rows, columns = {
+  'inline-four': (1, 4), 'inline-six': (1, 6), 'flat-six': (2, 3),
+  'v6': (2, 3), 'v8': (2, 4), 'v10': (2, 5), 'v12': (2, 6),
+  'w12': (4, 3), 'w16': (4, 4)
+}[car.engine_layout] %}
+{% set length = columns * 26 %}
+{% set boxy = slug in ('bmw-m3-e30', 'audi-rs6-avant', 'bentley-flying-spur-speed') %}
+{% set classic = slug == 'jaguar-e-type' %}
+{% set f1 = slug == 'mclaren-f1' %}
+{% set wing = slug in ('porsche-911-gt3', 'lamborghini-huracan-sto', 'bmw-m3-e30') %}
+{% set tail = 564 if car.body == 'Estate' else 451 if layout.back_seat else 338 if classic else 313 if car.body == 'Roadster' else 360 %}
+{% set waist = 48 if boxy else 79 if classic else 63 if mid else 57 %}
+<svg class="rv-drivetrain model-drivetrain" viewBox="0 0 1000 488" xmlns="http://www.w3.org/2000/svg"
+     fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="md-coat" x2="0" y2="1">
+      <stop stop-color="#8796a6" stop-opacity=".62"/>
+      <stop offset=".1" stop-color="#4b5763" stop-opacity=".57"/>
+      <stop offset=".34" stop-color="#151b22"/>
+      <stop offset=".82" stop-color="#202730"/>
+      <stop offset="1" stop-color="#161a20"/>
+    </linearGradient>
+    <linearGradient id="md-glass" x2=".93" y2=".42">
+      <stop stop-color="#52606f"/><stop offset=".42" stop-color="#232d37"/><stop offset="1" stop-color="#080a10"/>
+    </linearGradient>
+    <radialGradient id="md-halo">
+      <stop stop-color="var(--accent)" stop-opacity=".42"/>
+      <stop offset="1" stop-color="var(--accent)" stop-opacity="0"/>
+    </radialGradient>
+    <g id="md-seat" stroke="#81909d" stroke-width="1.4">
+      <path d="M-54 -17 Q-56 -34 -35 -34 H23 Q51 -34 51 -17 V17 Q51 34 23 34 H-35 Q-56 34 -54 17 Z" fill="#111720"/>
+      <path d="M-52 -20 L-20 -14 H3 L25 -31 L20 -11 V11 L25 31 L3 14 H-20 L-52 20
+               M-28 -33 L-16 -15 M-28 33 L-16 15 M-26 -6 H4 M-26 6 H4" stroke="#566370"/>
+      <rect x="27" y="-21" width="19" height="42" rx="6" fill="url(#md-coat)"/>
+    </g>
+    <g id="md-wheel" stroke="#a7b2bf">
+      <rect x="-65" y="-25" width="130" height="50" rx="10" fill="#090c11" stroke-width="1.5"/>
+      <path d="M-57 -18 H57 M-62 -9 H62 M-62 0 H62 M-62 9 H62 M-57 18 H57" stroke="#353f4b" stroke-width="3"/>
+      <path d="M-52 -18 H52 M-52 18 H52" stroke="#6b7686"/>
+      <path d="M-36 26 L-26 34 H26 L36 26 M-14 34 V40 H14 V34" fill="url(#md-coat)"/>
+      <path d="M-36 35 L0 64 L36 35" stroke="#727e8a" stroke-width="3"/>
+    </g>
+    <g id="md-half" stroke="#95a2b0" stroke-width="1.5">
+      {# The bumpers, wheel arches and shoulder line follow each model's proportions. #}
+      <path fill="url(#md-coat)" stroke="#d6dce4" stroke-width="2.6"
+        d="{% if classic %}M18 244 C18 127 80 45 {{ front }} 45
+           {% elif boxy %}M22 244 L29 100 Q32 61 86 53 L{{ front }} 45
+           {% elif make == 'lamborghini' %}M12 244 L39 150 L107 76 L157 48 L{{ front }} 45
+           {% elif mid %}M15 244 Q17 175 68 107 Q116 42 {{ front }} 45
+           {% else %}M17 244 Q19 148 54 96 Q90 46 {{ front }} 45{% endif %}
+           C{{ front + 86 }} 45 346 {{ waist }} 449 {{ waist }}
+           C605 {{ waist }} {{ rear - 94 }} 42 {{ rear }} 42
+           {% if classic %} C895 42 981 123 981 244
+           {% elif boxy %} L923 52 Q967 55 974 91 L980 244
+           {% elif make == 'lamborghini' %} L903 60 L966 112 L982 244
+           {% else %} Q909 41 955 101 Q982 141 982 244{% endif %}"/>
+      <path d="M60 176 Q70 120 152 107 C212 95 300 110 338 99
+               M104 126 Q155 101 254 124 M60 244 Q60 208 77 190
+               M{{ front + 67 }} 62 Q382 {{ waist + 17 }} 471 {{ waist + 17 }} Q613 {{ waist + 17 }} {{ rear - 64 }} 57
+               M{{ rear + 64 }} 68 Q915 77 939 120 M832 109 Q943 102 950 161 L951 244"
+            opacity=".53"/>
+      {# Signature lamps and openings. #}
+      <g stroke="#d9e4ee" fill="#101720" stroke-width="2">
+        {% if make == 'porsche' %}
+        <ellipse cx="112" cy="108" rx="42" ry="24" transform="rotate(-27 112 108)"/>
+        <path d="M91 105 l9 -4 M100 120 l9 -4 M113 95 l9 -4 M122 110 l9 -4" stroke="#f2faff" stroke-width="6"/>
+        <path d="M54 169 Q83 127 138 139 L228 156 M50 179 L62 151 L66 181 L53 211 Z"/>
+        {% if wing %}<path d="M135 177 L217 181 L213 202 L152 196 Z M153 188 L209 191" stroke="#748492"/>{% endif %}
+        {% elif make == 'bentley' %}
+        <ellipse cx="68" cy="152" rx="23" ry="26" transform="rotate(23 68 152)"/>
+        <ellipse cx="101" cy="105" rx="19" ry="17"/>
+        <circle cx="68" cy="152" r="14" stroke-width="4"/><circle cx="101" cy="105" r="10" stroke-width="3"/>
+        <path d="M24 244 L32 196 L54 190 L60 244 M40 201 V241 M49 201 V241"/>
+        {% elif classic %}
+        <path d="M70 114 Q95 68 160 87 Q127 127 84 130 Q63 130 70 114 Z"/>
+        <path d="M85 102 Q93 115 103 119 M31 194 Q52 178 62 244 M119 137 Q230 97 405 143" stroke-width="3"/>
+        <path d="M90 244 Q92 216 144 215 L377 210" stroke="#788596"/>
+        {% for i in range(8) %}<path d="M{{ 278 + i * 11 }} 136 l5 28" stroke="#929eaa" stroke-width="4"/>{% endfor %}
+        {% elif slug == 'bmw-m3-e30' %}
+        <path d="M39 85 H73 V202 H31 Z M30 244 L33 213 H63 V244"/>
+        <path d="M39 94 L38 114" stroke="#ffae55" stroke-width="6"/>
+        <path d="M39 134 V153 M39 171 V190" stroke-width="7"/>
+        {% elif make == 'bmw' %}
+        <path d="M51 134 L110 82 L160 78 L105 118 L66 149 Z M21 244 L30 164 L68 171 L70 244"/>
+        <path d="M63 129 l16 -3 3 -17 M87 109 l15 -3 6 -15 M37 185 L32 237 M51 186 L47 237" stroke-width="4"/>
+        {% elif make == 'bugatti' %}
+        <path d="M19 244 L26 213 Q41 185 63 201 L74 244" stroke-width="4"/>
+        {% if slug == 'bugatti-chiron' %}
+        <path d="M55 154 L104 86 L131 79 L77 158 Z"/>
+        <path d="M70 143 l6 -10 M81 128 l6 -10 M92 112 l6 -10 M104 96 l6 -10" stroke-width="7"/>
+        {% else %}
+        <path d="M60 143 L94 95 L147 88 L111 140 Z M74 136 L99 101 M90 135 L114 100 M106 134 L129 98"/>
+        {% endif %}
+        {% elif make == 'mclaren' %}
+        {% if f1 %}
+        <path d="M59 147 L87 98 Q119 81 150 86 L105 141 Z M79 134 L97 105 M98 131 L114 101"/>
+        {% else %}
+        <path d="M56 153 Q67 105 160 79 Q122 111 103 161 L80 132 Z"/>
+        <path d="M63 143 Q91 110 130 96" stroke-width="5"/>
+        {% endif %}
+        {% elif make == 'lotus' %}
+        <path d="M69 132 Q91 80 172 74 L117 107 L95 138 Z M120 168 Q149 147 222 155 L198 193 Z"/>
+        <path d="M82 123 L113 95 L142 86 M104 118 L123 97" stroke-width="4"/>
+        {% elif make == 'lamborghini' %}
+        <path d="M62 157 L114 93 L161 89 L134 126 Z M102 192 L159 151 L221 158 L185 196 Z"/>
+        <path d="M81 139 L111 117 L143 99 M111 117 L112 101" stroke-width="4"/>
+        {% elif make == 'audi' %}
+        <path d="M45 143 L103 77 L132 79 L82 141 Z M32 244 L44 184 L69 163 L77 244"/>
+        <path d="M57 135 L75 129 L107 88" stroke-width="5"/>
+        {% if mid %}<path d="M96 174 L109 151 M117 169 L130 146 M138 164 L151 141" stroke-width="4" stroke="#8294a6"/>{% endif %}
+        {% elif car.body == 'Roadster' %}
+        <path d="M51 164 Q53 130 77 128 Q80 94 123 89 Q149 109 107 132 Q100 180 51 164 Z"/>
+        <path d="M65 151 Q77 129 101 115 M267 133 L283 174 L318 161 L308 129 Z"/>
+        {% elif make == 'aston-martin' %}
+        <path d="M54 146 Q83 76 163 76 Q147 100 106 116 L84 146 Z M28 244 L46 154 L67 171 L64 244"/>
+        <path d="M68 133 Q82 104 123 91 M82 131 L105 110" stroke-width="4"/>
+        {% elif make == 'ferrari' %}
+        <path d="M49 156 Q64 109 144 87 L153 110 L109 111 L93 139 Z"/>
+        <path d="M60 145 Q79 116 120 109" stroke-width="5"/>
+        {% else %}
+        <path d="M45 152 Q70 91 144 79 L101 126 L75 153 Z"/>
+        <path d="M55 147 L84 119 L119 96" stroke-width="5"/>
+        {% if make == 'mercedes' %}<path d="M28 244 L39 175 L73 180 L69 244 M46 186 L42 244 M58 186 L54 244"/>{% endif %}
+        {% endif %}
+      </g>
+
+      {# Glasshouse, side glazing, mirrors and seats. #}
+      <g transform="translate({{ screen }} 0)">
+        <path d="M0 244 Q-1 173 45 114 Q95 91 169 94 Q{{ tail - 57 }} 91 {{ tail - 14 }} 155 L{{ tail }} 244"
+              fill="#0c1016" stroke="#c4d0d8" stroke-width="2"/>
+        <path d="M7 244 Q5 175 49 120 L148 135 Q122 177 122 244" fill="url(#md-glass)"/>
+        <path d="M19 190 L54 130 L129 143 L118 176 Z" fill="#afc1d2" opacity=".09"/>
+        <path d="M53 106 L132 126 H{{ tail - 87 }} L{{ tail - 17 }} 149
+                 Q{{ tail - 38 }} 109 205 100 L124 99 Z" fill="#36404b"/>
+        <path d="M86 101 L70 63 L49 51 L57 34 Q80 19 104 22 L98 54 L106 103 Z" fill="#202932"/>
+        <path d="M50 51 L57 34 Q79 19 103 24 L97 45 L78 55 Z" fill="url(#md-coat)" stroke="#c6d4de"/>
+        {% if not f1 %}<use href="#md-seat" x="201" y="174"/>{% endif %}
+        {% if layout.back_seat %}
+        <path d="M260 132 Q310 118 365 136 L379 244 H258 Z" fill="#181f27" stroke="#47535e"/>
+        <use href="#md-seat" transform="translate(318 173) scale(.89)"/>
+        {% if boxy %}<path d="M230 99 L240 51 M248 99 L257 51" stroke-width="5"/>{% endif %}
+        {% endif %}
+        <path d="M{{ tail - 86 }} 129 Q{{ tail - 62 }} 188 {{ tail - 64 }} 244 H{{ tail - 5 }}
+                 Q{{ tail - 9 }} 157 {{ tail - 38 }} 139 Z" fill="url(#md-glass)"/>
+        {% if car.body == 'Estate' %}
+        <path d="M381 130 L459 135 V244 H381 Z" fill="#151c23"/>
+        <path d="M395 159 H447 M395 186 H447 M395 213 H447" stroke="#3f4b58" stroke-width="5"/>
+        {% endif %}
+      </g>
+      {% if mid %}
+      <path d="M518 88 Q617 65 696 54 L658 89 L569 129 Z M567 132 L668 97 L783 126 L883 118 L903 155 L866 231 H583 Z"
+            fill="#080d12" stroke="#81909e"/>
+      {% if make == 'bugatti' %}
+      <path d="M378 86 Q662 48 601 163 C569 214 473 217 368 214" stroke="#aab9c6" stroke-width="5" opacity=".77"/>
+      {% elif make == 'audi' %}
+      <path d="M542 57 H601 L577 95 L547 115 Z" fill="url(#md-coat)" stroke-width="3"/>
+      {% elif make == 'ferrari' %}
+      <path d="M519 99 L676 87 L786 117 L690 104 L598 135 Z" fill="url(#md-coat)"/>
+      {% endif %}
+      {% for n in range(5) %}<path d="M{{ 752 + n * 23 }} 124 l18 23" stroke-width="5" opacity=".56"/>{% endfor %}
+      {% else %}
+      <path d="M{{ screen - 38 }} 116 L{{ screen + 45 }} 114 M{{ screen - 15 }} 86 L{{ screen + 88 }} 73
+               M{{ rear - 91 }} 117 Q{{ rear }} 88 889 129 M795 148 Q885 121 947 163" opacity=".6"/>
+      {% endif %}
+
+      <path d="M910 95 L949 108 L965 164 L953 244 M917 173 L943 141 M951 192 L974 205" stroke="#7a8693"/>
+      <g stroke="#ff6057" stroke-width="5">
+        {% if flat or slug == 'bugatti-chiron' or car.body == 'Estate' %}
+        <path d="M923 87 Q957 95 959 244"/>
+        {% elif slug == 'aston-martin-vanquish' %}
+        <path d="M923 92 l17 5 M931 102 l17 5 M936 112 l17 5 M941 122 l17 5 M945 132 l17 5"/>
+        {% elif slug in ('bugatti-veyron-16-4', 'mclaren-f1') %}
+        <path d="M931 104 l12 23 M946 140 l7 24"/>
+        {% elif make == 'bentley' %}
+        <ellipse cx="938" cy="130" rx="9" ry="25" transform="rotate(-16 938 130)"/>
+        {% elif boxy %}
+        <path d="M961 83 L964 168" stroke-width="10"/>
+        {% elif make == 'lamborghini' %}
+        <path d="M935 106 L943 138 L963 174 M943 138 L927 160"/>
+        {% else %}
+        <path d="M914 86 Q951 101 955 159 L947 173"/>
+        {% endif %}
+      </g>
+      {% for axle in (front, rear) %}
+      <use href="#md-wheel" transform="translate({{ axle }} 79) scale(1 {{ 1.16 if axle == rear and not classic else 1 }})"/>
+      {% endfor %}
+      {% if wing %}
+      <path d="M900 144 L950 144 L950 159 L895 159 Z" fill="#0f1519"/>
+      <path d="M933 244 L900 56 H942 L954 244" fill="url(#md-coat)" stroke="#cbd6df" stroke-width="2"/>
+      <path d="M911 63 L943 239 M889 55 H954" stroke-width="4"/>
+      {% endif %}
+    </g>
+
+    <g id="md-bank" stroke="currentColor" stroke-width="2">
+      <rect x="{{ -length // 2 - 6 }}" y="-19" width="{{ length + 12 }}" height="38" rx="7" class="md-casing"/>
+      {% for n in range(columns) %}
+      <g transform="translate({{ n * 26 - length // 2 + 13 }} 0)">
+        <circle r="10.4" fill="currentColor" stroke="#fff" stroke-opacity=".72" stroke-width="1.5"/>
+        <circle r="6.6" class="md-core"/>
+        <path d="M-4 0 A4 4 0 0 1 4 0" stroke="#fff" stroke-width="1.6"/>
+        {% if rows != 4 %}<path d="M-5 -19 V-25 L2 -32 H10" stroke-width="3"/>{% endif %}
+      </g>
+      {% endfor %}
+    </g>
+    <g id="md-axle" stroke="currentColor">
+      <rect x="-27" y="-160" width="54" height="320" fill="transparent" stroke="none"/>
+      <path d="M0 -155 V155" stroke-width="12" stroke-opacity=".5"/>
+      <path d="M0 -155 V155" stroke-width="3"/>
+      <path d="M0 0 V-154 M0 0 V154" stroke="#fff" class="md-flow" stroke-dasharray="8 32" stroke-width="4"/>
+      <path d="M-27 -19 L-11 -29 H14 L29 -15 V15 L14 29 H-11 L-27 19 Z" class="md-core" stroke-width="2"/>
+      <path d="M-13 -16 V16 M-3 -20 V20 M7 -20 V20 M17 -15 V15" stroke-width="4"/>
+      {% for y in (-165, 165) %}
+      <rect x="-68" y="{{ y - 36 }}" width="136" height="72" fill="transparent" stroke="none"/>
+      <rect x="-63" y="{{ y - 23 }}" width="126" height="46" rx="9" stroke-width="4" fill="currentColor" fill-opacity=".18"/>
+      <path d="M-47 {{ y }} h94" stroke-dasharray="6 7" stroke-width="6"/>
+      {% endfor %}
+    </g>
+  </defs>
+  <g transform="translate(0 244) scale(1 {{ layout.width }}) translate(0 -244)">
+    <use href="#md-half"/>
+    <use href="#md-half" transform="translate(0 488) scale(1 -1)"/>
+    {% if f1 %}
+    <use href="#md-seat" x="394" y="244"/>
+    <use href="#md-seat" x="471" y="170"/>
+    <use href="#md-seat" x="471" y="318"/>
+    <path d="M308 212 Q331 242 308 276" stroke="#aebdca" stroke-width="6"/>
+    {% endif %}
+  </g>
+
+  <g data-part="drive" stroke="currentColor">
+    <g transform="translate(0 244) scale(1 {{ layout.width }})">
+      {% set start = [front, engine]|min if awd else engine %}
+      {% set end = [rear, engine]|max if awd else rear %}
+      <path d="M{{ start }} 0 H{{ end }}" stroke="transparent" stroke-width="44"/>
+      <path d="M{{ start }} 0 H{{ end }}" stroke-width="15" stroke-opacity=".44"/>
+      <path d="M{{ start }} 0 H{{ end }}" stroke-width="3"/>
+      <path d="M{{ engine }} 0 H{{ end }}{% if awd %} M{{ engine }} 0 H{{ start }}{% endif %}" class="md-flow"
+            stroke="#fff" stroke-dasharray="8 32" stroke-width="4"/>
+      <use href="#md-axle" x="{{ rear }}"/>
+      {% if awd %}<use href="#md-axle" x="{{ front }}"/>{% endif %}
+    </g>
+  </g>
+
+  {# The gearbox can sit alongside a transverse engine, in the centre tunnel
+     or at the far end of a torque tube. Orient the bell housing accordingly. #}
+  {% set angle = 90 if layout.transverse or f1 else 180 if gearbox < engine else 0 %}
+  <g data-part="transmission" stroke="currentColor" stroke-width="2"
+     transform="translate({{ gearbox }} {{ 306 if layout.transverse else 244 }}) rotate({{ angle }}) scale({{ 0.82 if layout.transverse else 1 }})">
+    <rect x="-66" y="-44" width="128" height="88" fill="transparent" stroke="none"/>
+    <path d="M-66 -35 H-39 L-25 -27 H29 L44 -17 H62 V17 H44 L29 27 H-25 L-39 35 H-66 Z" class="md-core"/>
+    <path d="M-61 -29 H-42 V29 H-61 Z M-33 -22 H25 L42 -12 V12 L25 22 H-33 Z" class="md-casing"/>
+    <path d="M-53 -28 V28 M-45 -28 V28 M-25 -20 V20 M-16 -20 V20 M-7 -20 V20 M2 -20 V20 M11 -20 V20 M20 -20 V20 M30 -14 V14 M49 -10 V10" stroke-width="4"/>
+    <path d="M-65 0 H60" stroke="#0d171d" stroke-width="8"/>
+    <path d="M-65 0 H60" stroke-width="2"/>
+  </g>
+
+  <g data-part="engine" stroke="currentColor" stroke-width="2"
+     transform="translate({{ engine }} {{ 191 if layout.transverse else 244 }}) rotate({{ 90 if layout.transverse else 0 }})">
+    <rect x="{{ -length // 2 - 6 }}" y="-40" width="{{ length + 12 }}" height="80" fill="transparent" stroke="none"/>
+    <ellipse rx="{{ length // 2 + 61 }}" ry="118" fill="url(#md-halo)" stroke="none" pointer-events="none"/>
+    {% if rows == 1 %}
+    <rect x="{{ -length // 2 }}" y="-34" width="{{ length }}" height="68" rx="9" class="md-core"/>
+    <path d="M{{ -length // 2 + 8 }} 27 h{{ length - 16 }}" stroke-width="4"/>
+    <use href="#md-bank"/>
+    {% else %}
+    {% set gap = 60 if flat else 42 if rows == 4 else 37 %}
+    <rect x="{{ -length // 2 }}" y="{{ -gap }}" width="{{ length }}" height="{{ 2 * gap }}" rx="6" class="md-casing"/>
+    <path d="M{{ -length // 2 + 3 }} 0 h{{ length - 6 }}" stroke="#11151b" stroke-width="23"/>
+    <path d="M{{ -length // 2 + 6 }} 0 h{{ length - 12 }}" stroke-width="4"/>
+    {% for side in [1, -1] %}
+    <g transform="scale(1 {{ side }})">
+      {% if rows == 4 %}
+      <use href="#md-bank" transform="translate(-6 -68) scale(1 .87)"/>
+      <use href="#md-bank" transform="translate(6 -30) scale(1 .87)"/>
+      {% else %}
+      <use href="#md-bank" y="{{ -gap }}"/>
+      {% if flat %}
+      {% for x in (-26, 0, 26) %}<path d="M{{ x }} -11 V-40" stroke-width="7"/>{% endfor %}
+      {% endif %}
+      {% endif %}
+    </g>
+    {% endfor %}
+    {% endif %}
+    {% if car.powertrain == 'Plug-in hybrid' %}
+    <rect x="49" y="-35" width="36" height="70" rx="8" class="md-core"/>
+    <path d="M57 -25 V25 M66 -25 V25 M75 -25 V25" stroke-width="4"/>
+    {% elif car.induction == 'supercharged' %}
+    <rect x="-35" y="-14" width="70" height="28" rx="5" class="md-core"/>
+    <path d="M-25 0 H25" stroke-dasharray="3 9" stroke-width="17" stroke-linecap="butt"/>
+    {% endif %}
+  </g>
+</svg>

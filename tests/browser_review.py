@@ -68,7 +68,8 @@ with sync_playwright() as p:
     revuelto.click();assert page.url.endswith('/cars/lamborghini-revuelto')
     page.go_back();assert page.url.endswith('/collection')
     passed('Hover preview, pointer travel, single-panel visibility, direct model link and Back')
-    # Keyboard focus and dismissal.
+    # Park the pointer outside the expanding menu before keyboard navigation.
+    page.mouse.move(0, 0)
     page.locator('.nv-brands summary').press('ArrowDown')
     name=page.locator('.nv-brands-dropdown [data-brand-link]').nth(2);name.focus()
     panel=page.locator('#nav-brands-porsche');assert panel.is_visible()
@@ -167,6 +168,17 @@ with sync_playwright() as p:
     for value in reduced_page.locator('[data-value]').all():
         expect(value).to_have_text(value.get_attribute('data-value'))
     passed('Reduced motion keeps the 812 performance figures readable without animated counting')
+    reduced_page.goto(BASE+'/cars/bugatti-chiron')
+    expect(reduced_page.locator('.sf-unknown')).to_have_text('Not verified')
+    expect(reduced_page.locator('[data-value="1600"]')).to_have_text('1,600')
+    assert reduced_page.locator('.ed-roof').evaluate('el => getComputedStyle(el).animationName') == 'none'
+    reduced_page.locator('#tab-engine').press('ArrowRight')
+    expect(reduced_page.locator('#component-transmission')).to_be_visible()
+    expect(reduced_page.locator('.rv-map .is-active')).to_have_attribute('data-part', 'transmission')
+    reduced_page.keyboard.press('End')
+    expect(reduced_page.locator('#component-drive')).to_be_visible()
+    expect(reduced_page.locator('.rv-map .is-active')).to_have_attribute('data-part', 'drive')
+    passed('Chiron keyboard cutaway, reduced motion, four-digit torque and unverified acceleration')
     reduced_page.goto(BASE+'/brands/porsche#year-1972')
     expect(reduced_page.locator('#year-1972')).to_be_visible()
     assert reduced_page.locator('.ms-backdrop img').evaluate("el=>getComputedStyle(el).animationName")=='none'
@@ -203,6 +215,8 @@ with sync_playwright() as p:
     assert plain.url.endswith('/cars/porsche-911-gt3')
     assert plain.locator('#specifications').count() == 1
     plain.locator('[data-gallery-image]').first.click();assert plain.url.endswith('.jpg');plain.go_back()
+    expect(plain.locator('.rv-detail:visible')).to_have_count(3)
+    expect(plain.locator('.rv-parts')).to_be_hidden()
     plain.goto(BASE+'/cars/ferrari-812-superfast')
     plain.get_by_role('link', name='View gallery').click()
     assert plain.url.endswith('#gallery')
@@ -240,6 +254,15 @@ with sync_playwright() as p:
     expect(viewer).not_to_be_visible()
     expect(opener).to_be_focused()
     passed('Guest 812 hero and gallery share the selected view, reset zoom on navigation and restore focus')
+    page.goto(BASE+'/cars/mercedes-sl-65-amg#performance')
+    expect(page.locator('[data-value="1000"]')).to_have_text('1,000')
+    page.locator('#design .sf-frame').click()
+    expect(viewer.locator('[data-caption]')).to_have_text('Open roof')
+    page.keyboard.press('Escape')
+    page.locator('#compare a').click()
+    assert urlsplit(page.url).path == '/login'
+    assert parse_qs(urlsplit(page.url).query)['next'] == ['/cars/mercedes-sl-65-amg#compare']
+    passed('SL 65 AMG live counter, contextual gallery and guest comparison redirect')
     page.goto(BASE+'/brands/ferrari')
     page.locator('.ms-subject').click()
     expect(page.locator('#year-1962')).to_be_visible()

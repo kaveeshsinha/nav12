@@ -30,6 +30,7 @@
 
 {% block content %}
 {% set lead = gallery_assets[car.images[0]] %}
+{% set widths = [480, 960, 1600] if story else [480, 960, 1600, 2560] %}
 <a class="nv-skip" href="#gallery-content">Skip to the car</a>
 <article id="gallery-content">
   <section id="overview" class="sf-hero" aria-label="{{ brand.name }} {{ car.name }}">
@@ -38,13 +39,14 @@
       {{ icon('right') }}<a href="{{ url_for('collection.index') }}">Collection</a>
       {{ icon('right') }}<a href="{{ url_for('collection.brand', brand_slug=brand.slug) }}">{{ brand.name }}</a>
     </nav>
+    {% block signature %}{% endblock %}
     <div class="sf-intro">
       <p class="sf-label sf-make">{{ brand.name }}</p>
       <h1>{% block model_title %}{{ car.name }}{% endblock %}</h1>
       {% block subtitle %}<p class="sf-sub">{{ car.engine }}</p>{% endblock %}
       <div class="sf-stage" aria-hidden="true">
         <picture class="sf-slide is-current" data-cover>
-          <source type="image/webp" sizes="{% block cover_sizes %}(max-width: 840px) 147vw, 100vw{% endblock %}" srcset="{% for size in [480,960,1600,2560] %}{{ url_for('static', filename=lead.file ~ '-' ~ size ~ '.webp') }} {{ size }}w{% if not loop.last %}, {% endif %}{% endfor %}">
+          <source type="image/webp" sizes="{% block cover_sizes %}(max-width: 840px) 147vw, 100vw{% endblock %}" srcset="{% for size in widths %}{{ url_for('static', filename=lead.file ~ '-' ~ size ~ '.webp') }} {{ size }}w{% if not loop.last %}, {% endif %}{% endfor %}">
           <img src="{{ url_for('static', filename=lead.file ~ '-1600.jpg') }}" width="{{ lead.width }}" height="{{ lead.height }}" alt="" fetchpriority="high">
         </picture>
       </div>
@@ -73,7 +75,14 @@
     <section id="performance" aria-label="Performance" class="sf-width">
       <dl class="sf-stats">
         {% for label, number, unit in [('Combined power' if car.powertrain == 'Plug-in hybrid' else 'Power',car.power,'PS'),('V12 torque' if 'V12 only' in car.torque else 'Torque',car.torque.split()[0],'Nm'),('0–100 km/h',car.acceleration,'s'),('Top speed',car.speed,'km/h')] %}
-        <div><dt>{{ label }}</dt><dd><span data-value="{{ number }}">{{ '{:,}'.format(number) if number is integer else number }}</span> <small>{{ unit }}</small></dd></div>
+        <div>
+          <dt>{{ label }}</dt>
+          {% if number == 'Not verified' %}
+          <dd class="sf-unknown">{{ number }}</dd>
+          {% else %}
+          <dd><span data-value="{{ number|string|replace(',', '') }}">{{ '{:,}'.format(number) if number is integer else number }}</span> <small>{{ unit }}</small></dd>
+          {% endif %}
+        </div>
         {% endfor %}
       </dl>
     </section>

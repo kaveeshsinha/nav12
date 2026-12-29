@@ -7,7 +7,7 @@ body.rv {
   --controls: clamp(28px, 4.8svh, 66px);
 }
 .rv .site-header { background: #080809b0; }
-.rv .auth-header-signup, .rv .sf-actions .sf-gallery-link, .sf-compare :is(a, button) {
+.rv .auth-header-signup, .rv .sf-actions .sf-gallery-link {
   color: #151410;
   background: var(--accent);
   border-color: transparent;
@@ -65,73 +65,14 @@ body.rv {
 .rv .sf-stats dd { font-weight: 600; font-variant-numeric: tabular-nums; }
 .rv .sf-body section h2 { font-weight: 590; }
 
-/* Each tab highlights the corresponding physical components in the illustration. */
-.rv-engine { padding-top: clamp(64px, 7vw, 136px); }
-.rv-layout {
-  display: grid; grid-template-columns: minmax(365px, 2fr) 3fr;
-  column-gap: 5%; align-items: start;
-}
-.rv-heading { align-self: end; }
-.rv-map { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; }
-.rv-map figcaption {
-  display: flex; justify-content: space-between;
-  font-size: 12px; color: var(--nv-muted); margin: 16px 1.5% 0;
-}
-.rv-drivetrain { display: block; width: 100%; height: auto; overflow: visible; }
-.rv-layout:has(.is-active) [data-part] { cursor: pointer; transition: opacity .38s ease, filter .42s ease; }
-.rv-layout:has(.is-active) [data-part]:not(.is-active) { opacity: .46; }
-.rv-drivetrain [data-part="v12"], .rv-parts [data-component="v12"] { --part: var(--accent); }
-.rv-drivetrain [data-part="battery"], .rv-parts [data-component="battery"] { --part: #8ceccc; }
-.rv-drivetrain [data-part="front"], .rv-drivetrain [data-part="rear"],
-.rv-parts [data-component="front"], .rv-parts [data-component="rear"] { --part: #83d7ff; }
-.rv-drivetrain .is-active { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--part), transparent 62%)); }
-@media (hover: hover) {
-  .rv .rv-drivetrain [data-part]:hover { opacity: 1; }
-}
-.rv-parts { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--nv-line); }
-.rv-parts button {
-  background: transparent; color: #bdbdc2; padding: 12px 0;
-  min-height: 46px; font-size: clamp(13px, 1vw, 17px); font-weight: 540;
-  border: 0; border-bottom: 2px solid transparent; cursor: pointer; transition: color .3s, border-color .3s;
-}
-.rv-parts button[aria-selected="true"] { color: var(--part); border-color: var(--part); }
-.rv-parts button:hover { color: white; }
-.rv-detail { padding-top: 26px; }
-.rv-detail[role=tabpanel] { min-height: 11em; }
-.rv-detail h3 { margin: 0 0 12px; font-size: clamp(22px, 1.9vw, 32px); font-weight: 525; }
-.rv-detail p, .sf-compare p { color: #c2c4c9; font-size: clamp(16px, 1.18vw, 20px); line-height: 1.55; }
-.rv-guides, .sf-compare { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.rv-guides { padding-top: 22px; }
-.rv .rv-guides :is(.sf-text,.nv-engine-links) { margin: 0; }
-.rv-guides .sf-text { color: var(--accent); }
 .rv #design .sf-frame { aspect-ratio: 1.58; }
 .rv .sf-cabin .sf-frame img { object-position: 70% 52%; }
 .rv .sf-grid figure > a { aspect-ratio: 1.54; }
 .rv .sf-grid img { object-position: 50% 53%; }
 .rv .sf-quote blockquote { font-weight: 465; font-size: clamp(32px, 4.5vw, 78px); max-width: 24ch; }
 .rv .sf-quote figcaption { color: var(--accent); }
-.rv .sf-compare {
-  margin-top: clamp(58px, 7vw, 108px); padding: 38px 0;
-  border-block: 1px solid var(--nv-line); gap: 24px;
-}
-.rv section.sf-compare h2 { margin: 0 0 10px; font-size: clamp(30px, 3vw, 52px); }
-.sf-compare :is(a,button) {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 48px; border-radius: 9px; border: 0; font: 560 14px var(--nv-font);
-  padding: 12px 22px; cursor: pointer; transition: background .3s;
-}
-
 @media (max-width: 1160px) {
   .rv-photo { position: absolute; bottom: 64px; right: 0; width: max-content; }
-}
-@media (max-width: 940px), (max-aspect-ratio: 6/5) {
-  .rv-layout { display: flex; flex-direction: column; align-items: stretch; }
-  .rv-heading { align-self: auto; }
-  .rv-heading br { display: none; }
-  .rv-map { width: 100%; max-width: 680px; margin-top: 10px; }
-  .rv-map figcaption { margin: 10px 0 18px; }
-  .rv-detail[role=tabpanel] { min-height: 9.5em; }
-  .rv-guides { gap: 25px; }
 }
 @media (min-width: 841px) and (aspect-ratio > 10/11) and (max-aspect-ratio: 5/4) {
   .rv .sf-slide[data-cover] { height: 81vw; inset-block: 54% auto; transform: translateY(-50%); }
@@ -170,9 +111,6 @@ body.rv {
   .rv .sf-sub { margin-top: 12px; }
   .rv .rv-photo { font-size: 11px; gap: 4px; }
   .rv-photo svg { flex-shrink: 0; }
-  .rv-map figcaption { font-size: 11px; }
-  .rv .rv-guides .nv-engine-links { gap: 6px; }
-  .rv .nv-engine-links a { padding-inline: 12px; gap: 6px; }
   .rv .sf-grid { grid-template-columns: 1fr 1fr; gap: 16px 10px; }
   .rv .sf-grid figure > a { aspect-ratio: 1.14; }
   .rv .sf-grid figcaption { flex-direction: column; font-size: 11px; }
@@ -193,7 +131,6 @@ body.rv {
   .rv .sf-sub { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rv-detail[role="tabpanel"] { animation: sf-enter .44s var(--settle); }
   .rv .sf-slide[data-cover].is-current img { animation-duration: 2.35s; }
   .rv .sf-bar { animation: sf-fade 1.1s .27s backwards; }
 }

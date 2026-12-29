@@ -10,9 +10,11 @@ The collection covers 24 cars from 12 marques. Each model links to its matching 
 
 For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.
 
-The Ferrari 812 Superfast (`/cars/ferrari-812-superfast`) and Lamborghini Revuelto (`/cars/lamborghini-revuelto`) share a cinematic model layout with animated performance figures, chapter navigation and six photographs each. Swipe, use the arrow keys or zoom in the full-screen viewer. Both pages respect reduced motion and link to JPEGs when JavaScript is disabled.
+All 24 cars have their own cover, chapter navigation, animated figures and a full-screen photo viewer. Swipe, use the arrow keys or zoom in to explore. The Ferrari 812 Superfast and Lamborghini Revuelto each have six photos. Each of the other 22 has four. Reduced motion is supported, and gallery links still open JPEGs without JavaScript.
 
-On the Revuelto page, select a component in the illustration or use the tabs to explore the V12, front motors, rear motor and battery. All four descriptions are available without JavaScript. Members can save the car and open My Garage with it preselected. Comparisons still require two to four distinct cars saved by that member.
+The Revuelto diagram highlights its V12, front motors, rear motor and battery. On the 22 newer pages you can select the engine, gearbox or driven wheels. Try the rear-engined [911 GT3](https://nav12.onrender.com/cars/porsche-911-gt3) and the three-seat [McLaren F1](https://nav12.onrender.com/cars/mclaren-f1). All the explanations are available without JavaScript. Members can use the comparison shortcut to save the car and open My Garage with it preselected. The Ferrari 812 keeps its original photographic engine study.
+
+The 22 model stories in `catalogue/model_stories.json` pair each chapter with a photograph from the model’s own gallery and link to additional sources. The `roof` and `lines` paths use a 300 × 80 view box. Each cover mask is drawn on a 300 × 200 grid and scales with the first photo. The interactive illustrations use `model_layouts.py` for component placement. They show the arrangement of parts at a readable scale. Keep the special Ferrari and Lamborghini templates in `FEATURE_TEMPLATES` separate from these records. A future model without a story uses the basic car page.
 
 Catalogue cards load their second angle on hover or keyboard focus.
 

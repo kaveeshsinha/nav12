@@ -1,0 +1,14 @@
+/* Translucent coachwork, with the selected system picked out in colour. */
+.model-drivetrain, .rv-parts [data-component="engine"] { --part: var(--accent); }
+.model-drivetrain [data-part="transmission"], .rv-parts [data-component="transmission"] { --part: #8ad9ff; }
+.model-drivetrain [data-part="drive"], .rv-parts [data-component="drive"] { --part: #8ceccc; }
+.model-drivetrain [data-part] { color: var(--part); }
+.model-drivetrain .md-casing { fill: #292d32; fill: color-mix(in srgb, currentColor 29%, #0a0d12); }
+.model-drivetrain .md-core { fill: #11151c; fill: color-mix(in srgb, currentColor 10%, #080b12); }
+.model-drivetrain [data-part].is-active { --md-flow: .94; }
+.model-drivetrain .md-flow { opacity: var(--md-flow, 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .model-drivetrain [data-part].is-active { --md-animation: md-flow 1s linear 4; }
+  .model-drivetrain .md-flow { animation: var(--md-animation, none); }
+  @keyframes md-flow { to { stroke-dashoffset: -40; } }
+}

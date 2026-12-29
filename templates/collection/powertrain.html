@@ -1,0 +1,25 @@
+<section id="engineering" class="sf-width rv-engine" aria-labelledby="rv-engine-title">
+  <div class="rv-layout">
+    <div class="rv-heading" data-reveal>
+      <p class="sf-label">01 &nbsp; / &nbsp; Engineering</p>
+      <h2 id="rv-engine-title">{% if story %}{{ story.headline }}{% else %}One V12. <br>Three motors.{% endif %}</h2>
+    </div>
+    <figure class="rv-map">
+      {% include 'collection/model_drivetrain.svg.html' if story else 'collection/revuelto_drivetrain.svg.html' %}
+      <figcaption><span>← Front</span><span>Layout illustration</span><span>Rear →</span></figcaption>
+    </figure>
+    <div class="rv-explorer">
+      <div class="rv-parts" role="tablist" aria-label="Explore the powertrain" hidden>
+        {% for key, label, title, text in parts %}
+        <button type="button" id="tab-{{ key }}" role="tab" aria-controls="component-{{ key }}" data-component="{{ key }}">{{ label }}</button>
+        {% endfor %}
+      </div>
+      {% for key, label, title, text in parts %}
+      <div id="component-{{ key }}" class="rv-detail">
+        <h3>{{ title }}</h3><p>{{ text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="rv-guides">{% include 'collection/engine_links.html' %}</div>
+</section>

@@ -1,4 +1,4 @@
-/* The four descriptions form a readable chapter before the controls are enabled. */
+/* The descriptions form a readable chapter before the controls are enabled. */
 (() => {
   'use strict';
   const list = document.querySelector('.rv-parts');

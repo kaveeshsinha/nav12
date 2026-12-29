@@ -1,0 +1,292 @@
+/* Let the car face its title. The roof line and year sit opposite the breadcrumb. */
+body.edition {
+  --nv-red: var(--accent);
+  --serif: "Baskerville", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --display: var(--nv-font);
+  --weight: 590;
+  --size: 10;
+  --tracking: -.068em;
+  --trim: .58em;
+  --rad: 10px;
+  --mark: var(--accent);
+  --light: 66%;
+  --stage: #080a0c;
+}
+.edition .site-header { background: #08090be8; }
+.edition .auth-header-signup, .edition .sf-actions .sf-gallery-link {
+  color: #101114; background: var(--accent); border-color: transparent;
+}
+.edition .auth-header-signup:hover, .edition .sf-actions .sf-gallery-link:hover {
+  background: color-mix(in srgb, var(--accent), white 32%);
+}
+.edition .sf-actions :is(.sf-gallery-link, .nv-favourite-button), .edition .sf-compare :is(a, button) { border-radius: var(--rad); }
+.edition .sf-hero {
+  min-height: max(670px, 100svh);
+  background: radial-gradient(ellipse 55% 62% at var(--light) 52%, color-mix(in srgb, var(--accent) 17%, transparent), transparent), var(--stage);
+}
+.edition .sf-hero .nv-path-line { top: calc(var(--head) + 32px); }
+.ed-signature {
+  position: absolute; right: var(--inset); top: calc(var(--head) + 18px); display: flex; gap: 16px;
+  align-items: center; font-size: 12px; color: #efefef; letter-spacing: .16em; font-weight: 550;
+}
+.ed-signature svg { width: clamp(120px, 11vw, 184px); color: var(--accent); stroke-width: 2.5; }
+.ed-lines { opacity: .7; stroke-width: 1.8; }
+.edition .sf-intro { width: 39%; }
+.edition .sf-label::before { background: var(--mark); width: 32px; height: 3px; flex: none; }
+.edition h1 {
+  font-family: var(--display); font-size: min(calc(var(--size) * 1vw), calc(var(--size) * 1.54svh + 12px), calc(var(--size) * 21px));
+  line-height: .95; font-weight: var(--weight); letter-spacing: var(--tracking); margin: .18em 0 0 -.042em;
+}
+.edition h1 :is(span, em) { display: block; line-height: .98; white-space: nowrap; letter-spacing: inherit; }
+.edition h1 span { font-size: 1em; }
+.edition h1 em {
+  margin-top: .08em; color: var(--accent); font-size: var(--trim); font-style: normal; font-weight: var(--trim-weight, inherit);
+  letter-spacing: var(--trim-spacing, -.045em);
+}
+.edition .sf-sub {
+  color: #e4e5e7; font-size: clamp(16px, 1.46vw, 25px);
+  max-width: 32ch; line-height: 1.42; text-wrap: balance;
+}
+.edition .sf-stage { inset: 0; }
+.edition .sf-stage::after { background: none; }
+.edition .sf-slide, .edition .sf-slide[data-cover] {
+  inset: 15% 0 9% auto; width: 62%; height: auto; display: flex; justify-content: center;
+  align-items: center; mask-image: none;
+}
+.edition .sf-slide img {
+  width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain;
+  mask-image: linear-gradient(90deg, transparent, #000 13% 92%, transparent),
+              linear-gradient(transparent, #000 22% 78%, transparent),
+              radial-gradient(ellipse 67% 74%, #000 53%, transparent 98%);
+  mask-composite: intersect;
+}
+.edition .sf-slide[data-cover] img { object-position: center; }
+.edition .sf-bar { gap: 22px; }
+.edition .sf-scroll { margin-right: auto; }
+.edition .sf-scroll svg, .ed-angle svg, .edition .sf-stats small { color: var(--accent); }
+.ed-angle { display: flex; align-items: center; gap: 10px; color: #dadcdd; font-size: 13px; }
+.ed-angle svg { width: 16px; flex: none; }
+.edition .sf-stats dd { font-variant-numeric: tabular-nums; }
+.edition .sf-stats .sf-unknown { font-size: clamp(20px, 2.5vw, 44px); line-height: 1.76; letter-spacing: -.04em; }
+.edition .sf-body section h2 { font-family: var(--display); text-wrap: balance; }
+.edition .sf-chapter .sf-frame { aspect-ratio: 1.55; }
+.edition .sf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.edition .sf-grid figure > a { aspect-ratio: 1.65; }
+.edition .sf-grid img { object-position: 50% 55%; }
+.edition .sf-cabin .sf-frame::after {
+  background: linear-gradient(90deg,#060709ed, #060709a0 36%, transparent 72%), linear-gradient(transparent 44%, #07080a80);
+}
+.edition .sf-quote blockquote { font-family: var(--display); font-size: clamp(32px, 4.5vw, 78px); max-width: 23ch; }
+.edition .sf-quote figcaption { color: var(--accent); }
+.edition .sf-specs .sf-label { font-family: var(--nv-font); }
+.edition #sources a { line-height: 1.5; }
+.edition .rv-detail[role=tabpanel] { min-height: 13em; }
+.edition .sf-grid figcaption { gap: 10px; }
+
+@media (min-width: 841px) and (aspect-ratio > 10/11) {
+  body.cover-right { --light: 34%; }
+  .cover-right .sf-hero { justify-content: flex-end; }
+  .cover-right .sf-intro { width: 36%; }
+  .cover-right .sf-slide, .cover-right .sf-slide[data-cover] { inset-inline: 0 auto; }
+  .cover-right .sf-slide img { mask-image: linear-gradient(90deg,transparent,#000 8% 88%,transparent),
+                                  linear-gradient(transparent,#000 23% 77%,transparent),
+                                  radial-gradient(ellipse 67% 74%,#000 53%, transparent 98%); }
+  body.cover-centre { --light: 50%; }
+  .cover-centre .sf-hero { padding-block: max(130px, 15svh) 100px; align-items: start; justify-content: center; }
+  .cover-centre .sf-intro { width: 100%; text-align: center; }
+  .cover-centre .sf-make { justify-content: center; }
+  .cover-centre .sf-make::after { content: ""; width: 32px; height: 3px; background: var(--mark); }
+  .cover-centre .sf-sub { margin: 12px auto; max-width: none; }
+  .cover-centre .sf-slide, .cover-centre .sf-slide[data-cover] { inset: 39% 0 9%; width: 100%; }
+  .cover-centre .sf-slide img { width: auto; }
+  .cover-centre h1 { margin: 10px 0 0; font-size: min(calc(var(--size) * 1vw), 11svh); }
+  .cover-centre .sf-actions { position: absolute; left: var(--inset); bottom: clamp(28px, 5svh, 64px); }
+  .cover-centre .sf-bar { left: auto; min-height: 50px; }
+  .cover-centre .sf-scroll { display: none; }
+}
+
+/* Each cover pairs a type treatment and paint colour with details from the car. */
+body.model-porsche-911-gt3 { --accent: #ff8552; --size: 12; --trim: .72em; --weight: 800; --rad: 5px; }
+.model-porsche-911-gt3 h1 em { transform: skewX(-12deg); transform-origin: bottom left; }
+.model-porsche-911-gt3 .sf-label::before { background: repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 10px); height: 13px; transform: skewX(-16deg); }
+body.model-porsche-911-turbo-s { --accent: #46ecc1; --weight: 520; --size: 11; --rad: 28px; }
+.model-porsche-911-turbo-s h1 em { font: italic .68em/.95 var(--serif); }
+.model-porsche-911-turbo-s .sf-label::before { width: 48px; height: 1px; box-shadow: 0 0 9px var(--accent); }
+
+body.model-mercedes-amg-gt-63 { --accent: #81c2ff; --size: 7.2; --trim: 1.27em; --weight: 680; --trim-weight: 370; --rad: 4px; }
+.model-mercedes-amg-gt-63 .sf-label::before { background: repeating-linear-gradient(90deg,var(--accent) 0 2px,transparent 2px 5px); height: 16px; }
+body.model-mercedes-sl-65-amg { --accent: #ffdaa2; --display: var(--serif); --size: 10; --weight: 400; --rad: 40px; --trim: .32em; --trim-spacing: .3em; }
+.model-mercedes-sl-65-amg h1 em { font-family: var(--nv-font); margin-top: .5em; }
+.model-mercedes-sl-65-amg .sf-label::before { height: 1px; }
+
+body.model-bmw-m4-competition { --accent: #dbf951; --size: 11.6; --weight: 790; --trim: .36em; --trim-weight: 470; --rad: 5px; }
+.model-bmw-m4-competition h1 span { transform: skew(-10deg); transform-origin: bottom left; }
+body.model-bmw-m3-e30 { --accent: #ff6962; --size: 10; --trim: .57em; --trim-spacing: .12em; --weight: 850; --rad: 0px; --stage: #101116; }
+.model-bmw-m3-e30 h1 em { font-family: ui-monospace, monospace; }
+.model-bmw-m3-e30 .sf-label::before, .model-bmw-m4-competition .sf-label::before {
+  height: 14px; width: 27px; transform: skewX(-24deg); background: linear-gradient(90deg,#62caff 33%,#4566de 33% 66%,#ff4747 66%);
+}
+body.model-audi-r8-performance { --accent: #7ab8ff; --size: 12; --weight: 700; --trim: .285em; --trim-weight: 480; --rad: 4px; }
+.model-audi-r8-performance h1 em { letter-spacing: 0; font-style: italic; }
+.model-audi-r8-performance .sf-label::before { height: 12px; transform: skew(-30deg); }
+body.model-audi-rs6-avant { --accent: #ff716f; --size: 9; --weight: 690; --tracking: -.078em; --trim: .46em; --trim-spacing: .15em; --trim-weight: 380; --rad: 2px; }
+.model-audi-rs6-avant h1 em { text-transform: uppercase; }
+.model-audi-rs6-avant .sf-label::before { height: 6px; background: repeating-linear-gradient(90deg,var(--accent) 0 4px,transparent 4px 6px); }
+
+body.model-mclaren-750s { --accent: #ffa754; --size: 10.9; --weight: 700; --rad: 30px; }
+.model-mclaren-750s h1 span { transform: skewX(-9deg); }
+.model-mclaren-750s .sf-label::before { border-radius: 100% 0; height: 10px; }
+body.model-mclaren-f1 { --accent: #ffc158; --size: 15.5; --tracking: -.09em; --weight: 510; --rad: 6px; --stage: #0f0d0a; }
+.model-mclaren-f1 h1 span { background: linear-gradient(#fff 22%, #bbbcc0 63%, #eff2ef); background-clip: text; color: transparent; }
+.model-mclaren-f1 .sf-label::before { height: 12px; width: 32px; background: linear-gradient(90deg,#918672 20%,transparent 20% 35%,var(--accent) 35% 65%,transparent 65% 80%, #918672 80%); }
+
+body.model-aston-martin-db12 { --accent: #96e2d0; --size: 9.8; --weight: 320; --tracking: -.077em; --rad: 24px; --stage: #060e0d; }
+.model-aston-martin-db12 .sf-label::before { height: 1px; width: 50px; }
+body.model-aston-martin-vanquish { --accent: #ff8697; --size: 8.8; --weight: 410; --tracking: .075em; --rad: 6px; --stage: #10080c; }
+.model-aston-martin-vanquish h1 { text-transform: uppercase; }
+.model-aston-martin-vanquish .sf-make::before, .model-aston-martin-vanquish .sf-make::after { height: 1px; }
+body.model-bentley-continental-gt-speed { --accent: #f2cd93; --size: 5.65; --weight: 400; --display: var(--serif); --trim: .83em; --rad: 4px; --stage: #0e100c; }
+.model-bentley-continental-gt-speed h1 em { font-style: italic; }
+.model-bentley-continental-gt-speed .sf-label::before { width: 10px; height: 10px; transform: rotate(45deg); }
+body.model-bentley-flying-spur-speed { --accent: #c1d7eb; --size: 6.4; --weight: 440; --trim: .48em; --trim-spacing: .28em; --trim-weight: 450; --rad: 4px; }
+.model-bentley-flying-spur-speed h1 em { text-transform: uppercase; margin-top: .5em; }
+.model-bentley-flying-spur-speed .sf-label::before { width: 36px; background: transparent; border-block: 1px solid var(--accent); }
+
+body.model-bugatti-chiron { --accent: #51d8ff; --size: 9; --weight: 640; --tracking: .1em; --rad: 28px; --stage: #060a11; }
+.model-bugatti-chiron h1 { text-transform: uppercase; }
+.model-bugatti-chiron .sf-make::before, .model-bugatti-chiron .sf-make::after { height: 2px; width: 28px; }
+body.model-bugatti-veyron-16-4 { --accent: #96baff; --size: 8.2; --tracking: -.05em; --display: var(--serif); --weight: 400; --trim: .56em; --trim-spacing: .12em; --rad: 24px; }
+.model-bugatti-veyron-16-4 h1 em { font-family: var(--nv-font); font-weight: 300; }
+.model-bugatti-veyron-16-4 .sf-label::before { background: transparent; border: 2px solid var(--accent); border-radius: 50%; width: 20px; height: 12px; }
+
+body.model-ferrari-296-gtb { --accent: #ff7072; --size: 10.5; --weight: 610; --trim: .5em; --trim-weight: 390; --trim-spacing: .12em; --stage: #12090a; }
+.model-ferrari-296-gtb .sf-label::before { background: linear-gradient(90deg,#16a36a 33%,white 33% 66%,#f33a42 66%); height: 10px; }
+body.model-lamborghini-huracan-sto { --accent: #ff9c45; --weight: 780; --size: 6.8; --trim: 1.2em; --rad: 2px; --mark: #45c8ff; }
+.model-lamborghini-huracan-sto h1 { text-transform: uppercase; }
+.model-lamborghini-huracan-sto h1 em { transform: skewX(-12deg); transform-origin: bottom left; }
+.model-lamborghini-huracan-sto .sf-label::before { width: 22px; height: 13px; transform: skewX(-26deg); }
+
+body.model-lotus-emira-v6-se { --accent: #f5e466; --size: 8.5; --weight: 610; --trim: .59em; --trim-weight: 380; --rad: 24px; --stage: #08110e; }
+.model-lotus-emira-v6-se .sf-label::before { height: 12px; width: 12px; border-radius: 50%; }
+body.model-lotus-emira-turbo-se { --accent: #c4a0ff; --size: 8.75; --weight: 720; --trim: .54em; --trim-weight: 490; --rad: 6px; --stage: #0f0c14; }
+.model-lotus-emira-turbo-se h1 em { font-style: italic; }
+.model-lotus-emira-turbo-se .sf-label::before { height: 10px; width: 24px; background: repeating-linear-gradient(115deg,var(--accent) 0 5px,transparent 5px 9px); }
+
+body.model-jaguar-f-type-r { --accent: #ff926c; --size: 7.1; --weight: 550; --rad: 5px; --trim: .95em; }
+.model-jaguar-f-type-r h1 :is(span,em) { display: inline; }
+.model-jaguar-f-type-r h1 em { font-style: italic; font-weight: 760; }
+.model-jaguar-f-type-r .sf-label::before { height: 12px; transform: skewX(-20deg); width: 13px; }
+body.model-jaguar-e-type { --accent: #a5dfc0; --size: 9.7; --display: var(--serif); --weight: 400; --rad: 36px; --stage: #0c1513; }
+.model-jaguar-e-type h1 span { font-style: italic; }
+.model-jaguar-e-type .sf-label::before { height: 2px; width: 44px; }
+
+@media (min-width: 841px) and (max-width: 1150px) {
+  .edition .sf-actions { gap: 7px; }
+  .edition .sf-actions :is(.sf-gallery-link,.nv-favourite-button) { font-size: 12px; gap: 7px; padding-inline: 12px; }
+  .edition .sf-actions :is(.sf-gallery-link,.nv-favourite-button) svg { width: 16px; flex: none; }
+  .edition .sf-intro { width: 39%; }
+  .edition .sf-sub { font-size: 15px; }
+  .edition .sf-actions :is(.sf-gallery-link,.nv-favourite-button) { white-space: nowrap; }
+  .edition.cover-centre .sf-intro { width: 100%; }
+  .edition .sf-count { gap: 6px; margin-right: 0; }
+  .edition .sf-meter { width: 48px; }
+}
+@media (max-width: 840px), (max-aspect-ratio: 10/11) {
+  body.edition { --light: 50%; }
+  .edition .sf-hero {
+    --scene: min(70vw, 44svh);
+    min-height: calc(100svh - var(--head)); padding-bottom: 18px; gap: 22px;
+  }
+  .edition .sf-hero .nv-path-line { width: fit-content; top: auto; font-size: 10px; gap: 6px; }
+  .ed-signature { top: 13px; gap: 6px; font-size: 10px; }
+  .ed-signature svg { width: clamp(86px, 19vw, 128px); stroke-width: 3.3; }
+  .edition .sf-intro { width: 100%; align-items: center; text-align: center; }
+  .edition .sf-make { gap: 10px; }
+  .edition h1 { margin: 14px 0 0; font-size: min(calc(var(--size) * 1.78vw), calc(var(--size) * 11px)); }
+  .edition h1 :is(span,em) { display: inline-block; vertical-align: baseline; margin: 0; }
+  .edition h1 em { letter-spacing: -.04em; }
+  .model-bmw-m4-competition h1 em { margin-left: .16em; }
+  .edition .sf-sub { margin-top: 12px; max-width: 100%; font-size: clamp(14px, 3.85vw, 19px); }
+  .edition .sf-stage { margin: 10px 0 12px; }
+  .edition .sf-slide, .edition .sf-slide[data-cover] { width: 100%; inset: 0; }
+  .edition .sf-slide img {
+    mask-image: linear-gradient(transparent, #000 16% 80%, transparent),
+                radial-gradient(ellipse 80% 72%, #000 55%, transparent);
+  }
+  .edition .sf-actions { align-self: center; }
+  .edition .sf-scroll { display: none; }
+  .ed-angle { font-size: 12px; gap: 6px; text-align: left; }
+  .edition .sf-bar { gap: 10px; }
+  .edition .sf-sub { padding-inline: 2%; }
+  .edition .sf-switch, .edition .sf-count { gap: 6px; margin: 0; }
+  .edition .sf-meter { width: 9vw; }
+  .edition .sf-cabin { display: grid; }
+  .edition .sf-cabin .sf-frame { height: auto; aspect-ratio: 1.32; }
+  .edition .sf-cabin .sf-frame img { height: 100%; }
+  .edition .sf-cabin .sf-frame::after { background: linear-gradient(transparent 52%,var(--nv-bg) 99%); }
+  .edition .sf-cabin > div { position: relative; bottom: auto; margin-top: -6vw; }
+  .edition .sf-grid { gap: 16px 12px; }
+  .edition .sf-grid figure > a { aspect-ratio: 1.37; }
+  .edition .sf-grid figcaption { font-size: 12px; }
+  .edition .rv-detail[role=tabpanel] { min-height: 11em; }
+  .edition .sf-stats .sf-unknown { font-size: 21px; line-height: 1.86; }
+  .model-bentley-continental-gt-speed h1 { font-size: min(10vw,65px); }
+  .model-lamborghini-huracan-sto h1 { font-size: min(10.7vw,71px); }
+  .model-porsche-911-gt3 h1 em, .model-lamborghini-huracan-sto h1 em { transform-origin: center; }
+}
+@media (max-width: 580px) {
+  .edition .sf-body section h2 { font-size: clamp(32px, 8.8vw, 44px); }
+  .edition .sf-compare h2 { font-size: 29px; }
+  .edition .sf-stats dd { font-size: clamp(32px, 9vw, 41px); }
+  .edition .sf-stats .sf-unknown { font-size: clamp(17px, 4.75vw, 22px); }
+  .edition .sf-grid figcaption { flex-direction: column; gap: 2px; font-size: 11px; }
+  .edition .sf-grid .sf-circle { width: 26px; height: 26px; bottom: 8px; right: 8px; }
+  .edition .sf-grid .sf-circle svg { width: 14px; }
+  .edition .sf-specs .sf-label { font-size: 10px; }
+  .edition .rv-parts button { font-size: 13px; }
+  .edition .rv-detail[role=tabpanel] { min-height: 14em; }
+}
+@media (max-width: 440px) {
+  .ed-signature span { display: none; }
+  .edition .sf-hero .nv-path-line { gap: 4px; }
+}
+@media (max-width: 374px) {
+  .ed-signature svg { width: 65px; }
+  .edition .sf-hero .nv-path-line { font-size: 9px; }
+  .ed-angle { font-size: 10px; }
+  .edition .sf-meter { width: 19px; }
+}
+@media (max-height: 690px) and (max-width: 840px) {
+  .edition .sf-hero { gap: 10px; padding-bottom: 10px; --scene: min(60vw, 33svh); }
+  .edition h1 { margin-top: 8px; font-size: min(calc(var(--size) * 1.65vw), 69px); }
+  .edition .sf-sub { font-size: 13px; }
+  .edition .sf-sub { margin-top: 6px; }
+  .edition .sf-stage { margin-block: 6px; }
+}
+@keyframes ed-outline { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ed-roof { stroke-dasharray: 1; animation: ed-outline 1.45s var(--settle) both; }
+  .ed-signature svg > :is(.ed-lines,.ed-arch,circle) { animation: sf-fade 1.1s .38s backwards; }
+  .edition .sf-bar { animation: sf-fade 1.1s .2s backwards; }
+}
+@media (forced-colors: active) {
+  .model-mclaren-f1 h1 span { color: CanvasText; }
+}
+
+/* The first slide alone has a hand-shaped mask. Preserve the natural aspect ratio. */
+.edition .sf-slide[data-cover] img {
+  mask-image: url("#ed-cover"), linear-gradient(90deg, transparent, black 7% 93%, transparent),
+              linear-gradient(transparent, black 12% 88%, transparent);
+  mask-composite: intersect;
+}
+.model-bugatti-chiron .sf-slide[data-cover] img { max-height: 142%; margin-top: -9%; }
+.model-bentley-flying-spur-speed .sf-slide[data-cover] img { max-width: 124%; max-height: 124%; }
+
+@media (max-width: 840px), (max-aspect-ratio: 10/11) {
+  .model-bugatti-chiron .sf-slide[data-cover] img { max-height: 110%; margin-top: -5%; }
+}
+@media (min-width: 841px) and (aspect-ratio > 10/11) {
+  .model-aston-martin-vanquish .sf-slide[data-cover] img { max-height: 113%; margin-top: -2%; }
+  .model-mclaren-f1 #design .sf-frame { aspect-ratio: .94; max-height: 600px; }
+  .model-mclaren-f1 #design img { object-fit: contain; background: var(--nv-bg); }
+}
