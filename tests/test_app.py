@@ -218,12 +218,22 @@ class NaV12Tests(unittest.TestCase):
 
     def test_search_filters_counts_and_empty_state(self):
         self.member()
-        cases=[('/collection',10),('/collection?q=812',1),('/collection?brand=porsche',1),('/collection?powertrain=Plug-in+hybrid',1),('/collection?character=Grand+tourer',4),('/collection?brand=ferrari&q=911',0),('/collection?brand=unknown',0)]
+        cases = [
+            ('/collection', 24),
+            ('/collection?q=812', 1),
+            ('/collection?q=911', 2),
+            ('/collection?brand=porsche', 2),
+            ('/collection?powertrain=Plug-in+hybrid', 2),
+            ('/collection?powertrain=Mild+hybrid', 1),
+            ('/collection?character=Grand+tourer', 8),
+            ('/collection?brand=ferrari&q=911', 0),
+            ('/collection?brand=unknown', 0),
+        ]
         for route,count in cases:
             response=self.client.get(route)
             self.assertEqual(response.status_code,200)
             self.assertEqual(response.data.count(b'<article class="nv-card">'),count,route)
-            self.assertIn(f'{count} of 10 cars'.encode(),response.data)
+            self.assertIn(f'{count} of {len(CARS)} cars'.encode(),response.data)
             if count==0:self.assertIn(b'No cars match',response.data)
         self.assertIn(b'value="812"',self.client.get('/collection?q=812').data)
         self.assertNotIn(b'<script>alert(1)',self.client.get('/collection?q=%3Cscript%3Ealert(1)').data)
@@ -239,7 +249,8 @@ class NaV12Tests(unittest.TestCase):
         self.assertEqual(app.config['SESSION_COOKIE_SAMESITE'],'Lax')
 
     def test_media_files_catalogue_and_sources_integrity(self):
-        self.assertEqual(len(BRANDS), 10)
+        self.assertEqual(len(BRANDS), 12)
+        self.assertEqual(len(CARS), 24)
         for car in CARS.values():
             self.assertIn(car['brand'], BRANDS)
             self.assertTrue(car['source'].startswith('https://'))
@@ -256,8 +267,11 @@ class NaV12Tests(unittest.TestCase):
         html = self.client.get('/collection/credits').get_data(as_text=True)
         credits = dict(re.findall(r'<article [^>]*id="([^"]+)"[^>]*>(.*?)</article>', html, re.S))
         licences = {
+            'CC0 1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+            'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
             'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
             'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+            'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
             'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/',
         }
         for key, asset in ASSETS.items():

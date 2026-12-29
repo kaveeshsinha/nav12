@@ -119,6 +119,23 @@ class GarageTests(unittest.TestCase):
         for slugs in ([], self.slugs[:1], self.slugs[:5], [self.slugs[0], self.slugs[0]], [self.slugs[0], 'unknown']):
             self.assertEqual(self.client.get('/garage/compare', query_string=[('car', s) for s in slugs]).status_code, 400)
 
+    def test_compare_distinguishes_emira_variants_and_hybrid_outputs(self):
+        slugs = ('lotus-emira-v6-se', 'lotus-emira-turbo-se', 'ferrari-296-gtb', 'audi-rs6-avant')
+        for slug in slugs:
+            self.assertEqual(self.post('add', slug).status_code, 303)
+        response = self.client.get('/garage/compare', query_string=[('car', slug) for slug in slugs])
+        self.assertEqual(response.status_code, 200)
+        html = response.get_data(as_text=True)
+        table = html.split('<table class="nv-garage-table">', 1)[1].split('</table>', 1)[0]
+        for slug in slugs:
+            self.assertIn(f'href="/cars/{slug}"', table)
+            self.assertIn(f'<td>{CARS[slug]["engine"]}</td>', table)
+            self.assertIn(f'<small>{CARS[slug]["power_note"]}</small>', table)
+        self.assertIn('<td>Plug-in hybrid</td>', table)
+        self.assertIn('<td>Mild hybrid</td>', table)
+        self.assertTrue(CARS['ferrari-296-gtb']['power_note'].startswith('Combined hybrid output'))
+        self.assertTrue(CARS['audi-rs6-avant']['power_note'].startswith('Engine output'))
+
     def test_garage_empty_and_saved_pages_render(self):
         self.assertEqual(self.client.get('/garage').status_code, 200)
         self.save()

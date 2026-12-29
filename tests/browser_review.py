@@ -51,17 +51,21 @@ with sync_playwright() as p:
     passed('Browser signup signs in and opens the dashboard with the V12 study link')
     screenshot(page,'after-dashboard')
     page.get_by_role('link',name='Explore the collection').click()
-    assert page.url.endswith('/collection');assert page.locator('.nv-card').count()==10
+    assert page.url.endswith('/collection');assert page.locator('.nv-card').count()==24
     screenshot(page,'collection-desktop');screenshot(page,'collection-desktop-viewport',False)
     report['navigation_timing']=page.evaluate("({duration:performance.getEntriesByType('navigation')[0].duration,domContentLoaded:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,resourceBytes:performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,0)})")
     # Hover delay, movement into panel, single preview, model navigation and Back.
     open_brands(page)
     name=page.locator('.nv-brands-dropdown [data-brand-link]').nth(1)
     name.hover();panel=page.locator('#nav-brands-lamborghini');panel.wait_for(state='visible');page.wait_for_timeout(350)
-    panel.locator('.nv-preview-model').hover();page.wait_for_timeout(250)
+    expect(panel.locator('.nv-preview-model')).to_have_count(2)
+    expect(panel.locator('.nv-preview-model[href="/cars/lamborghini-huracan-sto"]')).to_be_visible()
+    revuelto = panel.locator('.nv-preview-model[href="/cars/lamborghini-revuelto"]')
+    revuelto.hover()
+    page.wait_for_timeout(250)
     assert panel.is_visible();assert page.locator('.nv-brand-preview:visible').count()==1
     screenshot(page,'brand-preview-desktop',False)
-    panel.locator('.nv-preview-model').click();assert page.url.endswith('/cars/lamborghini-revuelto')
+    revuelto.click();assert page.url.endswith('/cars/lamborghini-revuelto')
     page.go_back();assert page.url.endswith('/collection')
     passed('Hover preview, pointer travel, single-panel visibility, direct model link and Back')
     # Keyboard focus and dismissal.
@@ -70,7 +74,11 @@ with sync_playwright() as p:
     panel=page.locator('#nav-brands-porsche');assert panel.is_visible()
     page.keyboard.press('Tab');assert page.locator('.nv-brands-dropdown [aria-label="Preview Porsche"]').evaluate('(el)=>el===document.activeElement')
     page.keyboard.press('Tab');assert panel.locator('.nv-preview-close').evaluate('(el)=>el===document.activeElement')
-    page.keyboard.press('Tab');assert panel.locator('.nv-preview-model').evaluate('(el)=>el===document.activeElement')
+    models = panel.locator('.nv-preview-model')
+    expect(models).to_have_count(2)
+    for model in models.all():
+        page.keyboard.press('Tab')
+        expect(model).to_be_focused()
     page.keyboard.press('Escape');assert not panel.is_visible();assert page.locator('.nv-brands-dropdown [aria-label="Preview Porsche"]').get_attribute('aria-expanded')=='false'
     page.keyboard.press('Tab');assert page.locator('.nv-brands-dropdown [data-brand-link]').nth(3).evaluate('(el)=>el===document.activeElement')
     page.keyboard.press('Escape');page.keyboard.press('Escape')
@@ -91,13 +99,18 @@ with sync_playwright() as p:
     page.locator('#search-cars').fill('812');page.locator('.nv-filter-submit').click();assert page.locator('.nv-card').count()==1;assert 'q=812' in page.url
     page.reload();assert page.locator('#search-cars').input_value()=='812'
     page.locator('#brand-filter').select_option('porsche');page.locator('.nv-filter-submit').click();assert page.locator('.nv-empty').is_visible()
-    page.get_by_role('link',name='Reset filters').click();assert page.locator('.nv-card').count()==10
-    page.locator('#powertrain-filter').select_option('Plug-in hybrid');page.locator('.nv-filter-submit').click();assert page.locator('.nv-card').count()==1
+    page.get_by_role('link',name='Reset filters').click();assert page.locator('.nv-card').count()==24
+    page.locator('#powertrain-filter').select_option('Plug-in hybrid')
+    page.locator('.nv-filter-submit').click()
+    expect(page.locator('.nv-card')).to_have_count(2)
+    page.locator('#powertrain-filter').select_option('Mild hybrid')
+    page.locator('.nv-filter-submit').click()
+    expect(page.locator('.nv-card-link')).to_have_attribute('href', '/cars/audi-rs6-avant')
     passed('Search, combined filters, URL reload state, accurate counts, empty state and reset')
     page.goto(BASE+'/brands/lamborghini');screenshot(page,'brand-desktop')
     page.goto(BASE+'/cars/lamborghini-revuelto');screenshot(page,'model-desktop')
     total = page.locator('[data-gallery-image]').count()
-    assert total >= 2
+    assert total >= 4
     page.locator('[data-gallery-image]').nth(0).click();assert page.locator('dialog').is_visible()
     page.get_by_role('button',name='Next photograph',exact=True).click();assert page.locator('[data-gallery-counter]').inner_text()==f'2 / {total}'
     page.keyboard.press('ArrowLeft');assert page.locator('[data-gallery-counter]').inner_text()==f'1 / {total}'
@@ -106,7 +119,7 @@ with sync_playwright() as p:
     passed('Gallery dialog, next/previous, arrow keys, Escape, focus restoration')
     for width in [360,390,768,1280,1920]:
         page.set_viewport_size({'width':width,'height':900 if width>=768 else 844})
-        for route in ['/collection','/brands/lamborghini','/cars/lamborghini-revuelto','/cars/bentley-continental-gt-speed','/cars/ferrari-812-superfast']:
+        for route in ['/collection','/brands/lamborghini','/cars/lamborghini-revuelto','/cars/bentley-continental-gt-speed','/cars/ferrari-812-superfast','/brands/lotus','/cars/jaguar-f-type-r']:
             page.goto(BASE+route);no_overflow(page,f'{width}: {route}')
         passed(f'No horizontal overflow: {width}px collection, brand, model, long model title')
         if width in [360,390,768,1920]:
@@ -122,6 +135,8 @@ with sync_playwright() as p:
     state=context.storage_state()
     mobile=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1,storage_state=state)
     touch=mobile.new_page();touch.goto(BASE+'/collection');open_brands(touch, touch=True);toggle=touch.locator('.nv-brands-dropdown [aria-label="Preview Lamborghini"]');toggle.tap();assert toggle.get_attribute('aria-expanded')=='true';preview=touch.locator('#nav-brands-lamborghini');bounds=preview.bounding_box();assert bounds['x']>=0 and bounds['x']+bounds['width']<=390
+    expect(preview.locator('.nv-preview-model')).to_have_count(2)
+    assert bounds['y'] >= 0 and bounds['y'] + bounds['height'] <= 844
     screenshot(touch,'brand-preview-mobile',False)
     preview.locator('.nv-preview-close').tap();assert toggle.get_attribute('aria-expanded')=='false'
     touch.locator('.nv-brands-dropdown [data-brand-link]').nth(1).tap();touch.wait_for_url(BASE+'/brands/lamborghini');assert touch.url.endswith('/brands/lamborghini')
@@ -139,7 +154,15 @@ with sync_playwright() as p:
     passed('Reduced motion keeps the 812 performance figures readable without animated counting')
     # Browse as a guest without JavaScript or smooth scrolling between actions.
     nojs=browser.new_context(java_script_enabled=False,reduced_motion='reduce',viewport={'width':390,'height':844})
-    plain=nojs.new_page();plain.goto(BASE+'/collection');plain.locator('#search-cars').fill('911');plain.locator('.nv-filter-submit').click();assert plain.locator('.nv-card').count()==1;plain.locator('.nv-card-link').click();assert plain.url.endswith('/cars/porsche-911-gt3');assert plain.locator('#specifications').count()==1
+    plain = nojs.new_page()
+    plain.goto(BASE+'/collection')
+    plain.locator('#search-cars').fill('911')
+    plain.locator('.nv-filter-submit').click()
+    expect(plain.locator('.nv-card')).to_have_count(2)
+    expect(plain.locator('.nv-card-link[href="/cars/porsche-911-turbo-s"]')).to_be_visible()
+    plain.locator('.nv-card-link[href="/cars/porsche-911-gt3"]').click()
+    assert plain.url.endswith('/cars/porsche-911-gt3')
+    assert plain.locator('#specifications').count() == 1
     plain.locator('[data-gallery-image]').first.click();assert plain.url.endswith('.jpg');plain.go_back()
     plain.goto(BASE+'/cars/ferrari-812-superfast')
     plain.get_by_role('link', name='View gallery').click()

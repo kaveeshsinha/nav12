@@ -81,8 +81,7 @@
         <p class="sf-label">01 &nbsp; / &nbsp; Engineering</p>
         <h2>All the way to<br>8,500 rpm.</h2>
         <p>At 3,500 rpm, the 812 already has 80% of its peak torque. Keep going and the naturally aspirated V12 delivers all 800 PS at 8,500 rpm.</p>
-        <a class="sf-text" href="{{ url_for('collection.engine', engine_slug='na-v12') }}">How a naturally aspirated V12 works {{ icon('right') }}</a>
-        <a class="sf-text" href="{{ url_for('engine') }}">Explore the V12 engine study →</a>
+        {% include 'collection/engine_links.html' %}
       </div>
       {{ story_image('ferrari-812-superfast-engine') }}
     </section>
@@ -144,7 +143,7 @@
     </section>
     <section class="sf-width sf-more">
       <div class="sf-section-head"><h2>Keep exploring</h2><a href="{{ url_for('collection.index') }}">All cars {{ arrow() }}</a></div>
-      <div class="nv-grid">{% for other in related %}{{ card(other, gallery_brands, gallery_assets) }}{% endfor %}</div>
+      <div class="nv-grid">{% for other, reason in related %}{{ card(other, gallery_brands, gallery_assets, reason) }}{% endfor %}</div>
       {{ explore_nav('nav') }}
     </section>
   </div>

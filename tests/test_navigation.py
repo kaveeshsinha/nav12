@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import urlencode
 
 _storage = tempfile.TemporaryDirectory(prefix='nav12-navigation-test-')
@@ -15,7 +16,7 @@ os.environ['DATABASE_URL'] = os.environ.get('NAV12_TEST_DATABASE_URL', 'sqlite:/
 os.environ['APP_ENV'] = 'development'
 
 from app import app, account
-from collection import BRANDS, CARS, ENGINES
+from collection import BRANDS, BY_ENGINE, CARS, ENGINES
 
 
 class Markup(HTMLParser):
@@ -39,22 +40,28 @@ class Markup(HTMLParser):
 
 
 EXPECTED = {
-    'na-v12': {'ferrari-812-superfast', 'lamborghini-revuelto'},
-    'twin-turbo-v12': set(),
-    'v12': {'ferrari-812-superfast', 'lamborghini-revuelto'},
-    'v10': {'audi-r8-performance'},
-    'v8': {'mercedes-amg-gt-63', 'mclaren-750s', 'aston-martin-db12'},
-    'v6': set(),
-    'flat-six': {'porsche-911-gt3'},
-    'inline-six': {'bmw-m4-competition'},
-    'inline-four': set(),
-    'w12': {'bentley-continental-gt-speed'},
-    'w16': {'bugatti-chiron'},
+    'na-v12': {'ferrari-812-superfast', 'lamborghini-revuelto', 'mclaren-f1'},
+    'twin-turbo-v12': {'aston-martin-vanquish', 'mercedes-sl-65-amg'},
+    'v12': {'ferrari-812-superfast', 'lamborghini-revuelto', 'mclaren-f1',
+            'aston-martin-vanquish', 'mercedes-sl-65-amg'},
+    'v10': {'audi-r8-performance', 'lamborghini-huracan-sto'},
+    'v8': {'mercedes-amg-gt-63', 'mclaren-750s', 'aston-martin-db12',
+           'audi-rs6-avant', 'jaguar-f-type-r'},
+    'v6': {'ferrari-296-gtb', 'lotus-emira-v6-se'},
+    'flat-six': {'porsche-911-gt3', 'porsche-911-turbo-s'},
+    'inline-six': {'bmw-m4-competition', 'jaguar-e-type'},
+    'inline-four': {'bmw-m3-e30', 'lotus-emira-turbo-se'},
+    'w12': {'bentley-continental-gt-speed', 'bentley-flying-spur-speed'},
+    'w16': {'bugatti-chiron', 'bugatti-veyron-16-4'},
     'naturally-aspirated': {'ferrari-812-superfast', 'lamborghini-revuelto',
-                          'porsche-911-gt3', 'audi-r8-performance'},
+                            'porsche-911-gt3', 'audi-r8-performance', 'mclaren-f1',
+                            'jaguar-e-type', 'lamborghini-huracan-sto', 'bmw-m3-e30'},
     'turbocharged': {'mercedes-amg-gt-63', 'bmw-m4-competition', 'mclaren-750s',
-                    'aston-martin-db12', 'bentley-continental-gt-speed', 'bugatti-chiron'},
-    'supercharged': set(),
+                     'aston-martin-db12', 'bentley-continental-gt-speed', 'bugatti-chiron',
+                     'mercedes-sl-65-amg', 'audi-rs6-avant', 'bentley-flying-spur-speed',
+                     'bugatti-veyron-16-4', 'lotus-emira-turbo-se', 'aston-martin-vanquish',
+                     'ferrari-296-gtb', 'porsche-911-turbo-s'},
+    'supercharged': {'jaguar-f-type-r', 'lotus-emira-v6-se'},
 }
 
 
@@ -96,7 +103,15 @@ class NavigationTests(unittest.TestCase):
                 self.assertTrue(car['engine_layout'])
                 self.assertTrue(car['induction'])
 
-    def test_engine_guides_render_correct_cars_and_empty_guides(self):
+    def test_each_brand_filter_shows_both_models(self):
+        for brand in BRANDS:
+            with self.subTest(brand=brand):
+                expected = {slug for slug, car in CARS.items() if car['brand'] == brand}
+                self.assertEqual(len(expected), 2)
+                _, markup = self.markup('/collection?' + urlencode({'brand': brand}))
+                self.assertEqual(markup.card_slugs(), expected)
+
+    def test_all_engine_guides_render_matching_cars(self):
         self.member()
         _, index = self.markup('/engines')
         index_links = {attrs.get('href') for tag, attrs in index.tags if tag == 'a'}
@@ -106,10 +121,17 @@ class NavigationTests(unittest.TestCase):
                 response, markup = self.markup(f'/engines/{slug}')
                 self.assertEqual(markup.card_slugs(), expected)
                 self.assertIn(ENGINES[slug]['name'], response.get_data(as_text=True))
-                if not expected:
-                    # Zero-car engine types remain informative, navigable guide pages.
-                    self.assertTrue(markup.with_class('nv-empty'))
-                    self.assertIn('href="/collection', response.get_data(as_text=True))
+                self.assertTrue(expected)
+                self.assertFalse(markup.with_class('nv-empty'))
+
+    def test_empty_engine_guide_still_offers_navigation(self):
+        # All current guides are populated. Exercise the fallback independently.
+        with patch.dict(BY_ENGINE, {'v6': []}):
+            response, markup = self.markup('/engines/v6')
+        self.assertFalse(markup.card_slugs())
+        self.assertTrue(markup.with_class('nv-empty'))
+        self.assertIn(b'href="/engines"', response.data)
+        self.assertIn(b'href="/collection', response.data)
 
     def test_engine_filter_has_exact_membership_and_persists_selection(self):
         self.member()
@@ -127,11 +149,13 @@ class NavigationTests(unittest.TestCase):
         self.member()
         cases = [
             ({'engine': 'v8', 'character': 'Grand tourer'},
-             {'mercedes-amg-gt-63', 'aston-martin-db12'}),
+             {'mercedes-amg-gt-63', 'aston-martin-db12', 'audi-rs6-avant'}),
             ({'engine': 'na-v12', 'powertrain': 'Plug-in hybrid'}, {'lamborghini-revuelto'}),
             ({'engine': 'turbocharged', 'brand': 'bmw', 'q': 'M4'}, {'bmw-m4-competition'}),
             ({'engine': 'v8', 'brand': 'porsche'}, set()),
-            ({'engine': 'v6'}, set()),
+            ({'engine': 'v6', 'brand': 'lotus'}, {'lotus-emira-v6-se'}),
+            ({'engine': 'v6', 'powertrain': 'Plug-in hybrid'}, {'ferrari-296-gtb'}),
+            ({'engine': 'v8', 'powertrain': 'Mild hybrid'}, {'audi-rs6-avant'}),
         ]
         for filters, expected in cases:
             with self.subTest(filters=filters):

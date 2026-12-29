@@ -26,7 +26,7 @@
       "turbo_count": 2
     },
     "description": "A V12 paired with two turbochargers. Exhaust energy drives the turbines, which power compressors that feed more air into the engine.",
-    "note": "The 2024 Aston Martin Vanquish is an example of this configuration. It is a reference here, not a model in the current collection.",
+    "note": "The Vanquish and SL 65 AMG each use two turbochargers to feed twelve cylinders. In both cars the V12 sits ahead of the driver.",
     "source": "https://media.astonmartin.com/aston-martin-vanquish-an-icon-returns-to-reign-supreme/?lang=eng",
     "source_name": "Aston Martin · Vanquish launch"
   },
@@ -40,7 +40,7 @@
       "engine_layout": "v12"
     },
     "description": "Twelve cylinders arranged in two banks of six around a common crankshaft. The V describes the arrangement, not how the engine is supplied with air.",
-    "note": "A V12 can be naturally aspirated or turbocharged. Choose a signature combination above to explore one approach.",
+    "note": "Follow the V12 from the mid-engined McLaren F1 to the front-engined Vanquish, or explore how the Revuelto pairs twelve cylinders with electric motors.",
     "source": "https://www.lamborghini.com/en-en/models/revuelto-models/revuelto",
     "source_name": "Lamborghini · Revuelto"
   },
@@ -54,7 +54,7 @@
       "engine_layout": "v10"
     },
     "description": "Ten cylinders arranged in two banks of five. This layout sits between the more familiar V8 and V12 in cylinder count.",
-    "note": "The R8 performance in this collection uses a naturally aspirated V10. Cylinder count alone does not tell you an engine’s power.",
+    "note": "The R8 performance and Huracán STO both put a naturally aspirated V10 behind the driver. The Audi drives all four wheels and the Lamborghini drives the rear pair.",
     "source": "https://www.audi.com/en/the-audi-r8-until-2024-updated-dynamics-for-the-high-performance-sports-car-11734/facts-and-figures-11736",
     "source_name": "Audi · R8 facts and figures"
   },
@@ -68,7 +68,7 @@
       "engine_layout": "v8"
     },
     "description": "Eight cylinders arranged in two banks of four. Different crankshafts, induction systems and tuning give V8 engines very different personalities.",
-    "note": "The three V8 models in this collection use twin turbochargers. V8 engines are not inherently turbocharged.",
+    "note": "The F-Type R uses a supercharger driven by its V8. In the RS 6 Avant, exhaust gases spin a pair of turbochargers.",
     "source": "https://media.astonmartin.com/introducing-the-aston-martin-db12the-worlds-first-super-tourer/?lang=eng",
     "source_name": "Aston Martin · DB12 launch"
   },
@@ -82,7 +82,7 @@
       "engine_layout": "v6"
     },
     "description": "Six cylinders arranged in two banks of three. A V6 and an inline-six have the same cylinder count, but a different physical layout.",
-    "note": "The Ferrari 296 GTB’s twin-turbo V6 works with an electric motor. It is a reference example; the 296 is not in the current collection.",
+    "note": "The Ferrari 296 GTB combines two turbochargers and an electric motor with its V6. The Lotus Emira V6 SE takes a different route with a belt-driven supercharger.",
     "source": "https://yasa.com/applications/ferrari-296gtb/",
     "source_name": "YASA · Ferrari 296 GTB powertrain"
   },
@@ -96,7 +96,7 @@
       "engine_layout": "flat-six"
     },
     "description": "Six cylinders arranged in two horizontally opposed banks. The boxer configuration used by Porsche places its cylinders low in the car.",
-    "note": "Flat describes the layout. It does not mean naturally aspirated: the GT3 here is NA, while other flat-six engines use turbocharging.",
+    "note": "The 911 GT3 draws in air naturally. Its Turbo S sibling adds a pair of turbochargers to the same cylinder layout.",
     "source": "https://newsroom.porsche.com/en_US/technology/porsche-flat-engine-sports-car-tradition-design-principle-internal-combustion-engine-lightweight-power-dynamic-15767.html",
     "source_name": "Porsche · The flat engine tradition"
   },
@@ -110,7 +110,7 @@
       "engine_layout": "inline-six"
     },
     "description": "Six cylinders in a single straight row. Also called a straight-six, this architecture is distinct from a V6.",
-    "note": "The M4 Competition in this collection uses a twin-turbo inline-six. BMW’s TwinPower Turbo branding does not change that layout.",
+    "note": "The Jaguar E-Type’s straight-six breathes naturally. The M4 Competition adds two turbochargers to the same six-in-a-row layout.",
     "source": "https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-motordetails.html",
     "source_name": "BMW M · M3 and M4 engine details"
   },
@@ -124,7 +124,7 @@
       "engine_layout": "inline-four"
     },
     "description": "Four cylinders in a single straight row. A widely used layout that can be naturally aspirated or fitted with forced induction.",
-    "note": "Cylinder count is one part of the story. Capacity, boost, engine speed and tuning also shape its output and response.",
+    "note": "The E30 M3 uses a naturally aspirated four. The Emira Turbo SE uses a single turbocharger with two separate exhaust passages.",
     "source": "https://www.press.bmwgroup.com/united-kingdom/article/detail/T0216560EN_GB/the-new-bmw-3-series-saloon-and-touring?language=en_GB",
     "source_name": "BMW · Inline engine architecture"
   },
@@ -138,7 +138,7 @@
       "engine_layout": "w12"
     },
     "description": "Twelve cylinders in a compact W configuration. Despite sharing a cylinder count, it is a different architecture from a conventional V12.",
-    "note": "The third-generation Continental GT Speed selected here uses a twin-turbo W12. Other Continental generations have different powertrains.",
+    "note": "In the two Bentleys here, a twin-turbo W12 fits under the bonnet of both a Continental GT Speed coupé and a Flying Spur Speed saloon.",
     "source": "https://www.bentleymedia.com/en/newsitem/1200-the-most-dynamic-bentley-road-car-in-history-the-new-continental-gt-speed",
     "source_name": "Bentley · Continental GT Speed launch"
   },
@@ -152,7 +152,7 @@
       "engine_layout": "w16"
     },
     "description": "Sixteen cylinders in a W configuration. It is the cylinder architecture behind the original Bugatti Chiron’s combustion engine.",
-    "note": "The Chiron in this collection pairs its W16 with four turbochargers. W16 names the layout; quad-turbo describes the induction.",
+    "note": "The Veyron 16.4 and Chiron each use four turbochargers. Follow the W16 through both cars to see how the output changed.",
     "source": "https://newsroom.bugatti.com/en/press-releases/bugatti-chiron-celebrates-its-debut-in",
     "source_name": "Bugatti · Chiron debut"
   },
@@ -166,7 +166,7 @@
       "induction": "naturally-aspirated"
     },
     "description": "An engine that draws in air without a turbocharger or supercharger. Naturally aspirated engines can use many different cylinder layouts.",
-    "note": "Explore the V12, V10 and flat-six examples below. A hybrid powertrain can still contain a naturally aspirated combustion engine.",
+    "note": "From the four cylinders of the E30 M3 to the twelve of the 812 Superfast, these engines draw in air without a compressor. The Revuelto also has electric motors.",
     "source": "https://www.ferrari.com/en-US/corporate/articles/the-ferrari-812-superfast-the-new-extreme-performance-v12-berlinetta",
     "source_name": "Ferrari · 812 Superfast launch"
   },
@@ -180,7 +180,7 @@
       "induction": "turbocharged"
     },
     "description": "Exhaust gases spin a turbine connected to a compressor. The compressor increases the pressure of intake air before it enters the engine.",
-    "note": "Single, twin and quad describe the number of turbochargers. The current collection includes twin-turbo and quad-turbo engines.",
+    "note": "Count the turbochargers on three cars. The Emira Turbo SE has one, the Ferrari 296 GTB has two and the Bugatti Chiron has four.",
     "source": "https://media.astonmartin.com/aston-martin-vanquish-an-icon-returns-to-reign-supreme/?lang=eng",
     "source_name": "Aston Martin · Twin-turbo V12 engineering"
   },
@@ -194,7 +194,7 @@
       "induction": "supercharged"
     },
     "description": "A compressor boosts the intake air, traditionally driven mechanically by the engine. A turbocharger instead takes its driving energy from exhaust gases.",
-    "note": "Supercharging describes how air is supplied, not the cylinder layout. There are no supercharged models in this collection yet.",
+    "note": "The Emira V6 SE and F-Type R both use engine-driven compressors. One feeds a six-cylinder engine behind the driver, the other a V8 under the bonnet.",
     "source": "https://www.eaton.com/us/en-us/products/engine-solutions/superchargers/TVS-technology-applications/tvs-powersports.html",
     "source_name": "Eaton · Supercharger technology"
   }

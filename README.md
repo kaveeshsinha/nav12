@@ -6,11 +6,13 @@ Flask automotive website with car collections, brand previews, engine guides, pe
 
 Anyone can search and filter the car collection (`/collection`), browse brand and car detail pages, and read the engine guides (`/engines`) and photography credits (`/collection/credits`). Anonymous catalogue requests use the bundled catalogue data without querying the database or starting a session.
 
+The collection covers 24 cars from 12 marques. Each model links to its matching engine guides and offers three recommendations with a reason for each choice. The suggestions use engine layout, marque, driving character, body style and induction. The 14 guides use the same selectors as the catalogue filters, and link to other guides that share cars.
+
 For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.
 
 The Ferrari 812 Superfast feature at `/cars/ferrari-812-superfast` includes a full-screen gallery with swipe, arrow-key navigation and zoom. It respects reduced motion, and the photographs link to JPEGs when JavaScript is disabled. Catalogue cards load their second angle on hover or keyboard focus.
 
-Photo sources, creators, licences and editing notes are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Keep the credits and applicable licence terms with any reuse. The Inter font licence is included in `static/collection/fonts`.
+Sources, creators, licences and editing notes for the 98 photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
 
 ## My Garage and favourites
 

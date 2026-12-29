@@ -16,12 +16,13 @@
 </div>
 {%- endmacro %}
 
-{% macro card(car, brands, assets) -%}
+{% macro card(car, brands, assets, reason=none) -%}
 {% set alternate = assets.get(car.images[1]) if car.images|length > 1 else none %}
 <article class="nv-card">
   <a class="nv-card-link" href="{{ url_for('collection.car', car_slug=car.slug) }}"
      {% if alternate %}data-card-photo="{{ url_for('static', filename=alternate.file ~ '-960.webp') }}"{% endif %}>
     {{ photo(car, assets) }}
+    {% if reason %}<span class="nv-match-reason">{{ reason }}</span>{% endif %}
     <div class="nv-card-body"><p class="nv-kicker">{{ brands[car.brand].name }} <span>{{ car.year }}</span></p>
     <h3>{{ car.name }} <span aria-hidden="true"><svg class="nv-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></h3>
     <p class="nv-card-variant">{{ car.variant }}</p>

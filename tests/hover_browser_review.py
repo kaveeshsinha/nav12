@@ -22,6 +22,8 @@ def menu_checks(browser):
     page.locator('[name=username]').fill(username)
     page.locator('[name=password]').fill(password)
     page.locator('.account-form button[type=submit]').click()
+    page.wait_for_url(BASE + '/dashboard')
+    page.locator('form[action="/logout"] button').click()
     page.wait_for_url(BASE + '/login')
     page.locator('[name=username]').fill(username)
     page.locator('[name=password]').fill(password)
@@ -62,6 +64,7 @@ def menu_checks(browser):
     page.locator('.nv-shared-menu .nv-brand-name').first.hover()
     preview = page.locator('.nv-shared-menu .nv-brand-preview').first
     expect(preview).to_be_visible()
+    expect(preview.locator('.nv-preview-model')).to_have_count(2)
     page.keyboard.press('Escape')
     expect(preview).to_be_hidden()
     expect(shell).to_have_class('nv-shared-menu is-open')
@@ -94,7 +97,9 @@ def menu_checks(browser):
     search.fill('Ferrari')
     page.locator('.nv-search-panel button[type=submit]').click()
     page.wait_for_url('**/collection?q=Ferrari#catalogue')
-    expect(page.locator('.nv-card')).to_have_count(1)
+    expect(page.locator('.nv-card')).to_have_count(2)
+    for slug in ('ferrari-812-superfast', 'ferrari-296-gtb'):
+        expect(page.locator(f'.nv-card-link[href="/cars/{slug}"]')).to_be_visible()
     assert not errors, errors
 
     state = context.storage_state()
