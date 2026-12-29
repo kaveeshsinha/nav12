@@ -166,5 +166,61 @@
     "source_title": "Project Gutenberg — My Life and Work (Henry Ford, 1922)",
     "source": "https://www.gutenberg.org/ebooks/7213",
     "verified": true
+  },
+  {
+    "id": "torsten-wenzel-audi-tt",
+    "speaker": "Torsten Wenzel",
+    "role": "Exterior designer, Audi",
+    "brand": "audi",
+    "car": null,
+    "photo": "audi-tt",
+    "text": "In the Audi TT, every shape has a clear function.",
+    "year": 2023,
+    "context": "On bringing the TT Coupé from the design studio to the road.",
+    "source_title": "Audi — A timeless design icon: The Audi TT turns 25",
+    "source": "https://www.audi.com/en/media-releases/a-timeless-design-icon-the-audi-tt-turns-25-15317",
+    "verified": true
+  },
+  {
+    "id": "william-lyons-copy-of-nothing",
+    "speaker": "Sir William Lyons",
+    "role": "Founder, Jaguar",
+    "brand": "jaguar",
+    "car": "jaguar-e-type",
+    "photo": "jaguar-e-type-front",
+    "text": "A Jaguar should be a copy of nothing.",
+    "year": null,
+    "context": "Jaguar recalls its founder’s approach to the design of the XK120 and E-Type.",
+    "source_title": "Jaguar · The Jaguar Copy of Nothing Story",
+    "source": "https://www.jaguar.com/en-us/about-jaguar.html",
+    "verified": true
+  },
+  {
+    "id": "mitja-borkert-silhouette",
+    "speaker": "Mitja Borkert",
+    "role": "Design Director, Lamborghini",
+    "brand": "lamborghini",
+    "car": "lamborghini-revuelto",
+    "photo": "lamborghini-revuelto-rear",
+    "text": "The most important statement of our design language is the silhouette.",
+    "year": 2024,
+    "context": "Borkert explained to Motoring World how you can recognise a Lamborghini even from a distance.",
+    "source_title": "Motoring World — A Bull Rush, an interview with Mitja Borkert",
+    "source": "https://motoringworld.in/car-features/mitja-borkert-design-director-of-automobili-lamborghini-a-bull-rush/",
+    "verified": true
+  },
+  {
+    "id": "colin-chapman-lightness",
+    "speaker": "Colin Chapman",
+    "role": "Founder, Lotus",
+    "brand": "lotus",
+    "car": "lotus-emira-v6-se",
+    "photo": "lotus-emira-v6-se-front",
+    "text": "Simplify, then add lightness.",
+    "year": null,
+    "context": "Lotus recalls Chapman’s approach to getting more from a car by taking weight out of it.",
+    "source_title": "Lotus Cars — About Lotus, Our Legacy",
+    "source": "https://www.lotuscars.com/en/lotus-story/about-lotus",
+    "verified": true
   }
 ]

@@ -12,9 +12,11 @@ For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up**
 
 The Ferrari 812 Superfast feature at `/cars/ferrari-812-superfast` includes a full-screen gallery with swipe, arrow-key navigation and zoom. It respects reduced motion, and the photographs link to JPEGs when JavaScript is disabled. Catalogue cards load their second angle on hover or keyboard focus.
 
-The Ferrari brand feature at `/brands/ferrari` pairs an interactive history with a verified founder quote, engine layout illustrations and two model galleries. Select a year with the arrow keys or swipe a photograph to move through the timeline. All milestones and engine layouts remain readable without JavaScript. The feature respects reduced motion. Editorial data lives in `catalogue/brand_stories.json`. Brands without a story keep the standard page.
+All 12 brand pages at `/brands/<slug>` have distinct covers, typography and colours. Each pairs five sourced milestones with a verified quote, interactive powertrain illustrations and two model galleries. Select a year with the arrow keys, swipe a photograph or link to a milestone like `/brands/porsche#year-1972`. Both engineering layouts and all five milestones are readable without JavaScript. Motion respects the visitor’s reduced-motion preference.
 
-Sources, creators, licences and editing notes for 98 model photographs and four Ferrari history photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
+The stories in `catalogue/brand_stories.json` supply the cover, dates, sources and engine positions. The diagrams use the catalogue’s engine layouts and driven wheels. They illustrate the arrangement of components and are not to scale. Future brands without a story use the standard page.
+
+Sources, creators, licences and editing notes for 98 model photographs and 38 brand history photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
 
 ## My Garage and favourites
 
@@ -22,7 +24,7 @@ Sources, creators, licences and editing notes for 98 model photographs and four 
 
 Favourites and ranks are stored in `garage_favourites` in the same database as accounts: Neon PostgreSQL in production, SQLite for local development. Startup creates this additional table automatically using the existing `DATABASE_URL`; no installer or Excel workbook is needed. Existing accounts and password hashes remain intact. Favourites saved by the old local Excel installer are not imported automatically.
 
-The public front page (`/`) showcases featured cars, the V12 engine study, and a daily verified founder quote, with **Log in** and **Sign up** controls in the top-right navigation and a full primary-sourced archive at `/quotes`. Login and signup share a split-screen automotive showcase with a Log in / Sign up tab switch; login uses a headlight password toggle and signup has a Show/Hide control. New accounts are signed in immediately upon signup, and protected links return members to the page they requested after signing in.
+The public front page (`/`) showcases featured cars, the V12 engine study, and a daily verified automotive quote, with **Log in** and **Sign up** controls in the top-right navigation and a full primary-sourced archive at `/quotes`. Login and signup share a split-screen automotive showcase with a Log in / Sign up tab switch; login uses a headlight password toggle and signup has a Show/Hide control. New accounts are signed in immediately upon signup, and protected links return members to the page they requested after signing in.
 
 ## Local development
 

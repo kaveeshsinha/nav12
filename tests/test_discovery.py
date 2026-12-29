@@ -4,6 +4,8 @@ import re
 import tempfile
 import unittest
 from html import unescape
+from pathlib import Path
+from unittest.mock import patch
 
 _storage = tempfile.TemporaryDirectory(prefix='nav12-discovery-')
 os.environ['DATA_DIR'] = _storage.name
@@ -53,22 +55,76 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIn(f'cite="{quote["source"]}"', page)
         self.assertIn('href="/quotes?brand=ferrari"', page)
 
-    def test_engine_layouts_and_model_galleries(self):
-        page = self.client.get('/brands/ferrari').get_data(as_text=True)
-        self.assertEqual(page.count('class="ms-powertrain"'), 2)
-        for layout in BRAND_STORIES['ferrari']['engineering']:
-            car = CARS[layout['car']]
-            self.assertIn(car, BY_BRAND['ferrari'])
-            self.assertIn(car, BY_ENGINE[layout['guide']])
-            self.assertIn(f'href="/engines/{layout["guide"]}"', page)
-            self.assertIn(f'href="{layout["source"]}"', page)
-            for key in car['images']:
-                self.assertIn(ASSETS[key]['file'] + '-960.webp', page)
-            self.assertIn(f'Log in to save {car["name"]} to your garage', page)
+    def test_every_brand_has_a_sourced_history_and_its_own_cover(self):
+        self.assertEqual(BRAND_STORIES.keys(), BRANDS.keys())
+        for field in ('hero', 'headline', 'engine_title', 'description'):
+            self.assertEqual(len({s[field] for s in BRAND_STORIES.values()}), len(BRANDS))
+        for slug, story in BRAND_STORIES.items():
+            with self.subTest(brand=slug):
+                page = unescape(self.client.get('/brands/' + slug).get_data(as_text=True))
+                self.assertIn('marque-' + slug, page)
+                self.assertIn(story['headline'], page)
+                self.assertIn(story['engine_title'], page)
+                years = [m['year'] for m in story['milestones']]
+                self.assertEqual(len(years), 5)
+                self.assertEqual(years, sorted(set(years)))
+                self.assertLessEqual(story['since'], years[0])
+                self.assertIn(story['hero_year'], years)
+                self.assertIn(f'href="#year-{story["hero_year"]}"', page)
+                cover = ASSETS[story['hero']]['file']
+                self.assertIn(cover + '-1600.jpg', page)
+                if story.get('large_hero'):
+                    self.assertIn(cover + '-2560.webp', page)
+                    self.assertTrue((Path(app.static_folder) / (cover + '-2560.webp')).is_file())
+                quote = next(q for q in ENRICHED_QUOTES if q['brand'] == slug)
+                self.assertIn(quote['text'], page)
+                self.assertIn(quote['role'], page)
+                self.assertIn(f'cite="{quote["source"]}"', page)
+                for entry in story['milestones']:
+                    self.assertIn(f'id="year-{entry["year"]}" data-panel>', page)
+                    self.assertTrue(entry['source'].startswith('https://'))
+                    self.assertIn(f'href="{entry["source"]}"', page)
+                    self.assertIn(f'href="/collection/credits#{entry["image"]}"', page)
+                    self.assertIn(ASSETS[entry['image']]['creator'], page)
 
-    def test_other_brands_retain_standard_template(self):
-        for slug in BRANDS.keys() - BRAND_STORIES.keys():
-            page = self.client.get('/brands/' + slug).get_data(as_text=True)
+    def test_engine_layouts_and_model_galleries(self):
+        for slug, story in BRAND_STORIES.items():
+            page = unescape(self.client.get('/brands/' + slug).get_data(as_text=True))
+            self.assertEqual(page.count('class="ms-powertrain"'), 2)
+            self.assertCountEqual([e['car'] for e in story['engineering']],
+                                  [car['slug'] for car in BY_BRAND[slug]])
+            for layout in story['engineering']:
+                with self.subTest(car=layout['car']):
+                    car = CARS[layout['car']]
+                    self.assertIn(car, BY_ENGINE[layout['guide']])
+                    self.assertIn(f'href="/engines/{layout["guide"]}"', page)
+                    self.assertIn(f'href="{layout["source"]}"', page)
+                    self.assertIn(layout['position'], ('front', 'mid', 'rear'))
+                    self.assertIn(f'data-engine="{car["engine_layout"]}"', page)
+                    self.assertIn(car['drive'], page)
+                    for key in car['images']:
+                        self.assertIn(ASSETS[key]['file'] + '-960.webp', page)
+                    self.assertIn(f'Log in to save {car["name"]} to your garage', page)
+
+    def test_drivetrains_use_the_correct_axles_and_motors(self):
+        for slug, position, awd, motors in (
+                ('lamborghini-revuelto', 'mid', True, 3), ('lamborghini-huracan-sto', 'mid', False, 0),
+                ('ferrari-296-gtb', 'mid', False, 1), ('bmw-m4-competition', 'front', False, 0),
+                ('porsche-911-turbo-s', 'rear', True, 0), ('porsche-911-gt3', 'rear', False, 0),
+                ('audi-rs6-avant', 'front', True, 0), ('audi-r8-performance', 'mid', True, 0),
+                ('lotus-emira-turbo-se', 'mid', False, 0)):
+            with self.subTest(car=slug):
+                page = self.client.get('/brands/' + CARS[slug]['brand']).get_data(as_text=True)
+                panel = page.split(f'id="layout-{slug}"', 1)[1].split('</figure>', 1)[0]
+                self.assertIn(f'data-position="{position}"', panel)
+                self.assertIn('translate(581 175)', panel)
+                self.assertEqual('translate(161 175)' in panel, awd)
+                self.assertEqual(panel.count(f'href="#ms-{slug}-motor"'), motors)
+                self.assertEqual('rotate(90)' in panel, slug.startswith('lotus-'))
+
+    def test_future_brands_without_a_story_keep_standard_template(self):
+        with patch.dict(BRAND_STORIES, clear=True):
+            page = self.client.get('/brands/lotus').get_data(as_text=True)
             self.assertIn('nv-brand-hero', page)
             self.assertNotIn('brand_story.', page)
 

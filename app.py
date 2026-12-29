@@ -128,8 +128,7 @@ def auth_and_public_context():
                                      if q.get('car') == request.view_args['car_slug']), None)
     if endpoint == 'collection.brand':
         context['brand_quote'] = next((q for q in ENRICHED_QUOTES
-                                       if q.get('brand') == request.view_args['brand_slug']
-                                       and q['role'].startswith('Founder')), None)
+                                       if q.get('brand') == request.view_args['brand_slug']), None)
     if endpoint in {'login', 'signup'} or endpoint.startswith('recovery.'):
         slides = auth_showcase_slides()
         if endpoint == 'signup' and len(slides) > 1:
