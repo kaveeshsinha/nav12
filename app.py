@@ -123,6 +123,9 @@ def start_member_session(profile):
 def auth_and_public_context():
     endpoint = request.endpoint or ''
     context = {'auth_next': safe_next()}
+    if endpoint == 'collection.car':
+        context['car_quote'] = next((q for q in ENRICHED_QUOTES
+                                     if q.get('car') == request.view_args['car_slug']), None)
     if endpoint in {'login', 'signup'} or endpoint.startswith('recovery.'):
         slides = auth_showcase_slides()
         if endpoint == 'signup' and len(slides) > 1:

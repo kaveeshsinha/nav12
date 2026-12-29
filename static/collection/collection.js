@@ -96,6 +96,26 @@
     if (img.complete && img.naturalWidth === 0) fail();
   });
 
+  // Fetch a second angle only on intent. Keep the original in place while it loads.
+  document.querySelectorAll('[data-card-photo]').forEach(link => {
+    function loadAngle() {
+      if (!link.dataset.cardPhoto) return;
+      const angle = new Image();
+      angle.alt = '';
+      angle.className = 'nv-card-alternate';
+      angle.src = link.dataset.cardPhoto;
+      delete link.dataset.cardPhoto;
+      link.querySelector('.nv-photo').append(angle);
+      angle.decode().then(() => angle.classList.add('is-ready')).catch(() => angle.remove());
+    }
+    link.addEventListener('pointerenter', event => {
+      if (finePointer.matches && event.pointerType !== 'touch') loadAngle();
+    });
+    link.addEventListener('focus', () => {
+      if (link.matches(':focus-visible')) loadAngle();
+    });
+  });
+
   const dialog = document.querySelector('.nv-lightbox');
   const links = [...document.querySelectorAll('[data-gallery-image]')];
   if (!dialog || typeof dialog.showModal !== 'function' || !links.length) return;

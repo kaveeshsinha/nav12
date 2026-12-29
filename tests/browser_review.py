@@ -7,7 +7,7 @@ import os
 import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 BASE=os.environ.get('NAV12_TEST_URL','http://127.0.0.1:5002')
 OUT=Path(os.environ.get('NAV12_QA_OUTPUT','work/browser-review'))
@@ -96,15 +96,17 @@ with sync_playwright() as p:
     passed('Search, combined filters, URL reload state, accurate counts, empty state and reset')
     page.goto(BASE+'/brands/lamborghini');screenshot(page,'brand-desktop')
     page.goto(BASE+'/cars/lamborghini-revuelto');screenshot(page,'model-desktop')
+    total = page.locator('[data-gallery-image]').count()
+    assert total >= 2
     page.locator('[data-gallery-image]').nth(0).click();assert page.locator('dialog').is_visible()
-    page.get_by_role('button',name='Next photograph',exact=True).click();assert page.locator('[data-gallery-counter]').inner_text()=='2 / 4'
-    page.keyboard.press('ArrowLeft');assert page.locator('[data-gallery-counter]').inner_text()=='1 / 4'
+    page.get_by_role('button',name='Next photograph',exact=True).click();assert page.locator('[data-gallery-counter]').inner_text()==f'2 / {total}'
+    page.keyboard.press('ArrowLeft');assert page.locator('[data-gallery-counter]').inner_text()==f'1 / {total}'
     page.keyboard.press('Escape');assert not page.locator('dialog').is_visible()
     assert page.locator('[data-gallery-image]').nth(0).evaluate('(el)=>el===document.activeElement')
     passed('Gallery dialog, next/previous, arrow keys, Escape, focus restoration')
     for width in [360,390,768,1280,1920]:
         page.set_viewport_size({'width':width,'height':900 if width>=768 else 844})
-        for route in ['/collection','/brands/lamborghini','/cars/lamborghini-revuelto','/cars/bentley-continental-gt-speed']:
+        for route in ['/collection','/brands/lamborghini','/cars/lamborghini-revuelto','/cars/bentley-continental-gt-speed','/cars/ferrari-812-superfast']:
             page.goto(BASE+route);no_overflow(page,f'{width}: {route}')
         passed(f'No horizontal overflow: {width}px collection, brand, model, long model title')
         if width in [360,390,768,1920]:
@@ -129,10 +131,21 @@ with sync_playwright() as p:
     assert reduced_page.locator('#nav-brands-lamborghini').evaluate("el=>getComputedStyle(el).animationName")=='none'
     assert reduced_page.locator('.nv-feature img').evaluate("el=>getComputedStyle(el).transitionDuration")=='0s'
     passed('Reduced motion removes animations/transitions and retains previews')
+    reduced_page.goto(BASE+'/cars/ferrari-812-superfast')
+    assert reduced_page.locator('.sf-intro h1').evaluate("el=>getComputedStyle(el).animationName")=='none'
+    expect(reduced_page.locator('[data-value]')).to_have_count(4)
+    for value in reduced_page.locator('[data-value]').all():
+        expect(value).to_have_text(value.get_attribute('data-value'))
+    passed('Reduced motion keeps the 812 performance figures readable without animated counting')
     # Browse as a guest without JavaScript or smooth scrolling between actions.
     nojs=browser.new_context(java_script_enabled=False,reduced_motion='reduce',viewport={'width':390,'height':844})
     plain=nojs.new_page();plain.goto(BASE+'/collection');plain.locator('#search-cars').fill('911');plain.locator('.nv-filter-submit').click();assert plain.locator('.nv-card').count()==1;plain.locator('.nv-card-link').click();assert plain.url.endswith('/cars/porsche-911-gt3');assert plain.locator('#specifications').count()==1
     plain.locator('[data-gallery-image]').first.click();assert plain.url.endswith('.jpg');plain.go_back()
+    plain.goto(BASE+'/cars/ferrari-812-superfast')
+    plain.get_by_role('link', name='View gallery').click()
+    assert plain.url.endswith('#gallery')
+    plain.locator('[data-gallery-image]').last.click()
+    assert plain.url.endswith('.jpg')
     assert not nojs.cookies()
     passed('Guest search, car details, gallery and Back work without JavaScript or cookies')
     # Separate context for intentional image failures so main-console report stays meaningful.
@@ -145,6 +158,26 @@ with sync_playwright() as p:
     page.locator('form[action="/logout"] button').click()
     page.goto(BASE+'/dashboard')
     assert page.url == BASE+'/login'
+    page.goto(BASE+'/cars/ferrari-812-superfast')
+    photos = page.locator('[data-gallery-image]')
+    expect(photos).to_have_count(6)
+    page.get_by_role('button', name='Next hero photo').click()
+    expect(page.locator('[data-index]')).to_have_text('02')
+    opener = page.get_by_role('link', name='View gallery')
+    opener.click()
+    viewer = page.get_by_role('dialog')
+    expect(viewer).to_be_visible()
+    expect(viewer.locator('[data-caption]')).to_have_text(photos.nth(1).get_attribute('data-view'))
+    zoom = viewer.locator('[data-zoom]')
+    zoom.click()
+    expect(zoom).to_have_attribute('aria-pressed', 'true')
+    page.keyboard.press('ArrowRight')
+    expect(zoom).to_have_attribute('aria-pressed', 'false')
+    expect(viewer.locator('[data-caption]')).to_have_text(photos.nth(2).get_attribute('data-view'))
+    page.keyboard.press('Escape')
+    expect(viewer).not_to_be_visible()
+    expect(opener).to_be_focused()
+    passed('Guest 812 hero and gallery share the selected view, reset zoom on navigation and restore focus')
     filtered = '/collection?q=812&brand=ferrari'
     page.goto(BASE+filtered)
     assert page.url == BASE+filtered

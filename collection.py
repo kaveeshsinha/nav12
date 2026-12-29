@@ -89,10 +89,16 @@ def register_collection(app, login_required=None):
         car = CARS.get(car_slug)
         if car is None:
             abort(404)
-        related = sorted((c for c in CARS.values() if c['slug'] != car_slug),
-                         key=lambda c: (c['character'] != car['character'],
-                                        c['brand'] != car['brand']))[:3]
-        return render_template('collection/car.html', title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
+        if car_slug == 'ferrari-812-superfast':
+            template = 'collection/superfast.html'
+            # A second V12, another grand tourer and a high-revving flat-six.
+            related = [CARS[slug] for slug in ('lamborghini-revuelto', 'aston-martin-db12', 'porsche-911-gt3')]
+        else:
+            template = 'collection/car.html'
+            related = sorted((c for c in CARS.values() if c['slug'] != car_slug),
+                             key=lambda c: (c['character'] != car['character'],
+                                            c['brand'] != car['brand']))[:3]
+        return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
                                car=car, brand=BRANDS[car['brand']], related=related)
 
     @catalogue.get('/collection/credits')

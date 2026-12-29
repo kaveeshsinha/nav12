@@ -47,6 +47,8 @@ def run():
             page.locator('[name=username]').fill('GarageBrowserQA')
             page.locator('[name=password]').fill('Disposable-garage-2026')
             page.locator('.account-form button[type=submit]').click()
+            page.wait_for_url(base + '/dashboard')
+            page.locator('form[action="/logout"] button').click()
             page.wait_for_url(base + '/login')
             page.locator('[name=username]').fill('GarageBrowserQA')
             page.locator('[name=password]').fill('Disposable-garage-2026')
@@ -59,8 +61,8 @@ def run():
             expect(page.locator('#empty-garage-title')).to_be_visible()
             for slug in ['ferrari-812-superfast', 'lamborghini-revuelto', 'porsche-911-gt3']:
                 page.goto(base + '/cars/' + slug)
-                page.locator('#gallery-content > .nv-favourite-form .nv-favourite-button').click()
-                expect(page.locator('#gallery-content > .nv-favourite-form .nv-favourite-button')).to_contain_text('Saved to favourites')
+                page.locator(f'form[action="/garage/add/{slug}"] button').click()
+                expect(page.locator(f'form[action="/garage/remove/{slug}"] button')).to_contain_text('Saved to favourites')
             page.goto(base + '/collection?brand=bmw')
             page.locator('.nv-favourite-button').first.click()
             assert 'brand=bmw' in page.url

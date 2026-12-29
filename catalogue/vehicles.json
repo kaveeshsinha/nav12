@@ -97,12 +97,17 @@
       "source": "https://www.ferrari.com/en-US/corporate/articles/the-ferrari-812-superfast-the-new-extreme-performance-v12-berlinetta",
       "source_title": "Ferrari · 812 Superfast launch and technical specifications",
       "body": "Coupé",
-      "verified": "2026-10-13",
+      "verified": "2026-12-29",
       "images": [
-        "ferrari-812-superfast-front"
+        "ferrari-812-superfast-front",
+        "ferrari-812-superfast-rear",
+        "ferrari-812-superfast-engine",
+        "ferrari-812-superfast-cockpit",
+        "ferrari-812-superfast-instruments",
+        "ferrari-812-superfast-tail"
       ],
-      "media_gap": "Additional exterior, cabin and engine photographs are not yet available for this exact variant.",
-      "verification_note": "Launch figures checked against Ferrari’s indexed 16 February 2017 release and press PDF. The launch claim is greater than 340 km/h. Power includes the stated 5 CV ram effect. Full webpage requires a JavaScript challenge.",
+      "media_gap": "The Hong Kong launch photographs show a pre-production car. Equipment may differ from the production model.",
+      "verification_note": "Ferrari’s 2017 launch figures include 5 CV from the ram-air effect. The stated top speed exceeds 340 km/h.",
       "extra_source": "https://cdn.ferrari.com/cms/network/media/pdf/cs_ferrari_812_superfast_gbr.pdf",
       "engine_layout": "v12",
       "induction": "naturally-aspirated",
@@ -135,12 +140,12 @@
       "body": "Coupé",
       "verified": "2026-10-13",
       "images": [
-        "lamborghini-revuelto-rear",
         "lamborghini-revuelto-front",
-        "lamborghini-revuelto-interior",
+        "lamborghini-revuelto-rear",
+        "lamborghini-revuelto-steering-wheel",
         "lamborghini-revuelto-console"
       ],
-      "media_gap": "Exterior, cockpit and console photographs are included. An exact-variant engine photograph is still unavailable.",
+      "media_gap": "",
       "verification_note": "Checked against Lamborghini’s model specifications and digital brochure. Power is combined system output; torque is V12 output only. The 2023 launch date is supported by manufacturer news; brochure accessible through indexed text.",
       "extra_source": "https://www.lamborghini.com/sites/it-en/files/DAM/lamborghini/facelift_2019/model_detail/revuelto/2024/brochure/06_24/REVUELTO_DIGITAL_BROCHURE_EN_2024.pdf",
       "engine_layout": "v12",
@@ -177,9 +182,9 @@
         "porsche-911-gt3-front",
         "porsche-911-gt3-rear",
         "porsche-911-gt3-side",
-        "porsche-911-gt3-wheel"
+        "porsche-911-gt3-cockpit"
       ],
-      "media_gap": "Exterior and wheel-detail photographs are included. Cabin and engine photographs are still unavailable; the photographed transmission has not been independently established.",
+      "media_gap": "",
       "verification_note": "Checked against 2021 Porsche Newsroom and the February 2021 PDK technical sheet. Values apply to 992.1 PDK, not manual, Touring-specific equipment or the later 992.2. PDF extraction was limited; indexed technical text was available.",
       "extra_source": "https://newsroom.porsche.com/dam/jcr%3A15fa49de-7fc3-4770-a09d-1b8bf451ddbd/PAG-992-911GT3-PDK-EN.pdf",
       "engine_layout": "flat-six",
@@ -212,8 +217,13 @@
       "source_title": "Mercedes-Benz Media · 2023 AMG GT Coupé launch",
       "body": "Coupé",
       "verified": "2026-10-13",
-      "images": [],
-      "media_gap": "Exact-variant photography is unavailable in this local edition. No substitute car image has been used.",
+      "images": [
+        "mercedes-amg-gt-63-front",
+        "mercedes-amg-gt-63-rear",
+        "mercedes-amg-gt-63-grille",
+        "mercedes-amg-gt-63-cockpit"
+      ],
+      "media_gap": "",
       "verification_note": "Checked against the indexed 19 August 2023 German launch release and technical table for the two-door GT 63 4MATIC+. Torque RPM is omitted because the source prose and table disagree about the upper RPM limit.",
       "engine_layout": "v8",
       "induction": "turbocharged",
@@ -245,8 +255,13 @@
       "source_title": "BMW PressClub · 2021 M4 Competition UK launch",
       "body": "Coupé",
       "verified": "2026-10-13",
-      "images": [],
-      "media_gap": "Exact-variant photography is unavailable in this local edition. No substitute car image has been used.",
+      "images": [
+        "bmw-m4-competition-front",
+        "bmw-m4-competition-rear",
+        "bmw-m4-competition-show-car",
+        "bmw-m4-competition-cockpit"
+      ],
+      "media_gap": "The cockpit photograph shows the later G82 with a curved display. The 2021 launch car had a different dashboard.",
       "verification_note": "Checked against the readable 9 March 2021 UK launch release and BMW’s 2021 technical tables. Rear-wheel-drive Competition specification, with the standard 250 km/h electronic limiter; optional higher limit excluded.",
       "extra_source": "https://www.press.bmwgroup.com/global/article/detail/T0321410EN/specifications-of-the-bmw-m4-coup%C3%A9-and-the-bmw-m4-competition-coup%C3%A9-valid-from-09/2020",
       "engine_layout": "inline-six",
@@ -280,8 +295,13 @@
       "extra_source": "https://www.audi.com/en/the-audi-r8-until-2024-updated-dynamics-for-the-high-performance-sports-car-11734/engine-11738",
       "body": "Coupé",
       "verified": "2026-10-13",
-      "images": [],
-      "media_gap": "Exact-variant photography is unavailable in this local edition. No substitute car image has been used.",
+      "images": [
+        "audi-r8-performance-front",
+        "audi-r8-performance-rear",
+        "audi-r8-performance-daylight",
+        "audi-r8-performance-profile"
+      ],
+      "media_gap": "",
       "verification_note": "Checked against Audi’s June 2019 facts, engine and transmission pages and indexed 2019 technical material. These are facelift performance quattro coupé figures; later engine RPM updates and RWD/Spyder variants are excluded.",
       "engine_layout": "v10",
       "induction": "naturally-aspirated",
@@ -315,9 +335,12 @@
       "body": "Coupé",
       "verified": "2026-10-13",
       "images": [
-        "mclaren-750s-front"
+        "mclaren-750s-front",
+        "mclaren-750s-rear",
+        "mclaren-750s-cockpit",
+        "mclaren-750s-doors"
       ],
-      "media_gap": "Additional exterior, cabin and engine photographs are not yet available for this exact variant.",
+      "media_gap": "",
       "verification_note": "Checked against indexed McLaren model specifications. 750 PS is metric horsepower; manufacturer listings also report 552 kW and 3,994 cm³. Current page extraction is limited; indexed specification text supplies performance and seven-speed SSG details.",
       "engine_layout": "v8",
       "induction": "turbocharged",
@@ -350,8 +373,13 @@
       "extra_source": "https://www.astonmartin.com/en-us/models/db12",
       "body": "Coupé",
       "verified": "2026-10-13",
-      "images": [],
-      "media_gap": "Exact-variant photography is unavailable in this local edition. No substitute car image has been used.",
+      "images": [
+        "aston-martin-db12-front",
+        "aston-martin-db12-rear",
+        "aston-martin-db12-cockpit",
+        "aston-martin-db12-bonnet"
+      ],
+      "media_gap": "",
       "verification_note": "Launch year, engine, output, torque RPM, acceleration, speed and transmission checked against Aston Martin’s 2023 release and readable DB12 model page. Exact cubic-centimetre displacement: Not verified in accessible primary material.",
       "engine_layout": "v8",
       "induction": "turbocharged",
@@ -384,8 +412,13 @@
       "extra_source": "https://www.bentleymedia.com/en/models/continental-gt",
       "body": "Coupé",
       "verified": "2026-10-13",
-      "images": [],
-      "media_gap": "Exact-variant photography is unavailable in this local edition. No substitute car image has been used.",
+      "images": [
+        "bentley-continental-gt-speed-front",
+        "bentley-continental-gt-speed-rear",
+        "bentley-continental-gt-speed-grille",
+        "bentley-continental-gt-speed-profile"
+      ],
+      "media_gap": "",
       "verification_note": "Checked against Bentley’s indexed 23 March 2021 coupé launch release: W12, 659 PS, 900 Nm, 3.6 seconds, 335 km/h and eight-speed dual-clutch transmission. Exact cubic-centimetre displacement: Not verified in accessible primary material.",
       "engine_layout": "w12",
       "induction": "turbocharged",
@@ -419,9 +452,12 @@
       "body": "Coupé",
       "verified": "2026-10-13",
       "images": [
-        "bugatti-chiron-front"
+        "bugatti-chiron-front",
+        "bugatti-chiron-side",
+        "bugatti-chiron-rear",
+        "bugatti-chiron-engine"
       ],
-      "media_gap": "Additional exterior, cabin and engine photographs are not yet available for this exact variant.",
+      "media_gap": "",
       "verification_note": "Original model and drivetrain checked against Bugatti’s readable 29 February 2016 launch release. Exact cubic-centimetre displacement and original launch acceleration claim: Not verified. A later manufacturer retrospective reports 2.4 seconds, not a contemporaneous launch figure.",
       "engine_layout": "w16",
       "induction": "turbocharged",
