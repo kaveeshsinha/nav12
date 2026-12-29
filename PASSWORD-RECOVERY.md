@@ -62,8 +62,8 @@ The existing account write lock also protects recovery writes: a PostgreSQL tran
 - Link pages use no-store and no-referrer policies and no third-party assets. Links use configured PUBLIC_BASE_URL rather than an incoming Host header.
 - Forgot-password lookup and delivery run in a bounded background queue; unknown, unverified and matching accounts receive the same response. This confirmation does not guarantee delivery. Failed sends revoke the relevant token. An application restart may discard queued messages; request a new link if none arrives.
 - Missing email settings produce a temporary-unavailable message and never display or log a recovery link. Change-password remains available.
-- Recovery requests have global, source-IP and identity limits. Limits are in memory and reset on restart. Behind a proxy, the IP limit may be shared; arbitrary forwarded headers are not trusted. Add trusted edge abuse controls before scaling.
-- Password-change notifications are best-effort. A delivery failure cannot roll back a completed password change. The existing 8–128-character password policy and distinct login errors remain.
+- Recovery requests have per-visitor-address and per-identity limits; there is no site-wide cap, so one client cannot block recovery for every member. Limits are in memory and reset on restart. The visitor address comes from the trusted `CLIENT_IP_HEADER` (default `True-Client-IP` in production, see README); other forwarded headers are not trusted. Add trusted edge abuse controls before scaling.
+- Password-change notifications are best-effort. A delivery failure cannot roll back a completed password change. The existing 8–128-character password policy remains. Login uses one generic error for unknown usernames and wrong passwords.
 
 Design reference: https://cheatsheetseries.owasp.org/cheatsheets/Forgot_Password_Cheat_Sheet.html
 

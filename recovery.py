@@ -12,10 +12,18 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, s
 
 from mailer import MailUnavailable, mail_ready, public_base, send_mail
 from recovery_store import RecoveryStore
+from request_ip import client_address
 
 
 class RecoveryLimiter:
-    """Bounded single-worker limits; no trusted proxy-header assumptions."""
+    """Bounded single-worker limits per client address and per identity.
+
+    There is deliberately no site-wide cap: one client must not be able to
+    block password recovery for every member. The client address comes from
+    request_ip.client_address(), which resolves the visitor behind the proxy.
+    """
+    MAX_KEYS = 10000
+
     def __init__(self):
         self.buckets = {}
         self.lock = threading.Lock()
@@ -23,7 +31,7 @@ class RecoveryLimiter:
     def allow(self, identity, address, action):
         now = time.monotonic()
         digest = hashlib.sha256(identity.casefold().encode()).hexdigest()
-        keys = [('global', 100, 3600), ('ip:' + address, 30, 900),
+        keys = [('ip:' + address, 30, 900),
                 (action + ':' + digest, 5 if action in {'forgot', 'email'} else 15, 900)]
         with self.lock:
             for key in list(self.buckets):
@@ -34,6 +42,8 @@ class RecoveryLimiter:
                     del self.buckets[key]
             if any(sum(t > now - window for t in self.buckets.get(key, ())) >= cap
                    for key, cap, window in keys):
+                return False
+            if len(self.buckets) + sum(key not in self.buckets for key, _, _ in keys) > self.MAX_KEYS:
                 return False
             for key, _, _ in keys:
                 self.buckets.setdefault(key, deque()).append(now)
@@ -87,7 +97,7 @@ def register_recovery(app, login_required):
     recovery = Blueprint('recovery', __name__)
 
     def throttle(identity, action):
-        if not limiter.allow(identity[:254], request.remote_addr or 'unknown', action):
+        if not limiter.allow(identity[:254], client_address(), action):
             abort(429, description='Too many recovery attempts. Please wait 15 minutes.')
 
     def link(purpose, token):
@@ -173,7 +183,7 @@ def register_recovery(app, login_required):
     def accept_link(purpose):
         if purpose not in {'reset', 'verify'}:
             abort(404)
-        throttle(request.remote_addr or 'unknown', 'link')
+        throttle(client_address(), 'link')
         token = request.form.get('token', '')
         key = 'recovery_' + purpose
         session.pop(key, None)
@@ -186,7 +196,7 @@ def register_recovery(app, login_required):
         token = session.get('recovery_reset', '')
         valid = store.token_valid(token, 'reset')
         if request.method == 'POST':
-            throttle(request.remote_addr or 'unknown', 'reset')
+            throttle(client_address(), 'reset')
             password = request.form.get('password', '')
             confirm = request.form.get('confirm_password', '')
             if not valid:
@@ -215,7 +225,7 @@ def register_recovery(app, login_required):
         token = session.get('recovery_verify', '')
         valid = store.token_valid(token, 'verify')
         if request.method == 'POST':
-            throttle(request.remote_addr or 'unknown', 'verify')
+            throttle(client_address(), 'verify')
             profile = store.token_profile(token, 'verify')
             if store.verify_email(token):
                 session.clear()
