@@ -1,18 +1,59 @@
 {% extends 'base.html' %}
+{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='password-toggle.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='recovery.css') }}">{% endblock %}
 {% block content %}
-<section class="auth-layout">
-  <div class="intro">
-    <p class="eyebrow"><span class="dot"></span> THE AUTOMOTIVE COLLECTIVE</p>
-    <h1>Life's better<br>in the <em>fast lane.</em></h1>
-    <p class="intro-copy">Iconic machines. Uncompromising design.<br>Your next obsession starts here.</p>
-    <div class="car-art" aria-hidden="true"><div class="car-body"></div><div class="wheel rear"></div><div class="wheel front"></div><div class="road"></div></div>
-    <div class="intro-bottom"><span>01 / THE PURSUIT OF PERFORMANCE</span><span>EST. 2026</span></div>
+<section class="nv-auth-shell">
+  <aside class="nv-auth-visual" aria-label="Automotive heritage showcase">
+    <a class="nv-auth-back" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Back to home</a>
+
+    {% for slide in auth_slides %}
+    <div class="nv-auth-slide{% if loop.first %} is-active{% endif %}" data-auth-slide aria-hidden="true">
+      {% if slide.asset %}
+      <picture>
+        <source type="image/webp" srcset="{{ url_for('static', filename=slide.asset.file ~ '-480.webp') }} 480w, {{ url_for('static', filename=slide.asset.file ~ '-960.webp') }} 960w, {{ url_for('static', filename=slide.asset.file ~ '-1600.webp') }} 1600w" sizes="(max-width: 980px) 100vw, 54vw">
+        <img src="{{ url_for('static', filename=slide.asset.file ~ '-1600.jpg') }}" alt="" width="{{ slide.asset.width }}" height="{{ slide.asset.height }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async">
+      </picture>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="nv-auth-caption">
+      {% for slide in auth_slides %}
+      <div class="nv-auth-caption-panel" data-auth-caption {% if not loop.first %}hidden{% endif %}>
+        <blockquote>“{{ slide.text }}”</blockquote>
+        <p class="nv-auth-attribution">— {{ slide.speaker }} · {{ slide.role }}</p>
+        <p class="nv-auth-source">
+          {% if slide.car_name %}{{ slide.car_name }} · {% endif %}
+          <a href="{{ slide.source }}" target="_blank" rel="noopener noreferrer">Verified source ↗</a>
+        </p>
+      </div>
+      {% endfor %}
+
+      {% if auth_slides|length > 1 %}
+      <div class="nv-auth-dots" role="tablist" aria-label="Choose featured quote" data-auth-dots hidden>
+        {% for slide in auth_slides %}
+        <button class="nv-auth-dot" type="button" role="tab" data-auth-dot aria-selected="{{ 'true' if loop.first else 'false' }}" aria-label="Quote by {{ slide.speaker }}"></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="nv-auth-stage">
+    <section class="nv-auth-card auth-panel" aria-labelledby="form-title">
+      <div class="nv-auth-card-brand">
+        <a class="logo" href="{{ url_for('index') }}">NaV<span>12</span></a>
+      </div>
+      {% if request.endpoint in ('login', 'signup') %}
+      <nav class="nv-auth-tabs" aria-label="Account access">
+        <a class="nv-auth-tab" href="{{ url_for('login', next=auth_next) if auth_next else url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>Log in</a>
+        <a class="nv-auth-tab" href="{{ url_for('signup', next=auth_next) if auth_next else url_for('signup') }}" {% if request.endpoint == 'signup' %}aria-current="page"{% endif %}>Sign up</a>
+      </nav>
+      {% else %}
+      <p class="eyebrow">ACCOUNT SECURITY</p>
+      {% endif %}
+      {% block form %}{% endblock %}
+    </section>
   </div>
-  <section class="auth-panel" aria-labelledby="form-title">
-    <p class="eyebrow">YOUR ACCESS TO THE EXTRAORDINARY</p>
-    {% block form %}{% endblock %}
-  </section>
 </section>
 {% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='password-toggle.css') }}">{% endblock %}
-{% block scripts %}<script defer src="{{ url_for('static', filename='password-toggle.js') }}"></script>{% endblock %}
+{% block scripts %}{% if request.endpoint in ('login', 'signup') %}<script defer src="{{ url_for('static', filename='password-toggle.js') }}"></script><script defer src="{{ url_for('static', filename='auth-showcase.js') }}"></script>{% endif %}{% endblock %}

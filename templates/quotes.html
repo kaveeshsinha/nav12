@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block body_class %}quotes-page{% endblock %}
+{% block meta_description %}Verified quotes from the founders and pioneers of Ferrari, Porsche, Bentley, McLaren, Bugatti, Mercedes-Benz, Aston Martin, BMW and Ford — each with its primary source.{% endblock %}
+{% block content %}
+<div class="nv-landing">
+  <section class="nv-quotes-hero" aria-labelledby="quotes-page-title">
+    <div class="nv-container">
+      <p class="eyebrow"><span class="dot"></span> AUTOMOTIVE PHILOSOPHY · PRIMARY-SOURCED ARCHIVE</p>
+      <h1 id="quotes-page-title">Words from the people<br>who built the <em>machines.</em></h1>
+      <p class="nv-hero-lead">Every quote in NaV12 is checked against an official marque archive, newsroom release, or published book — no unverified folklore.</p>
+
+      <nav class="nv-quotes-filters" aria-label="Filter quotes by marque">
+        <a class="nv-filter-pill" href="{{ url_for('quotes_page') }}" {% if not selected_brand %}aria-current="true"{% endif %}>All ({{ total_quotes }})</a>
+        {% for slug, label in quote_brands %}
+        <a class="nv-filter-pill" href="{{ url_for('quotes_page', brand=slug) }}" {% if selected_brand == slug %}aria-current="true"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </section>
+
+  <section aria-label="Verified automotive quotes">
+    <div class="nv-container">
+      <div class="nv-quotes-grid">
+        {% for quote in quotes %}
+        {% set is_daily = (not selected_brand) and (quote.id == daily_quote.id) %}
+        <article class="nv-quote-card{% if is_daily %} nv-quote-card-featured{% endif %}" id="{{ quote.id }}">
+          <div>
+            <div class="nv-quote-top">
+              <span class="eyebrow" style="margin:0">{{ quote.brand_name }}{% if quote.year %} · {{ quote.year }}{% endif %}</span>
+              <span class="nv-verified-badge">{% if is_daily %}Quote of the day · {% endif %}Verified source</span>
+            </div>
+            <blockquote>“{{ quote.text }}”</blockquote>
+            <p class="nv-quote-speaker">{{ quote.speaker }} <span>· {{ quote.role }}</span></p>
+            <p class="nv-quote-context">{{ quote.context }}</p>
+          </div>
+          <div class="nv-quote-links">
+            <a href="{{ quote.source }}" target="_blank" rel="noopener noreferrer">{{ quote.source_title }} <span aria-hidden="true">↗</span></a>
+            {% if quote.brand %}
+            <a href="{{ url_for('collection.brand', brand_slug=quote.brand) }}">Explore {{ quote.brand_name }} →</a>
+            {% endif %}
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

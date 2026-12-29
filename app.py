@@ -8,8 +8,11 @@ from collections import deque
 from datetime import timedelta
 from pathlib import Path
 from functools import wraps
+from urllib.parse import unquote, urlsplit
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from accounts import AccountStore, StorageUnavailable
+from collection import ASSETS, BRANDS, CARS, register_collection
+from quotes import ENRICHED_QUOTES, auth_showcase_slides, landing_quotes, quote_of_the_day
 from request_ip import client_address, configured_header
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -94,19 +97,96 @@ def protect_forms():
                 abort(429, description='Too many attempts. Please wait one minute.')
 
 
+def safe_next(candidate=None):
+    raw = candidate if candidate is not None else (request.values.get('next', '') or '')
+    raw = raw.strip()
+    if not raw or len(raw) > 512:
+        return ''
+    decoded = unquote(raw)
+    if (decoded.startswith('/') and not decoded.startswith('//')
+            and '\\' not in decoded and not any(ord(c) < 32 for c in decoded)):
+        parts = urlsplit(decoded)
+        if (not parts.scheme and not parts.netloc
+                and parts.path not in {'/', '/login', '/signup', '/logout', '/dashboard'}):
+            return raw
+    return ''
+
+
+def start_member_session(profile):
+    session.clear()
+    session.permanent = True
+    session['username'] = profile['username']
+    session['auth_version'] = profile['version']
+
+
+@app.context_processor
+def auth_and_public_context():
+    endpoint = request.endpoint or ''
+    context = {'auth_next': safe_next()}
+    if endpoint in {'login', 'signup'} or endpoint.startswith('recovery.'):
+        slides = auth_showcase_slides()
+        if endpoint == 'signup' and len(slides) > 1:
+            slides = slides[1:] + slides[:1]
+        context['auth_slides'] = slides
+    return context
+
+
 def login_required(view):
     @wraps(view)
     def wrapped(*args, **kwargs):
         if 'username' not in session:
             flash('Please log in to access your garage.', 'error')
-            return redirect(url_for('login'))
+            target = safe_next(request.full_path.rstrip('?')) if request.method == 'GET' else ''
+            return redirect(url_for('login', next=target) if target else url_for('login'))
         return view(*args, **kwargs)
     return wrapped
 
 
 @app.route('/')
 def index():
-    return redirect(url_for('dashboard' if 'username' in session else 'login'))
+    if 'username' in session:
+        return redirect(url_for('dashboard'))
+    featured_slugs = ('ferrari-812-superfast', 'porsche-911-gt3', 'lamborghini-revuelto')
+    featured_cars = [CARS[slug] for slug in featured_slugs if slug in CARS]
+    hero_car = featured_cars[0] if featured_cars else next(iter(CARS.values()))
+    return render_template(
+        'landing.html',
+        title="The Driver's Collection",
+        hero_car=hero_car,
+        featured_cars=featured_cars,
+        daily_quote=quote_of_the_day(),
+        strip_quotes=landing_quotes(count=3),
+        gallery_brands=BRANDS,
+        gallery_assets=ASSETS,
+        total_cars=len(CARS),
+        total_brands=len(BRANDS),
+        total_quotes=len(ENRICHED_QUOTES),
+    )
+
+
+@app.get('/quotes')
+def quotes_page():
+    brands_with_quotes = {q['brand'] for q in ENRICHED_QUOTES if q.get('brand')}
+    quote_brands = [(slug, BRANDS[slug]['name']) for slug in BRANDS if slug in brands_with_quotes]
+    if any(q.get('brand') is None for q in ENRICHED_QUOTES):
+        quote_brands.append(('heritage', 'Automotive Heritage'))
+    selected = request.args.get('brand', '').strip()
+    if selected == 'heritage' and any(slug == 'heritage' for slug, _ in quote_brands):
+        filtered = [q for q in ENRICHED_QUOTES if q.get('brand') is None]
+    elif selected in brands_with_quotes:
+        filtered = [q for q in ENRICHED_QUOTES if q.get('brand') == selected]
+    else:
+        selected = ''
+        filtered = list(ENRICHED_QUOTES)
+    return render_template(
+        'quotes.html',
+        title='Automotive Quotes',
+        quotes=filtered,
+        daily_quote=quote_of_the_day(),
+        quote_brands=quote_brands,
+        selected_brand=selected,
+        total_quotes=len(ENRICHED_QUOTES),
+    )
 
 
 @app.route('/signup', methods=['GET', 'POST'])
@@ -114,6 +194,7 @@ def signup():
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
+        destination = safe_next() or url_for('dashboard')
         if not re.fullmatch(r'[A-Za-z0-9_]{3,30}', username):
             flash('Use 3–30 letters, numbers, or underscores for your username.', 'error')
         elif not 8 <= len(password) <= 128:
@@ -121,8 +202,10 @@ def signup():
         elif not account(username, password):
             flash('Username already exists. Please log in or choose another.', 'error')
         else:
-            flash('Account created. Log in to enter your garage.', 'success')
-            return redirect(url_for('login'))
+            profile = app.extensions['recovery'].snapshot(username)
+            start_member_session(profile)
+            flash('Welcome to NaV12. Add a recovery email in Account security anytime to protect your access.', 'success')
+            return redirect(destination)
     return render_template('signup.html', title='Join the garage')
 
 
@@ -131,17 +214,15 @@ def login():
     if request.method == 'POST':
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
+        destination = safe_next() or url_for('dashboard')
         profile = app.extensions['recovery'].authenticate(username, password)
         if profile is None:
             # One message for unknown users and wrong passwords: login must not
             # reveal which usernames exist.
             flash('Invalid username or password.', 'error')
         else:
-            session.clear()
-            session.permanent = True
-            session['username'] = profile['username']
-            session['auth_version'] = profile['version']
-            return redirect(url_for('dashboard'))
+            start_member_session(profile)
+            return redirect(destination)
     return render_template('login.html', title='Welcome back')
 
 
@@ -158,7 +239,6 @@ def engine():
 
 
 # Catalogue registration does not alter account or storage configuration.
-from collection import register_collection
 register_collection(app, login_required)
 
 

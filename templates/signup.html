@@ -4,6 +4,7 @@
 <p class="muted">Join a world built around automotive passion.</p>
 <form method="post" action="{{ url_for('signup') }}" class="account-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if auth_next %}<input type="hidden" name="next" value="{{ auth_next }}">{% endif %}
   <label for="username">Choose a username</label>
   <input id="username" name="username" placeholder="e.g. night_driver" autocomplete="username" pattern="[A-Za-z0-9_]{3,30}" minlength="3" maxlength="30" aria-describedby="username-help" value="{{ request.form.get('username', '') }}" required>
   <small id="username-help">3–30 letters, numbers, or underscores.</small>
@@ -14,5 +15,6 @@
   </div>
   <button class="primary" type="submit">Create account <span>↗</span></button>
 </form>
-<p class="switch">Already part of the crew? <a href="{{ url_for('login') }}">Log in</a></p>
+<p class="switch">Already part of the crew? <a href="{{ url_for('login', next=auth_next) if auth_next else url_for('login') }}">Log in</a></p>
+<div class="panel-foot">INSTANT ACCESS. ADD A RECOVERY EMAIL ANYTIME.</div>
 {% endblock %}
