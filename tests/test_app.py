@@ -41,7 +41,7 @@ class NaV12Tests(unittest.TestCase):
         self.assertIn(b'Username already exists',duplicate.data)
         self.assertEqual(account(name),saved)
         bad=self.client.post('/login',data={'csrf_token':self.token(),'username':name,'password':'wrong'})
-        self.assertIn(b'Incorrect credentials',bad.data)
+        self.assertIn(b'Invalid username or password.',bad.data)
         response=self.client.post('/login',data={'csrf_token':self.token(),'username':name,'password':'Test-password-2026'})
         self.assertEqual(response.location,'/dashboard')
         self.assertNotIn(b'Successfully logged in', self.client.get('/dashboard').data)
@@ -68,6 +68,58 @@ class NaV12Tests(unittest.TestCase):
         limited=self.client.post('/login',data={'csrf_token':token,'username':'NoSuchDriver','password':'x'})
         self.assertEqual(limited.status_code,429)
         self.assertEqual(limited.headers['Retry-After'],'60')
+
+    def test_login_does_not_reveal_which_usernames_exist(self):
+        account('KnownDriver', 'Test-password-2026')
+        unknown=self.client.post('/login',data={'csrf_token':self.token(),'username':'GhostDriver','password':'Wrong-password-1'})
+        wrong=self.client.post('/login',data={'csrf_token':self.token(),'username':'KnownDriver','password':'Wrong-password-1'})
+        self.assertEqual(unknown.status_code,wrong.status_code)
+        for response in (unknown,wrong):
+            self.assertIn(b'Invalid username or password.',response.data)
+            self.assertNotIn(b'User not found',response.data)
+            self.assertNotIn(b'Incorrect credentials',response.data)
+
+    def test_one_client_cannot_lock_every_member_out_of_login(self):
+        account('InnocentDriver', 'Test-password-2026')
+        attacker=app.test_client()
+        token=self.token()
+        with attacker.session_transaction() as s: s['csrf_token']=token
+        statuses=[attacker.post('/login',data={'csrf_token':token,'username':f'Rotate{i}','password':'x'},
+                                environ_base={'REMOTE_ADDR':'198.51.100.7'}).status_code for i in range(35)]
+        self.assertEqual(statuses[:30],[200]*30)
+        self.assertEqual(set(statuses[30:]),{429})
+        # The former site-wide cap blocked everyone after 60 attempts; other
+        # addresses and members must still be able to sign in.
+        for i in range(40):
+            response=self.client.post('/login',data={'csrf_token':token,'username':f'Spread{i}','password':'x'},
+                                      environ_base={'REMOTE_ADDR':f'203.0.113.{i}'})
+            self.assertEqual(response.status_code,200)
+        response=self.client.post('/login',data={'csrf_token':token,'username':'InnocentDriver','password':'Test-password-2026'},
+                                  environ_base={'REMOTE_ADDR':'192.0.2.10'})
+        self.assertEqual(response.location,'/dashboard')
+
+    def test_client_ip_header_resolves_visitors_behind_proxy(self):
+        from request_ip import configured_header
+        self.assertEqual(configured_header(True,{}),'True-Client-IP')
+        self.assertEqual(configured_header(False,{}),'')
+        self.assertEqual(configured_header(True,{'CLIENT_IP_HEADER':'none'}),'')
+        self.assertEqual(configured_header(False,{'CLIENT_IP_HEADER':'CF-Connecting-IP'}),'CF-Connecting-IP')
+        saved=app.config['CLIENT_IP_HEADER']
+        app.config['CLIENT_IP_HEADER']='True-Client-IP'
+        try:
+            token=self.token()
+            proxy={'REMOTE_ADDR':'10.0.0.1'}
+            # Every visitor shares the proxy socket address; the header separates them.
+            for i in range(35):
+                response=self.client.post('/login',data={'csrf_token':token,'username':f'Visitor{i}','password':'x'},
+                                          environ_base=proxy,headers={'True-Client-IP':f'203.0.113.{i}'})
+                self.assertEqual(response.status_code,200)
+            # Malformed header values fall back to the socket address.
+            statuses=[self.client.post('/login',data={'csrf_token':token,'username':f'Bad{i}','password':'x'},
+                                       environ_base=proxy,headers={'True-Client-IP':'not-an-ip'}).status_code for i in range(31)]
+            self.assertEqual(statuses[-1],429)
+        finally:
+            app.config['CLIENT_IP_HEADER']=saved
 
     def test_member_routes_protected(self):
         for route in ['/dashboard','/collection','/collection/credits']+[f'/brands/{slug}' for slug in BRANDS]+[f'/cars/{slug}' for slug in CARS]:

@@ -129,7 +129,7 @@ class DatabaseTests(unittest.TestCase):
         client = app.test_client()
         with client.session_transaction() as session:
             session['csrf_token'] = 'SyntheticToken'
-        with patch.object(app.extensions['accounts'], 'read_hash', side_effect=StorageUnavailable('temporary failure')):
+        with patch.object(app.extensions['recovery'], 'authenticate', side_effect=StorageUnavailable('temporary failure')):
             response = client.post('/login', data={'csrf_token': 'SyntheticToken', 'username': 'TestDriver', 'password': 'Synthetic-password'})
         self.assertEqual(response.status_code, 503)
         self.assertIn(b'temporarily unavailable', response.data)

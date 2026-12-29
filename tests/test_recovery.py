@@ -356,6 +356,25 @@ class RecoveryTests(unittest.TestCase):
         self.login()
         self.assertEqual(self.client.get('/dashboard').status_code, 200)
 
+    def test_recovery_has_no_site_wide_cap(self):
+        # The former global bucket (100/hour) let one client block recovery for everyone.
+        for i in range(110):
+            response = self.post('/forgot-password', {'username': f'Driver{i}', 'email': f'driver{i}@example.com'},
+                                 environ_base={'REMOTE_ADDR': f'203.0.{i // 200}.{i % 200}'})
+            self.assertEqual(response.status_code, 303, i)
+
+    def test_recovery_address_limit_isolates_one_client(self):
+        for i in range(30):
+            response = self.post('/forgot-password', {'username': 'UnknownDriver', 'email': f'probe{i}@example.com'},
+                                 environ_base={'REMOTE_ADDR': '198.51.100.9'})
+            self.assertEqual(response.status_code, 303)
+        response = self.post('/forgot-password', {'username': 'UnknownDriver', 'email': 'probe-final@example.com'},
+                             environ_base={'REMOTE_ADDR': '198.51.100.9'})
+        self.assertEqual(response.status_code, 429)
+        response = self.post('/forgot-password', {'username': self.USERNAME, 'email': self.EMAIL},
+                             environ_base={'REMOTE_ADDR': '192.0.2.44'})
+        self.assertEqual(response.status_code, 303)
+
     def test_only_token_hashes_are_persisted_and_accounts_and_garage_are_preserved(self):
         account('OtherDriver', self.PASSWORD)
         other_hash = account('OtherDriver')

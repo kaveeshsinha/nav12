@@ -90,6 +90,8 @@ The tool asks for the username and a hidden, confirmed new password. It changes 
 - Bound SQL parameters and a database uniqueness constraint protect account queries and duplicate registrations. Write transactions serialize the registration cap and imports. MAX_USERS defaults to 1000 and can be adjusted deliberately.
 - Production requires TLS, a stable signing key, Secure/HttpOnly/SameSite cookies, CSRF checks, and HTTPS. Database errors produce a generic 503 page without credentials or SQL parameters.
 - Keep one Gunicorn worker/thread: the existing in-memory auth rate limiter is designed for one process. PostgreSQL itself handles persistent account data.
+- Login and signup are limited per visitor address (30/minute) and per username (10/minute). There is no site-wide cap, so one client cannot lock every member out. Login shows the same "Invalid username or password." message for unknown usernames and wrong passwords.
+- Behind Render's proxy every request arrives from a shared proxy address, so production reads the visitor address from the `True-Client-IP` header that Render's edge sets. Override with `CLIENT_IP_HEADER` (for example `CF-Connecting-IP`), or set `CLIENT_IP_HEADER=none` on hosts without a trusted edge to use the socket address only. Development ignores forwarded headers unless `CLIENT_IP_HEADER` is set.
 - /healthz checks the application process without continually querying Neon, allowing idle database compute to sleep.
 - Follow the providers' backup, recovery, billing, and usage controls. Automatic table creation supports this initial schema; future schema changes should use reviewed migrations.
 

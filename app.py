@@ -10,6 +10,7 @@ from pathlib import Path
 from functools import wraps
 from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
 from accounts import AccountStore, StorageUnavailable
+from request_ip import client_address, configured_header
 
 BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
@@ -28,18 +29,26 @@ app.config.update(
     SESSION_COOKIE_SAMESITE='Lax',
     PERMANENT_SESSION_LIFETIME=timedelta(hours=2),
     MAX_CONTENT_LENGTH=16 * 1024,
+    CLIENT_IP_HEADER=configured_header(production),
 )
 
 
 rate_mutex = threading.Lock()
 rate_buckets = {}
+# Per-minute limits. There is deliberately no site-wide cap: one client must
+# not be able to lock every member out of login by exhausting a shared bucket.
+LOGIN_LIMIT_PER_ADDRESS = 30
+LOGIN_LIMIT_PER_USERNAME = 10
+# Memory bound for the tracked keys; only a large distributed flood reaches it.
+MAX_RATE_KEYS = 10000
 
 
-def rate_allowed(username):
+def rate_allowed(username, address):
     # Bounded, in-memory protection for ONE worker. Resets at process restart.
-    # Global cap covers username rotation; per-name cap slows repeated attempts.
+    # The per-address cap covers username rotation; per-name cap slows guessing.
     now = time.monotonic()
-    keys = [('all', 60), ('user:' + username.casefold(), 10)]
+    keys = [('ip:' + address, LOGIN_LIMIT_PER_ADDRESS),
+            ('user:' + username.casefold(), LOGIN_LIMIT_PER_USERNAME)]
     with rate_mutex:
         for key in list(rate_buckets):
             bucket = rate_buckets[key]
@@ -48,6 +57,8 @@ def rate_allowed(username):
             if not bucket:
                 del rate_buckets[key]
         if any(len(rate_buckets.get(key, ())) >= limit for key, limit in keys):
+            return False
+        if len(rate_buckets) + sum(key not in rate_buckets for key, _ in keys) > MAX_RATE_KEYS:
             return False
         for key, _ in keys:
             rate_buckets.setdefault(key, deque()).append(now)
@@ -79,7 +90,7 @@ def protect_forms():
             username = request.form.get('username', '').strip()
             if len(username) > 30:
                 abort(400, description='Username is too long.')
-            if not rate_allowed(username):
+            if not rate_allowed(username, client_address()):
                 abort(429, description='Too many attempts. Please wait one minute.')
 
 
@@ -121,10 +132,10 @@ def login():
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
         profile = app.extensions['recovery'].authenticate(username, password)
-        if profile is None and account(username) is None:
-            flash('User not found', 'error')
-        elif profile is None:
-            flash('Incorrect credentials', 'error')
+        if profile is None:
+            # One message for unknown users and wrong passwords: login must not
+            # reveal which usernames exist.
+            flash('Invalid username or password.', 'error')
         else:
             session.clear()
             session.permanent = True

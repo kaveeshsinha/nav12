@@ -12,6 +12,9 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from accounts import StorageUnavailable, metadata, users
 
+# Same algorithm and cost as real account hashes; it matches no real password.
+_DUMMY_HASH = generate_password_hash(secrets.token_urlsafe(32))
+
 security = Table(
     'account_security', metadata,
     Column('user_id', Integer, ForeignKey('users.id', ondelete='CASCADE'), primary_key=True),
@@ -112,9 +115,14 @@ class RecoveryStore:
         # cannot race between successful authentication and version selection.
         with self.accounts._write() as connection:
             user = self._user(connection, username)
-            if not user or not self._password_matches(user['password_hash'], password):
-                return None
-            return self._snapshot(user, self._record(connection, user['id']))
+            if user:
+                if not self._password_matches(user['password_hash'], password):
+                    return None
+                return self._snapshot(user, self._record(connection, user['id']))
+        # Unknown username: spend the same hashing time (outside the lock) so
+        # response timing does not reveal which usernames exist.
+        self._password_matches(_DUMMY_HASH, password)
+        return None
 
     @staticmethod
     def _ensure(connection, user_id):
