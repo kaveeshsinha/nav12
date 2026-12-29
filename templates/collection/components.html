@@ -1,12 +1,12 @@
 {% macro arrow() -%}<svg class="nv-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg>{%- endmacro %}
 
-{% macro photo(car, assets, hero=false, asset_id=none) -%}
+{% macro photo(car, assets, hero=false, asset_id=none, sizes=none) -%}
 {% set key = asset_id or (car.images[0] if car.images else none) %}
 {% set asset = assets.get(key) if key else none %}
 <div class="nv-photo{% if not asset %} nv-photo-missing{% endif %}">
   {% if asset %}
   <picture>
-    <source type="image/webp" srcset="{{ url_for('static', filename=asset.file ~ '-480.webp') }} 480w, {{ url_for('static', filename=asset.file ~ '-960.webp') }} 960w, {{ url_for('static', filename=asset.file ~ '-1600.webp') }} 1600w" sizes="{% if hero %}(max-width: 768px) 100vw, 85vw{% else %}(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw{% endif %}">
+    <source type="image/webp" srcset="{{ url_for('static', filename=asset.file ~ '-480.webp') }} 480w, {{ url_for('static', filename=asset.file ~ '-960.webp') }} 960w, {{ url_for('static', filename=asset.file ~ '-1600.webp') }} 1600w" sizes="{% if sizes %}{{ sizes }}{% elif hero %}(max-width: 768px) 100vw, 85vw{% else %}(max-width: 600px) 100vw, (max-width: 1024px) 50vw, 33vw{% endif %}">
     <img src="{{ url_for('static', filename=asset.file ~ '-1600.jpg') }}" alt="{{ asset.alt }}" width="{{ asset.width }}" height="{{ asset.height }}" loading="{{ 'eager' if hero else 'lazy' }}" {% if hero %}fetchpriority="high"{% endif %} decoding="async">
   </picture>
   <span class="nv-photo-error" hidden>Photograph unavailable · {{ car.name }}</span>
@@ -17,8 +17,10 @@
 {%- endmacro %}
 
 {% macro card(car, brands, assets) -%}
+{% set alternate = assets.get(car.images[1]) if car.images|length > 1 else none %}
 <article class="nv-card">
-  <a class="nv-card-link" href="{{ url_for('collection.car', car_slug=car.slug) }}">
+  <a class="nv-card-link" href="{{ url_for('collection.car', car_slug=car.slug) }}"
+     {% if alternate %}data-card-photo="{{ url_for('static', filename=alternate.file ~ '-960.webp') }}"{% endif %}>
     {{ photo(car, assets) }}
     <div class="nv-card-body"><p class="nv-kicker">{{ brands[car.brand].name }} <span>{{ car.year }}</span></p>
     <h3>{{ car.name }} <span aria-hidden="true"><svg class="nv-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></h3>

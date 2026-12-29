@@ -239,17 +239,64 @@ class NaV12Tests(unittest.TestCase):
         self.assertEqual(app.config['SESSION_COOKIE_SAMESITE'],'Lax')
 
     def test_media_files_catalogue_and_sources_integrity(self):
-        self.assertEqual(len(BRANDS),10)
+        self.assertEqual(len(BRANDS), 10)
         for car in CARS.values():
-            self.assertIn(car['brand'],BRANDS)
+            self.assertIn(car['brand'], BRANDS)
             self.assertTrue(car['source'].startswith('https://'))
-            self.assertIsInstance(car['year'],int)
+            self.assertIsInstance(car['year'], int)
+            self.assertGreaterEqual(len(set(car['images'])), 4, car['slug'])
             for key in car['images']:
-                self.assertIn(key,ASSETS)
-        for key,asset in ASSETS.items():
-            self.assertTrue(asset['license'])
-            for suffix in ('-480.webp','-960.webp','-1600.webp','-1600.jpg'):
-                self.assertTrue((Path(app.static_folder)/(asset['file']+suffix)).is_file(),key+suffix)
+                self.assertIn(key, ASSETS)
+        for asset in ASSETS.values():
+            for suffix in ('-480.webp', '-960.webp', '-1600.webp', '-1600.jpg'):
+                path = Path(app.static_folder) / (asset['file'] + suffix)
+                self.assertGreater(path.stat().st_size, 0, str(path))
+
+    def test_catalogue_photographs_have_public_attribution(self):
+        html = self.client.get('/collection/credits').get_data(as_text=True)
+        credits = dict(re.findall(r'<article [^>]*id="([^"]+)"[^>]*>(.*?)</article>', html, re.S))
+        licences = {
+            'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+            'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+            'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/',
+        }
+        for key, asset in ASSETS.items():
+            with self.subTest(photo=key):
+                self.assertIn(asset['license'], licences)
+                self.assertEqual(asset['license_url'], licences[asset['license']])
+                self.assertTrue(asset['source'].startswith('https://'))
+                self.assertNotIn(asset['creator'].strip().casefold(), ('', 'unknown'))
+                self.assertTrue(asset['alt'].strip())
+                self.assertTrue(asset['attribution_requirements'].strip())
+                credit = unescape(credits[key])
+                for field in ('creator', 'license', 'attribution_requirements'):
+                    self.assertIn(asset[field], credit)
+                for field in ('source', 'license_url'):
+                    self.assertIn(f'href="{asset[field]}"', credit)
+
+    def test_superfast_story_and_six_photo_gallery(self):
+        from quotes import ENRICHED_QUOTES
+        slug = 'ferrari-812-superfast'
+        car = CARS[slug]
+        html = unescape(self.client.get('/cars/' + slug).get_data(as_text=True))
+        for section in ('performance', 'engineering', 'design', 'gallery', 'specifications'):
+            self.assertIn(f'id="{section}"', html)
+            self.assertIn(f'href="#{section}"', html)
+        engineering = html.split('id="engineering"', 1)[1].split('</section>', 1)[0]
+        self.assertIn('href="/engines/na-v12"', engineering)
+        self.assertIn('href="/engine"', engineering)
+        quote = next(q for q in ENRICHED_QUOTES if q['verified'] and q['car'] == slug)
+        self.assertIn(quote['text'], html)
+        self.assertIn(quote['speaker'], html)
+        self.assertIn(f'href="{quote["source"]}"', html)
+        self.assertEqual(len(car['images']), 6)
+        self.assertEqual(re.findall(r'data-gallery-image[^>]*data-key="([^"]+)"', html), car['images'])
+        for key in car['images']:
+            self.assertIn(f'href="/static/{ASSETS[key]["file"]}-1600.jpg"', html)
+            self.assertIn(f'href="/collection/credits#{key}"', html)
+        hero = ASSETS[car['images'][0]]['file'] + '-2560.webp'
+        self.assertIn('/static/' + hero, html)
+        self.assertTrue((Path(app.static_folder) / hero).is_file())
 
     def test_account_files_never_exposed(self):
         for path in ('/data/users.xlsx','/catalogue/users.xlsx','/static/../data/users.xlsx'):

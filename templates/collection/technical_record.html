@@ -1,0 +1,17 @@
+<dl class="nv-spec-table">
+  {% for label, value in [
+    ('Model / variant', brand.name ~ ' ' ~ car.name ~ ' — ' ~ car.variant),
+    ('Reference year', car.year),
+    ('Body style', car.body),
+    ('Engine', car.engine),
+    ('Displacement', car.displacement),
+    ('Power', car.power ~ ' PS — ' ~ car.power_note),
+    ('Torque', car.torque),
+    ('Transmission', car.transmission),
+    ('Driven wheels', car.drive),
+    ('0–100 km/h', car.acceleration ~ (' s' if car.acceleration != 'Not verified' else '')),
+    ('Top speed', car.speed ~ ' km/h')
+  ] %}
+    <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+  {% endfor %}
+</dl>
