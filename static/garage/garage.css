@@ -14,11 +14,11 @@
   color: #ff656b;
   text-shadow: 0 0 12px rgb(255 69 77 / 35%);
 }
-.nv-favourite-form { margin: 14px 0 22px; }
+.nv-favourite-form, .nv-favourite-cta { margin: 14px 0 22px; }
 .nv-card { display: flex; flex-direction: column; }
 .nv-card > .nv-card-link { flex: 1; height: auto; }
-.nv-card > .nv-favourite-form { margin: 0; padding: 0 20px 18px; }
-.nv-favourite-button {
+.nv-card > :is(.nv-favourite-form, .nv-favourite-cta) { margin: 0; padding: 0 20px 18px; }
+.collection-page .nv-favourite-button {
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
@@ -29,6 +29,7 @@
   background: transparent;
   color: #bbc1c4;
   font: 500 12px/1.5 var(--nv-font, sans-serif);
+  text-decoration: none;
   transition: color 180ms ease;
 }
 .nv-favourite-button svg {
@@ -40,7 +41,6 @@
   stroke-linejoin: round;
   transition: filter 180ms ease, transform 180ms ease;
 }
-.collection-page .nv-favourite-button { font: 500 12px/1.5 var(--nv-font, sans-serif); }
 .nv-favourite-button.is-saved { color: #ff7278; }
 .nv-favourite-button.is-saved svg { fill: rgb(255 69 77 / 22%); }
 .nv-favourite-button:is(:hover, :focus-visible) { color: #ff7278; }

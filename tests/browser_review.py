@@ -6,6 +6,7 @@ import json
 import os
 import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 BASE=os.environ.get('NAV12_TEST_URL','http://127.0.0.1:5002')
@@ -16,6 +17,16 @@ def passed(name): report['checks'].append(name)
 def no_overflow(page,label):
     sizes=page.evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth})')
     assert sizes['scroll']<=sizes['width']+1,(label,sizes)
+
+def open_brands(page, touch=False):
+    trigger = page.locator('.nv-brands summary')
+    if touch:
+        trigger.tap()
+    else:
+        trigger.click()
+    # Wait for the expanding menu to settle before hovering or tapping a row.
+    page.locator('.nv-shared-menu.is-open').evaluate(
+        'menu => Promise.all(menu.getAnimations().map(animation => animation.finished))')
 
 def screenshot(page,name,full=True):
     # Resolve lazy media throughout page before full-page screenshot.
@@ -36,17 +47,16 @@ with sync_playwright() as p:
     page.on('requestfailed',lambda request:report['failed_requests'].append(request.url))
     username=f'Review{int(time.time())}'
     page.goto(BASE+'/signup');page.locator('[name=username]').fill(username);page.locator('[name=password]').fill('Disposable-review-2026');page.locator('.account-form button[type=submit]').click()
-    page.locator('[name=username]').fill(username);page.locator('[name=password]').fill('Disposable-review-2026');page.locator('.account-form button[type=submit]').click()
-    assert page.url.endswith('/dashboard');assert page.locator('svg.v12-pro').count()==1
-    passed('Browser signup, login, dashboard and preserved inline V12 SVG')
+    assert page.url.endswith('/dashboard');assert page.locator('.nv-engine-teaser').is_visible()
+    passed('Browser signup signs in and opens the dashboard with the V12 study link')
     screenshot(page,'after-dashboard')
     page.get_by_role('link',name='Explore the collection').click()
     assert page.url.endswith('/collection');assert page.locator('.nv-card').count()==10
     screenshot(page,'collection-desktop');screenshot(page,'collection-desktop-viewport',False)
     report['navigation_timing']=page.evaluate("({duration:performance.getEntriesByType('navigation')[0].duration,domContentLoaded:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,resourceBytes:performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,0)})")
     # Hover delay, movement into panel, single preview, model navigation and Back.
-    page.locator('.nv-brands summary').click()
-    name=page.locator('.nv-brands [data-brand-link]').nth(1)
+    open_brands(page)
+    name=page.locator('.nv-brands-dropdown [data-brand-link]').nth(1)
     name.hover();panel=page.locator('#nav-brands-lamborghini');panel.wait_for(state='visible');page.wait_for_timeout(350)
     panel.locator('.nv-preview-model').hover();page.wait_for_timeout(250)
     assert panel.is_visible();assert page.locator('.nv-brand-preview:visible').count()==1
@@ -55,25 +65,24 @@ with sync_playwright() as p:
     page.go_back();assert page.url.endswith('/collection')
     passed('Hover preview, pointer travel, single-panel visibility, direct model link and Back')
     # Keyboard focus and dismissal.
-    page.locator('.nv-brands summary').click() if not page.locator('.nv-brands').get_attribute('open') else None
-    # Use evaluate to inspect boolean attribute; empty string is valid open.
-    page.locator('.nv-brands').evaluate('(el)=>el.open=true')
-    name=page.locator('.nv-brands [data-brand-link]').nth(2);name.focus()
+    page.locator('.nv-brands summary').press('ArrowDown')
+    name=page.locator('.nv-brands-dropdown [data-brand-link]').nth(2);name.focus()
     panel=page.locator('#nav-brands-porsche');assert panel.is_visible()
-    page.keyboard.press('Tab');assert page.locator('.nv-brands [aria-label="Preview Porsche"]').evaluate('(el)=>el===document.activeElement')
+    page.keyboard.press('Tab');assert page.locator('.nv-brands-dropdown [aria-label="Preview Porsche"]').evaluate('(el)=>el===document.activeElement')
     page.keyboard.press('Tab');assert panel.locator('.nv-preview-close').evaluate('(el)=>el===document.activeElement')
     page.keyboard.press('Tab');assert panel.locator('.nv-preview-model').evaluate('(el)=>el===document.activeElement')
-    page.keyboard.press('Escape');assert not panel.is_visible();assert page.locator('.nv-brands [aria-label="Preview Porsche"]').get_attribute('aria-expanded')=='false'
-    page.keyboard.press('Tab');assert page.locator('.nv-brands [data-brand-link]').nth(3).evaluate('(el)=>el===document.activeElement')
+    page.keyboard.press('Escape');assert not panel.is_visible();assert page.locator('.nv-brands-dropdown [aria-label="Preview Porsche"]').get_attribute('aria-expanded')=='false'
+    page.keyboard.press('Tab');assert page.locator('.nv-brands-dropdown [data-brand-link]').nth(3).evaluate('(el)=>el===document.activeElement')
     page.keyboard.press('Escape');page.keyboard.press('Escape')
     passed('Keyboard preview, logical Tab order, Escape return focus, no focus trap')
     # Rapid hover switches never leave stacked/stuck panels.
-    page.locator('.nv-brands').evaluate('(el)=>el.open=true')
-    for index in [0,2,1,7,4,0,1]:page.locator('.nv-brands [data-brand-link]').nth(index).hover()
+    open_brands(page)
+    for index in [0,2,1,7,4,0,1]:page.locator('.nv-brands-dropdown [data-brand-link]').nth(index).hover()
     page.wait_for_timeout(450)
     assert page.locator('.nv-brand-preview:visible').count()==1
     page.locator('h1').hover();page.wait_for_timeout(300);assert page.locator('.nv-brand-preview:visible').count()==0
-    page.locator('.nv-brands summary').click()
+    page.keyboard.press('Escape')
+    page.locator('.nv-brands-dropdown').wait_for(state='hidden')
     passed('Rapid hover switching and pointer dismissal')
     page.locator('.nv-directory [data-brand-link]').nth(1).focus();page.wait_for_timeout(300)
     assert page.locator('#directory-lamborghini').is_visible()
@@ -110,28 +119,44 @@ with sync_playwright() as p:
     page.evaluate("document.documentElement.style.zoom='1'")
     state=context.storage_state()
     mobile=browser.new_context(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1,storage_state=state)
-    touch=mobile.new_page();touch.goto(BASE+'/collection');touch.locator('.nv-brands summary').tap();toggle=touch.locator('.nv-brands [aria-label="Preview Lamborghini"]');toggle.tap();assert toggle.get_attribute('aria-expanded')=='true';preview=touch.locator('#nav-brands-lamborghini');bounds=preview.bounding_box();assert bounds['x']>=0 and bounds['x']+bounds['width']<=390
+    touch=mobile.new_page();touch.goto(BASE+'/collection');open_brands(touch, touch=True);toggle=touch.locator('.nv-brands-dropdown [aria-label="Preview Lamborghini"]');toggle.tap();assert toggle.get_attribute('aria-expanded')=='true';preview=touch.locator('#nav-brands-lamborghini');bounds=preview.bounding_box();assert bounds['x']>=0 and bounds['x']+bounds['width']<=390
     screenshot(touch,'brand-preview-mobile',False)
     preview.locator('.nv-preview-close').tap();assert toggle.get_attribute('aria-expanded')=='false'
-    touch.locator('.nv-brands [data-brand-link]').nth(1).tap();touch.wait_for_url(BASE+'/brands/lamborghini');assert touch.url.endswith('/brands/lamborghini')
+    touch.locator('.nv-brands-dropdown [data-brand-link]').nth(1).tap();touch.wait_for_url(BASE+'/brands/lamborghini');assert touch.url.endswith('/brands/lamborghini')
     passed('Touch: separate labelled preview toggle, close, viewport fit, brand first-tap navigation')
     reduced=browser.new_context(viewport={'width':1280,'height':900},reduced_motion='reduce',storage_state=state)
-    reduced_page=reduced.new_page();reduced_page.goto(BASE+'/collection');reduced_page.locator('.nv-brands').evaluate('(el)=>el.open=true');reduced_page.locator('.nv-brands [data-brand-link]').nth(1).focus()
+    reduced_page=reduced.new_page();reduced_page.goto(BASE+'/collection');open_brands(reduced_page);reduced_page.locator('.nv-brands-dropdown [data-brand-link]').nth(1).focus()
     assert reduced_page.locator('#nav-brands-lamborghini').evaluate("el=>getComputedStyle(el).animationName")=='none'
     assert reduced_page.locator('.nv-feature img').evaluate("el=>getComputedStyle(el).transitionDuration")=='0s'
     passed('Reduced motion removes animations/transitions and retains previews')
-    nojs=browser.new_context(java_script_enabled=False,viewport={'width':390,'height':844},storage_state=state)
+    # Browse as a guest without JavaScript or smooth scrolling between actions.
+    nojs=browser.new_context(java_script_enabled=False,reduced_motion='reduce',viewport={'width':390,'height':844})
     plain=nojs.new_page();plain.goto(BASE+'/collection');plain.locator('#search-cars').fill('911');plain.locator('.nv-filter-submit').click();assert plain.locator('.nv-card').count()==1;plain.locator('.nv-card-link').click();assert plain.url.endswith('/cars/porsche-911-gt3');assert plain.locator('#specifications').count()==1
     plain.locator('[data-gallery-image]').first.click();assert plain.url.endswith('.jpg');plain.go_back()
-    passed('JavaScript disabled: GET search, car navigation, specs, gallery image link, Back')
+    assert not nojs.cookies()
+    passed('Guest search, car details, gallery and Back work without JavaScript or cookies')
     # Separate context for intentional image failures so main-console report stays meaningful.
     failure=browser.new_context(storage_state=state);broken=failure.new_page();broken.route('**/static/collection/media/**',lambda route:route.abort());broken.goto(BASE+'/collection');broken.wait_for_timeout(500);assert broken.locator('.nv-feature .nv-photo-error').is_visible()
     passed('Image failure presents readable model-specific fallback')
     # Local Chromium throttling only; no device FPS claim.
-    cdp=context.new_cdp_session(page);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4});page.goto(BASE+'/collection');page.locator('.nv-brands').evaluate('(el)=>el.open=true');start=time.perf_counter();page.locator('.nv-brands [data-brand-link]').nth(1).hover();page.locator('#nav-brands-lamborghini').wait_for(state='visible');report['preview_4x_cpu_ms']=round((time.perf_counter()-start)*1000,1);cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})
+    cdp=context.new_cdp_session(page);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4});page.goto(BASE+'/collection');open_brands(page);start=time.perf_counter();page.locator('.nv-brands-dropdown [data-brand-link]').nth(1).hover();page.locator('#nav-brands-lamborghini').wait_for(state='visible');report['preview_4x_cpu_ms']=round((time.perf_counter()-start)*1000,1);cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})
     passed('Preview responds under 4x CPU throttle; measured host timing recorded')
-    page.goto(BASE+'/dashboard');page.locator('form[action="/logout"] button').click();page.goto(BASE+'/collection');assert page.url.endswith('/login')
-    passed('Browser logout clears collection access')
+    page.goto(BASE+'/dashboard')
+    page.locator('form[action="/logout"] button').click()
+    page.goto(BASE+'/dashboard')
+    assert page.url == BASE+'/login'
+    filtered = '/collection?q=812&brand=ferrari'
+    page.goto(BASE+filtered)
+    assert page.url == BASE+filtered
+    page.get_by_role('link', name='Log in to save 812 Superfast to your garage').click()
+    login = urlsplit(page.url)
+    assert login.path == '/login' and parse_qs(login.query) == {'next': [filtered]}
+    page.locator('[name=username]').fill(username)
+    page.locator('[name=password]').fill('Disposable-review-2026')
+    page.locator('.account-form button[type=submit]').click()
+    assert page.url == BASE+filtered
+    assert page.locator('form[action="/garage/add/ferrari-812-superfast"]').is_visible()
+    passed('Logout protects the dashboard, and guest save restores collection filters after login')
     for name in ('firefox','webkit'):
         try:
             other=getattr(p,name).launch();other.close();report['engine_limits'].append(name+' available but not suite-tested')

@@ -6,13 +6,13 @@
   <title>{{ title }} · NaV12</title>
   <meta name="description" content="{% block meta_description %}NaV12: manufacturer-sourced car specifications, verified automotive founder quotes, an interactive V12 engine study, and your personal dream-car garage.{% endblock %}">
   <meta property="og:title" content="{{ title }} · NaV12">
-  <meta property="og:description" content="Explore iconic performance machines, verified founder philosophy, and NaV12's interactive 65° V12 engine study.">
+  <meta property="og:description" content="{{ self.meta_description() }}">
   <meta property="og:type" content="website">
   {% include 'styles.html' %}
   <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='recovery.css') }}">{% endblock %}
-  {% if session.get('username') %}<link rel="stylesheet" href="{{ url_for('static', filename='garage/garage.css') }}">{% endif %}
+  {% if session.get('username') or request.blueprint == 'collection' %}<link rel="stylesheet" href="{{ url_for('static', filename='garage/garage.css') }}">{% endif %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <header class="site-header">

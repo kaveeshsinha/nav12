@@ -236,7 +236,10 @@ class RecoveryTests(unittest.TestCase):
         response = self.post('/account/change-password', {'current_password': self.PASSWORD,
                              'password': self.NEW_PASSWORD, 'confirm_password': self.NEW_PASSWORD})
         self.assertEqual(response.location, '/login')
-        self.assertEqual(other.get('/collection').status_code, 303)
+        stale = other.get('/collection')
+        self.assertEqual(stale.status_code, 303)
+        self.assertEqual(stale.location, '/login')
+        self.assertEqual(other.get('/collection').status_code, 200)
         self.assertEqual(self.client.get('/dashboard').status_code, 302)
         self.assertFalse(self.store.token_valid(reset, 'reset'))
         self.assertFalse(self.store.token_valid(pending, 'verify'))

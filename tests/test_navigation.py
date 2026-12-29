@@ -74,12 +74,15 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, route)
         return response, Markup(response.get_data(as_text=True))
 
-    def test_all_engine_routes_require_login(self):
+    def test_all_engine_routes_are_public_with_strict_csp(self):
         for route in ['/engines'] + [f'/engines/{slug}' for slug in ENGINES]:
             with self.subTest(route=route):
                 response = self.client.get(route)
-                self.assertEqual(response.status_code, 302)
-                self.assertIn('/login', response.location)
+                self.assertEqual(response.status_code, 200)
+                directives = {item.strip() for item in response.headers['Content-Security-Policy'].split(';')}
+                for directive in ("script-src 'self'", "object-src 'none'",
+                                  "frame-ancestors 'none'", "form-action 'self'"):
+                    self.assertIn(directive, directives)
 
     def test_taxonomy_and_vehicle_engine_fields_are_complete(self):
         self.assertEqual(set(ENGINES), set(EXPECTED))

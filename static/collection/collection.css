@@ -665,6 +665,12 @@
         visibility 0ms linear;
 }
 
+/* Brand previews are positioned against the viewport. A transformed panel
+   would offset them and clip the model links at the edge of the menu. */
+.nv-explore-nav .nv-shared-menu > .nv-explore-panel.nv-brands-dropdown {
+    transform: none;
+}
+
 /* Restrained lift and red glow */
 .nv-explore-nav .nv-search-menu > summary.nv-nav-search:is(:hover, :focus-visible) {
     transform: translateY(-1px) scale(1.03);

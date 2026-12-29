@@ -18,7 +18,7 @@
         <h1 id="landing-hero-title">Life's better in<br>the <em>fast lane.</em></h1>
         <p class="nv-hero-lead">Experience the heritage, engineering and verified performance of iconic sports cars, grand tourers and twelve-cylinder masterpieces.</p>
         <div class="nv-hero-actions">
-          <a class="nv-btn-primary" href="{{ url_for('signup') }}">Join the garage <span aria-hidden="true">↗</span></a>
+          <a class="nv-btn-primary" href="{{ url_for('collection.index') }}">Browse the collection <span aria-hidden="true">→</span></a>
           <a class="nv-btn-ghost" href="{{ url_for('engine') }}">Explore the V12 study <span aria-hidden="true">→</span></a>
         </div>
       </div>
@@ -59,7 +59,7 @@
           <p class="nv-section-kicker">Featured machines</p>
           <h2 id="featured-collection-title">The current collection</h2>
         </div>
-        <a class="nv-section-link" href="{{ url_for('collection.index') }}">Sign in to browse all {{ total_cars }} cars →</a>
+        <a class="nv-section-link" href="{{ url_for('collection.index') }}">Explore all {{ total_cars }} cars →</a>
       </div>
 
       <div class="nv-showcase-grid">

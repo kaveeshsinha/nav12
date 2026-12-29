@@ -25,7 +25,8 @@ POWERTRAINS = {
 }
 
 
-def register_collection(app, login_required):
+def register_collection(app, login_required=None):
+    """Register public pages, accepting the old decorator argument for compatibility."""
     catalogue = Blueprint('collection', __name__)
 
     @app.context_processor
@@ -41,7 +42,6 @@ def register_collection(app, login_required):
         return render_template('collection/not_found.html', title='Car not found'), 404
 
     @catalogue.get('/collection')
-    @login_required
     def index():
         filters = {key: request.args.get(key, '').strip()[:120]
                    for key in ('q', 'brand', 'powertrain', 'character', 'engine')}
@@ -64,13 +64,11 @@ def register_collection(app, login_required):
                                featured=CARS['lamborghini-revuelto'])
 
     @catalogue.get('/engines')
-    @login_required
     def engines():
         return render_template('collection/engines.html', title='Engine types',
                                groups=('Signature combinations', 'Cylinder layouts', 'Air & boost'))
 
     @catalogue.get('/engines/<engine_slug>')
-    @login_required
     def engine(engine_slug):
         engine = ENGINES.get(engine_slug)
         if engine is None:
@@ -79,7 +77,6 @@ def register_collection(app, login_required):
                                cars=BY_ENGINE[engine_slug])
 
     @catalogue.get('/brands/<brand_slug>')
-    @login_required
     def brand(brand_slug):
         brand = BRANDS.get(brand_slug)
         if brand is None:
@@ -88,7 +85,6 @@ def register_collection(app, login_required):
                                cars=BY_BRAND[brand_slug], featured=BY_BRAND[brand_slug][0])
 
     @catalogue.get('/cars/<car_slug>')
-    @login_required
     def car(car_slug):
         car = CARS.get(car_slug)
         if car is None:
@@ -100,7 +96,6 @@ def register_collection(app, login_required):
                                car=car, brand=BRANDS[car['brand']], related=related)
 
     @catalogue.get('/collection/credits')
-    @login_required
     def credits():
         return render_template('collection/credits.html', title='Photography & sources')
 

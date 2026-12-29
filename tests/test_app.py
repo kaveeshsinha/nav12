@@ -4,14 +4,25 @@ import re
 import json
 import tempfile
 import unittest
+from html import unescape
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from sqlalchemy import event
 
 _storage = tempfile.TemporaryDirectory(prefix='nav12-test-')
 os.environ['DATA_DIR'] = _storage.name
 os.environ['DATABASE_URL'] = os.environ.get('NAV12_TEST_DATABASE_URL', 'sqlite:///' + str(Path(_storage.name) / 'test.sqlite3'))
 os.environ['APP_ENV'] = 'development'
 from app import app, rate_buckets, account
-from collection import CARS, BRANDS, ASSETS
+from collection import CARS, BRANDS, ASSETS, ENGINES
+
+CATALOGUE_ROUTES = [
+    '/collection', '/collection?q=812', '/collection/credits', '/engines',
+    *(f'/brands/{slug}' for slug in BRANDS),
+    *(f'/cars/{slug}' for slug in CARS),
+    *(f'/engines/{slug}' for slug in ENGINES),
+]
 
 
 class NaV12Tests(unittest.TestCase):
@@ -23,6 +34,23 @@ class NaV12Tests(unittest.TestCase):
     def token(self, route='/login'):
         response = self.client.get(route)
         return re.search(rb'name="csrf_token" value="([^"]+)"', response.data)[1].decode()
+
+    def guest_save_links(self, response):
+        html = response.get_data(as_text=True)
+        links = re.findall(r'<a class="nv-favourite-button" href="([^"]+)"', html)
+        self.assertTrue(links, 'Missing guest save link')
+        return [unescape(link) for link in links]
+
+    def assert_catalogue_headers(self, response):
+        csp = response.headers['Content-Security-Policy']
+        directives = {item.strip() for item in csp.split(';')}
+        for policy in ("script-src 'self'", "img-src 'self'", "object-src 'none'",
+                       "frame-ancestors 'none'", "form-action 'self'"):
+            self.assertIn(policy, directives)
+        self.assertNotIn('unsafe-eval', csp)
+        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        self.assertEqual(response.headers['X-Content-Type-Options'], 'nosniff')
+        self.assertEqual(response.headers['X-Frame-Options'], 'DENY')
 
     def member(self):
         account('TestDriver', 'Test-password-2026')
@@ -122,20 +150,62 @@ class NaV12Tests(unittest.TestCase):
             app.config['CLIENT_IP_HEADER']=saved
 
     def test_member_routes_protected(self):
-        for route in ['/dashboard','/collection','/collection/credits']+[f'/brands/{slug}' for slug in BRANDS]+[f'/cars/{slug}' for slug in CARS]:
-            self.assertEqual(self.client.get(route).status_code,302,route)
+        for route in ('/dashboard', '/garage', '/garage/compare', '/account/security',
+                      '/account/change-password'):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(urlsplit(response.location).path, '/login')
+
+    def test_guest_catalogue_needs_no_database_or_session_cookie(self):
+        # Garage, account and recovery reads share this engine. Even checking out
+        # a connection can wake Neon because the production pool uses pre-ping.
+        engine = app.extensions['garage'].engine
+
+        def unexpected_checkout(*args):
+            self.fail('Guest catalogue request accessed the database')
+
+        event.listen(engine, 'checkout', unexpected_checkout)
+        self.addCleanup(event.remove, engine, 'checkout', unexpected_checkout)
+        for route in CATALOGUE_ROUTES:
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotIn('Set-Cookie', response.headers)
+                self.assertNotIn(b'name="csrf_token"', response.data)
+                self.assertIn(b'href="/static/garage/garage.css"', response.data)
+                self.assertRegex(response.data, rb'class="nv-path-line"[^>]*>\s*<a href="/">Home</a>')
+                self.assertNotIn(b'Your garage', response.data)
+                self.assert_catalogue_headers(response)
+
+    def test_guest_save_links_keep_the_current_page_and_filters(self):
+        for route in ('/collection', '/collection?q=812&brand=ferrari', '/brands/ferrari',
+                      '/cars/ferrari-812-superfast', '/engines/v12'):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                html = response.get_data(as_text=True)
+                self.assertIn('aria-label="Log in to save 812 Superfast to your garage"', html)
+                self.assertIn('Save to garage', html)
+                self.assertNotIn('action="/garage/', html)
+                for href in self.guest_save_links(response):
+                    target = urlsplit(href)
+                    self.assertEqual(target.path, '/login')
+                    self.assertEqual(parse_qs(target.query), {'next': [route]})
 
     def test_every_catalogue_route_renders(self):
         self.member()
-        for route in ['/dashboard','/collection','/collection/credits']+[f'/brands/{slug}' for slug in BRANDS]+[f'/cars/{slug}' for slug in CARS]:
+        for route in ['/dashboard', *CATALOGUE_ROUTES]:
             self.assertEqual(self.client.get(route).status_code,200,route)
 
     def test_invalid_routes_return_404_with_recovery(self):
         self.member()
-        for route in ('/brands/not-a-brand','/cars/not-a-car'):
-            response=self.client.get(route)
-            self.assertEqual(response.status_code,404)
-            self.assertIn(b'Explore the collection',response.data)
+        for role, client in (('guest', app.test_client()), ('member', self.client)):
+            for route in ('/brands/not-a-brand', '/cars/not-a-car', '/engines/unknown'):
+                with self.subTest(role=role, route=route):
+                    response = client.get(route)
+                    self.assertEqual(response.status_code, 404)
+                    self.assertIn(b'Explore the collection', response.data)
+                    self.assert_catalogue_headers(response)
 
     def test_dashboard_engine_study_and_collection_link_work(self):
         self.member()
@@ -159,21 +229,12 @@ class NaV12Tests(unittest.TestCase):
         self.assertNotIn(b'<script>alert(1)',self.client.get('/collection?q=%3Cscript%3Ealert(1)').data)
 
     def test_csp_only_expanded_for_enhanced_pages(self):
-        for path in ('/healthz',):
-            self.assertIn("script-src 'none'",self.client.get(path).headers['Content-Security-Policy'])
+        for path in ('/', '/quotes', '/healthz'):
+            self.assertIn("script-src 'none'", self.client.get(path).headers['Content-Security-Policy'].split('; '))
         for path in ('/login', '/signup'):
             self.assertIn("script-src 'self'", self.client.get(path).headers['Content-Security-Policy'])
         self.member()
-        response=self.client.get('/collection')
-        csp=response.headers['Content-Security-Policy']
-        self.assertIn("script-src 'self'",csp)
-        self.assertNotIn('unsafe-eval',csp)
-        for policy in ("img-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "form-action 'self'"):
-            self.assertIn(policy,csp)
-        self.assertEqual(response.headers['Cache-Control'],'no-store')
-        self.assertEqual(response.headers['X-Content-Type-Options'],'nosniff')
-        self.assertEqual(response.headers['X-Frame-Options'],'DENY')
-        cookies=self.client.get('/login').headers.getlist('Set-Cookie')
+        self.assert_catalogue_headers(self.client.get('/collection'))
         self.assertTrue(app.config['SESSION_COOKIE_HTTPONLY'])
         self.assertEqual(app.config['SESSION_COOKIE_SAMESITE'],'Lax')
 
@@ -202,7 +263,9 @@ class NaV12Tests(unittest.TestCase):
         self.assertIn("script-src 'none'", guest.headers['Content-Security-Policy'])
         for expected in (b'auth-header-login', b'auth-header-signup', b'Log in', b'Sign up',
                          b'Quote of the day', b'812 Superfast', b'911 GT3', b'Revuelto',
-                         b'The V12 engine study', b'Why join the garage', b'href="/quotes"'):
+                         b'The V12 engine study', b'Why join the garage', b'href="/quotes"',
+                         b'href="/collection">Browse the collection', b'href="/engine"',
+                         f'Explore all {len(CARS)} cars'.encode()):
             self.assertIn(expected, guest.data)
         self.member()
         member_root = self.client.get('/')
@@ -242,25 +305,39 @@ class NaV12Tests(unittest.TestCase):
         self.assertEqual(fallback_resp.data.count(b'<article class="nv-quote-card'), len(ENRICHED_QUOTES))
 
     def test_unified_auth_tabs_auto_login_on_signup_and_safe_next_redirects(self):
-        gated = self.client.get('/cars/ferrari-812-superfast')
+        gated = self.client.get('/garage')
         self.assertEqual(gated.status_code, 302)
-        self.assertEqual(gated.location, '/login?next=/cars/ferrari-812-superfast')
-        login_page = self.client.get(gated.location)
+        self.assertEqual(gated.location, '/login?next=/garage')
+
+        car_path = '/cars/ferrari-812-superfast'
+        guest = self.client.get(car_path)
+        self.assertIn(b'href="/engine">Explore the V12 engine study', guest.data)
+        save_link = self.guest_save_links(guest)[0]
+        self.assertEqual(save_link, '/login?next=' + car_path)
+        login_page = self.client.get(save_link)
         self.assertEqual(login_page.status_code, 200)
         self.assertIn(b'nv-auth-tabs', login_page.data)
         self.assertIn(b'Back to home', login_page.data)
-        self.assertIn(b'/signup?next=/cars/ferrari-812-superfast', login_page.data)
-        signup_token = self.token('/signup?next=/cars/ferrari-812-superfast')
+        signup_link = '/signup?next=' + car_path
+        self.assertIn(f'class="nv-auth-tab" href="{signup_link}"'.encode(), login_page.data)
+        signup_page = self.client.get(signup_link)
+        self.assertIn(f'class="nv-auth-tab" href="{save_link}"'.encode(), signup_page.data)
+        fields = dict(re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]+)"',
+                                 signup_page.get_data(as_text=True)))
+        self.assertEqual(fields['next'], car_path)
         created = self.client.post('/signup', data={
-            'csrf_token': signup_token,
+            **fields,
             'username': 'InstantDriver',
             'password': 'Instant-password-2026',
-            'next': '/cars/ferrari-812-superfast',
         })
         self.assertEqual(created.status_code, 302)
-        self.assertEqual(created.location, '/cars/ferrari-812-superfast')
+        self.assertEqual(created.location, car_path)
         # Signed in immediately after signup without a separate login POST.
-        self.assertEqual(self.client.get('/cars/ferrari-812-superfast').status_code, 200)
+        member = self.client.get(created.location)
+        self.assertEqual(member.status_code, 200)
+        self.assertIn(b'href="/dashboard">Your garage</a>', member.data)
+        self.assertIn(b'method="post" action="/garage/add/ferrari-812-superfast"', member.data)
+        self.assertNotIn(b'Log in to save', member.data)
         self.client.post('/logout', data={'csrf_token': self.token('/dashboard')})
         # Malicious or loop next targets always fall back safely to /dashboard.
         for unsafe in ('https://evil.example/phish', '//evil.example', '/\\evil.example',

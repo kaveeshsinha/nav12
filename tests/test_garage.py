@@ -143,9 +143,17 @@ class GarageTests(unittest.TestCase):
                 self.assertEqual(self.client.post(route, data={'csrf_token': token, 'position': '1'}).status_code, 400)
         with self.client.session_transaction() as session:
             session.pop('username')
-        self.assertEqual(self.client.get('/garage').status_code, 302)
-        self.assertEqual(self.client.get('/garage/compare').status_code, 302)
-        self.assertEqual(self.post('add', self.slugs[3]).status_code, 302)
+        for route in ('/garage', '/garage/compare'):
+            with self.subTest(route=route):
+                response = self.client.get(route)
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response.location, '/login?next=' + route)
+        # Keep a valid CSRF token so the login guard must block each mutation.
+        for action, slug in (('add', self.slugs[3]), ('remove', self.slugs[0]), ('rank', self.slugs[2])):
+            with self.subTest(action=action):
+                response = self.post(action, slug, position='1')
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(response.location, '/login')
         self.assertEqual(self.store.list_slugs('GarageAlice'), self.slugs[:3])
 
     def test_next_redirect_cannot_leave_site(self):
