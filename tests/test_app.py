@@ -312,6 +312,38 @@ class NaV12Tests(unittest.TestCase):
         self.assertIn('/static/' + hero, html)
         self.assertTrue((Path(app.static_folder) / hero).is_file())
 
+    def test_revuelto_story_photos_powertrain_and_guest_actions(self):
+        slug = 'lamborghini-revuelto'
+        path = '/cars/' + slug
+        response = self.client.get(path)
+        html = unescape(response.get_data(as_text=True))
+        self.assertIn('href="/login?next=' + path + '"', html)
+        compare = re.search(r'id="compare".*?href="([^"]+)"', html, re.S)[1]
+        self.assertEqual(urlsplit(compare).path, '/login')
+        self.assertEqual(parse_qs(urlsplit(compare).query)['next'], [path + '#compare'])
+        self.assertNotIn('action="/garage/', html)
+        self.assertIn('Combined power', html)
+        self.assertIn('V12 torque', html)
+        for value in ('1015', '725', '2.5', '>350'):
+            self.assertIn(f'data-value="{value}"', html)
+        self.assertIn('1,015</span>', html)
+        self.assertIn('Mitja Borkert', html)
+        car = CARS[slug]
+        self.assertEqual(len(car['images']), 6)
+        self.assertEqual(re.findall(r'data-gallery-image[^>]*data-key="([^"]+)"', html), car['images'])
+        for key in car['images']:
+            self.assertIn(f'href="/static/{ASSETS[key]["file"]}-1600.jpg"', html)
+            self.assertIn(f'href="/collection/credits#{key}"', html)
+        lead = ASSETS[car['images'][0]]['file'] + '-2560.webp'
+        self.assertIn('/static/' + lead, html)
+        self.assertTrue((Path(app.static_folder) / lead).is_file())
+        expected = ['v12', 'front', 'rear', 'battery']
+        for attr in ('data-part', 'data-component'):
+            self.assertCountEqual(re.findall(attr + r'="([^"]+)"', html), expected)
+        for key in expected:
+            self.assertIn(f'aria-controls="component-{key}"', html)
+            self.assertIn(f'id="component-{key}" class="rv-detail">', html)
+
     def test_account_files_never_exposed(self):
         for path in ('/data/users.xlsx','/catalogue/users.xlsx','/static/../data/users.xlsx'):
             self.assertEqual(self.client.get(path).status_code,404)

@@ -9,5 +9,5 @@
   {% endfor %}
 </nav>
 {% if car.engine_layout == 'v12' and car.induction == 'naturally-aspirated' %}
-<a class="{{ 'sf-text' if car.slug == 'ferrari-812-superfast' else 'nv-text-link' }}" href="{{ url_for('engine') }}">Explore the V12 engine study →</a>
+<a class="{{ 'sf-text' if model_story|default(false) else 'nv-text-link' }}" href="{{ url_for('engine') }}">Explore the V12 engine study →</a>
 {% endif %}

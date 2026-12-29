@@ -10,13 +10,19 @@ The collection covers 24 cars from 12 marques. Each model links to its matching 
 
 For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.
 
-The Ferrari 812 Superfast feature at `/cars/ferrari-812-superfast` includes a full-screen gallery with swipe, arrow-key navigation and zoom. It respects reduced motion, and the photographs link to JPEGs when JavaScript is disabled. Catalogue cards load their second angle on hover or keyboard focus.
+All 24 cars have their own cover, chapter navigation, animated figures and a full-screen photo viewer. Swipe, use the arrow keys or zoom in to explore. The Ferrari 812 Superfast and Lamborghini Revuelto each have six photos. Each of the other 22 has four. Reduced motion is supported, and gallery links still open JPEGs without JavaScript.
+
+The Revuelto diagram highlights its V12, front motors, rear motor and battery. On the 22 newer pages you can select the engine, gearbox or driven wheels. Try the rear-engined [911 GT3](https://nav12.onrender.com/cars/porsche-911-gt3) and the three-seat [McLaren F1](https://nav12.onrender.com/cars/mclaren-f1). All the explanations are available without JavaScript. Members can use the comparison shortcut to save the car and open My Garage with it preselected. The Ferrari 812 keeps its original photographic engine study.
+
+The 22 model stories in `catalogue/model_stories.json` pair each chapter with a photograph from the model’s own gallery and link to additional sources. The `roof` and `lines` paths use a 300 × 80 view box. Each cover mask is drawn on a 300 × 200 grid and scales with the first photo. The interactive illustrations use `model_layouts.py` for component placement. They show the arrangement of parts at a readable scale. Keep the special Ferrari and Lamborghini templates in `FEATURE_TEMPLATES` separate from these records. A future model without a story uses the basic car page.
+
+Catalogue cards load their second angle on hover or keyboard focus.
 
 All 12 brand pages at `/brands/<slug>` have distinct covers, typography and colours. Each pairs five sourced milestones with a verified quote, interactive powertrain illustrations and two model galleries. Select a year with the arrow keys, swipe a photograph or link to a milestone like `/brands/porsche#year-1972`. Both engineering layouts and all five milestones are readable without JavaScript. Motion respects the visitor’s reduced-motion preference.
 
 The stories in `catalogue/brand_stories.json` supply the cover, dates, sources and engine positions. The diagrams use the catalogue’s engine layouts and driven wheels. They illustrate the arrangement of components and are not to scale. Future brands without a story use the standard page.
 
-Sources, creators, licences and editing notes for 98 model photographs and 38 brand history photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
+Sources, creators, licences and editing notes for 100 model photographs and 38 brand history photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
 
 ## My Garage and favourites
 

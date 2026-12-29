@@ -1,0 +1,78 @@
+{% extends 'collection/interactive_model.html' %}
+{% block body_class %}{{ super() }} edition model-{{ car.slug }} cover-{{ story.composition }}{% endblock %}
+{% block meta_description %}{{ brand.name }} {{ car.name }} · {{ car.year }}. {{ story.subtitle }} Explore the {{ car.engine }}, photographs and specifications.{% endblock %}
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/model_drivetrain.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/editions.css') }}">
+{% endblock %}
+{% block cover_sizes %}(max-width: 840px) 100vw, 66vw{% endblock %}
+{% block signature %}
+<div class="ed-signature">
+  <svg viewBox="0 0 300 80" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    {# Feather the background of this specific cover. The full photograph is in the gallery. #}
+    <defs>
+      <filter id="ed-feather" x="-25%" y="-25%" width="150%" height="150%">
+        <feGaussianBlur stdDeviation="6.5"/>
+      </filter>
+      <mask id="ed-cover" maskContentUnits="objectBoundingBox">
+        <g transform="scale(.00333333 .005)" stroke="none" fill="white">
+          <rect width="300" height="200" opacity=".045"/>
+          <path d="{{ story.mask }}" filter="url(#ed-feather)"/>
+        </g>
+      </mask>
+    </defs>
+    <path class="ed-roof" pathLength="1" d="{{ story.roof }}"/>
+    <path class="ed-lines" d="{{ story.lines }}"/>
+    {% for axle in story.axles %}
+    <path class="ed-arch" d="M{{ axle - 24 }} 57 a24 24 0 1 1 48 0"/>
+    <circle cx="{{ axle }}" cy="56" r="18"/>
+    <circle class="ed-lines" cx="{{ axle }}" cy="56" r="11"/>
+    {% endfor %}
+  </svg>
+  <span>{{ car.year }}</span>
+</div>
+{% endblock %}
+{% block model_title %}<span>{{ story.title[0] }}</span>{% if story.title[1] %} <em>{{ story.title[1] }}</em>{% endif %}{% endblock %}
+{% block subtitle %}<p class="sf-sub">{{ story.subtitle }}</p>{% endblock %}
+{% block photo_label scoped %}
+<a class="ed-angle" href="#gallery" data-open="current"><span data-photo-label>{{ lead.view }}</span> {{ icon('expand') }}</a>
+{% endblock %}
+
+{% block chapters %}
+{% set parts = [
+  ('engine', 'Engine', story.engine[0], story.engine[1]),
+  ('transmission', 'Gearbox', story.transmission[0], story.transmission[1]),
+  ('drive', 'Driven wheels', story.drive[0], story.drive[1])
+] %}
+{% include 'collection/powertrain.html' %}
+{% set image, heading, copy = story.design %}
+<section id="design" class="sf-width sf-chapter{% if story.composition != 'right' %} sf-reverse{% endif %}">
+  <div data-reveal>
+    <p class="sf-label">02 &nbsp; / &nbsp; Design</p>
+    <h2>{{ heading }}</h2>
+    <p>{{ copy }}</p>
+    <a class="sf-text" href="#gallery" data-open="{{ image }}">Open photograph {{ icon('right') }}</a>
+  </div>
+  {{ story_image(image) }}
+</section>
+{% set image, heading, copy = story.detail %}
+<section class="sf-cabin" aria-labelledby="ed-detail">
+  {{ story_image(image, '100vw') }}
+  <div data-reveal>
+    <p class="sf-label">03 &nbsp; / &nbsp; {{ gallery_assets[image].view }}</p>
+    <h2 id="ed-detail">{{ heading }}</h2>
+    <p>{{ copy }}</p>
+    <a class="sf-text" href="#gallery" data-open="{{ image }}">Open photograph {{ icon('expand') }}</a>
+  </div>
+</section>
+{% endblock %}
+{% block sources %}
+<a class="sf-text" href="{{ car.source }}" target="_blank" rel="noopener noreferrer">{{ car.source_title }} {{ arrow() }}</a>
+{% if car.extra_source %}
+<a class="sf-text" href="{{ car.extra_source }}" target="_blank" rel="noopener noreferrer">Additional specification source {{ arrow() }}</a>
+{% endif %}
+{% for label, url in story.sources %}
+<a class="sf-text" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} {{ arrow() }}</a>
+{% endfor %}
+{% endblock %}

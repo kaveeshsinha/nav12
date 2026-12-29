@@ -4,6 +4,8 @@ from collections import Counter
 from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 
+from model_layouts import LAYOUTS
+
 CATALOGUE_DIR = Path(__file__).resolve().parent / 'catalogue'
 DATA = json.loads((CATALOGUE_DIR / 'vehicles.json').read_text())
 ASSETS = json.loads((CATALOGUE_DIR / 'assets.json').read_text())
@@ -11,6 +13,11 @@ BRAND_STORIES = json.loads((CATALOGUE_DIR / 'brand_stories.json').read_text())
 ENGINES = {engine['slug']: engine for engine in json.loads((CATALOGUE_DIR / 'engines.json').read_text())}
 BRANDS = {brand['slug']: brand for brand in DATA['brands']}
 CARS = {car['slug']: car for car in DATA['cars']}
+MODEL_STORIES = json.loads((CATALOGUE_DIR / 'model_stories.json').read_text())
+FEATURE_TEMPLATES = {
+    'ferrari-812-superfast': 'collection/superfast.html',
+    'lamborghini-revuelto': 'collection/revuelto.html',
+}
 BY_BRAND = {slug: [car for car in CARS.values() if car['brand'] == slug] for slug in BRANDS}
 BY_ENGINE = {slug: [car for car in CARS.values()
                     if all(car.get(key) == value for key, value in engine['selectors'].items())]
@@ -146,8 +153,10 @@ def register_collection(app, login_required=None):
         car = CARS.get(car_slug)
         if car is None:
             abort(404)
-        template = 'collection/superfast.html' if car_slug == 'ferrari-812-superfast' else 'collection/car.html'
+        story = MODEL_STORIES.get(car_slug)
+        template = FEATURE_TEMPLATES.get(car_slug, 'collection/model.html' if story else 'collection/car.html')
         return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
+                               story=story, layout=LAYOUTS.get(car_slug),
                                car=car, brand=BRANDS[car['brand']], related=recommendations(car),
                                guides=[ENGINES[key] for key in GUIDES_BY_CAR[car_slug]])
 

@@ -3,6 +3,7 @@ import os
 import re
 import tempfile
 import unittest
+from urllib.parse import parse_qs, urlsplit
 from html import unescape
 from pathlib import Path
 from unittest.mock import patch
@@ -14,7 +15,8 @@ os.environ['APP_ENV'] = 'development'
 
 from app import app
 from collection import (ASSETS, BRANDS, BRAND_STORIES, BY_BRAND, BY_ENGINE, CARS, ENGINES,
-                        GUIDES_BY_CAR, recommendations, related_guides)
+                        FEATURE_TEMPLATES, GUIDES_BY_CAR, MODEL_STORIES, recommendations, related_guides)
+from model_layouts import LAYOUTS
 from quotes import ENRICHED_QUOTES
 
 
@@ -31,13 +33,86 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(set(re.findall(r'class="nv-card-link" href="/cars/([^"]+)"', html)),
                                  {c['slug'] for c in models})
         photos = [key for car in CARS.values() for key in car['images']]
-        self.assertEqual(len(photos), 98)
+        self.assertEqual(len(photos), 100)
         self.assertEqual(len(set(photos)), len(photos))
         editorial = {story['hero'] for story in BRAND_STORIES.values()}
         editorial.update(item['image'] for story in BRAND_STORIES.values()
                          for item in story['milestones'])
         self.assertEqual(set(photos) | editorial, ASSETS.keys())
         self.assertEqual(len({a['source'] for a in ASSETS.values()}), len(ASSETS))
+
+    def test_all_edited_models_have_a_distinct_identity_and_sourced_photos(self):
+        self.assertEqual(set(MODEL_STORIES), CARS.keys() - FEATURE_TEMPLATES.keys())
+        self.assertEqual(LAYOUTS.keys(), MODEL_STORIES.keys())
+        for field in ('headline', 'subtitle', 'mask'):
+            self.assertEqual(len({s[field] for s in MODEL_STORIES.values()}), len(MODEL_STORIES))
+        for slug, story in MODEL_STORIES.items():
+            with self.subTest(car=slug):
+                car = CARS[slug]
+                self.assertEqual(' '.join(story['title']), car['name'])
+                page = unescape(self.client.get('/cars/' + slug).get_data(as_text=True))
+                self.assertIn(f'model-{slug} cover-{story["composition"]}', page)
+                self.assertIn(story['subtitle'], page)
+                self.assertIn(story['headline'], page)
+                self.assertIn(story['roof'], page)
+                self.assertIn(story['mask'], page)
+                self.assertNotIn('-2560.webp', page)
+                self.assertEqual(re.findall(r'data-gallery-image[^>]*data-key="([^"]+)"', page),
+                                 car['images'])
+                self.assertNotEqual(story['design'][0], story['detail'][0])
+                for chapter in ('design', 'detail'):
+                    image, heading, description = story[chapter]
+                    self.assertIn(image, car['images'][1:])
+                    self.assertIn(f'data-open="{image}"', page)
+                    self.assertIn(heading, page)
+                    self.assertIn(description, page)
+                for label, url in story['sources']:
+                    self.assertTrue(url.startswith('https://'))
+                    self.assertIn(label, page)
+                    self.assertIn(f'href="{url}"', page)
+                for key in car['images']:
+                    self.assertIn(f'href="/collection/credits#{key}"', page)
+                self.assertIn(f'href="{car["source"]}"', page)
+
+    def test_powertrain_and_member_actions_are_readable_without_script(self):
+        for slug, story in MODEL_STORIES.items():
+            with self.subTest(car=slug):
+                path = '/cars/' + slug
+                page = unescape(self.client.get(path).get_data(as_text=True))
+                components = ['engine', 'transmission', 'drive']
+                for attribute in ('data-part', 'data-component'):
+                    self.assertCountEqual(re.findall(attribute + r'="([^"]+)"', page), components)
+                for key in components:
+                    self.assertIn(f'aria-controls="component-{key}"', page)
+                    self.assertIn(f'id="component-{key}" class="rv-detail">', page)
+                    self.assertIn(story[key][1], page)
+                self.assertEqual(page.count('href="#md-axle"'), 2 if CARS[slug]['drive'] == 'All-wheel drive' else 1)
+                self.assertNotIn('action="/garage/', page)
+                self.assertIn(f'href="/login?next={path}"', page)
+                target = urlsplit(re.search(r'id="compare".*?href="([^"]+)"', page, re.S)[1])
+                self.assertEqual(target.path, '/login')
+                self.assertEqual(parse_qs(target.query), {'next': [path + '#compare']})
+
+    def test_performance_animations_only_receive_numbers(self):
+        for slug, car in CARS.items():
+            with self.subTest(car=slug):
+                page = unescape(self.client.get('/cars/' + slug).get_data(as_text=True))
+                stats = page.split('class="sf-stats"', 1)[1].split('</dl>', 1)[0]
+                values = re.findall(r'data-value="([^"]+)"', stats)
+                torque = car['torque'].split()[0].replace(',', '')
+                expected = [str(car['power']), torque, car['acceleration'], car['speed']]
+                self.assertEqual(values, [n for n in expected if n != 'Not verified'])
+                for value in values:
+                    self.assertRegex(value, r'^>?\d+(?:\.\d+)?$')
+                if car['acceleration'] == 'Not verified':
+                    self.assertIn('<dd class="sf-unknown">Not verified</dd>', stats)
+
+    def test_future_models_without_editorial_data_keep_basic_gallery(self):
+        with patch.dict(MODEL_STORIES, clear=True):
+            page = self.client.get('/cars/porsche-911-gt3').get_data(as_text=True)
+            self.assertIn('nv-model-hero', page)
+            self.assertIn('nv-gallery-grid', page)
+            self.assertNotIn('model_story.js', page)
 
     def test_ferrari_history_renders_sources_before_script_enhancement(self):
         story = BRAND_STORIES['ferrari']

@@ -1,0 +1,958 @@
+{
+  "porsche-911-gt3": {
+    "composition": "left",
+    "title": [
+      "911",
+      "GT3"
+    ],
+    "axles": [
+      65,
+      233
+    ],
+    "roof": "M6 56 L11 43 Q30 40 35 33 Q53 24 92 28 Q138 -6 200 16 Q226 30 262 33 L283 40 L293 43 L290 57",
+    "lines": "M98 30 Q144 -4 214 30 L101 33 M148 15 L146 31 M244 31 L253 21 H239 L238 17 L288 14 L290 22 H256 L268 34 M87 55 H209",
+    "subtitle": "The last 600 rpm before the red line.",
+    "headline": "A lap in seven gears.",
+    "engine": [
+      "Keep watching the needle.",
+      "At 8,400 rpm the four-litre flat-six makes its full 510 PS. The limiter waits until 9,000 rpm, leaving the driver room to stretch a gear to the next braking point."
+    ],
+    "transmission": [
+      "A shorter list of gears.",
+      "Porsche left the Carrera’s eighth gear out of the GT3’s twin-clutch gearbox to save weight. In manual mode, pull the lever back to shift up, just as a racing driver would."
+    ],
+    "drive": [
+      "Two jobs for the rear wheels.",
+      "The rear tyres put all 510 PS on the road. They also steer through a small angle, helping the GT3 change direction. An electronically controlled differential lock manages traction between them."
+    ],
+    "design": [
+      "porsche-911-gt3-rear",
+      "Suspended from above.",
+      "Follow the two aluminium supports as they curl over the wing. Hanging it from the top leaves the underside clear for air to flow across the surface that matters most for downforce."
+    ],
+    "detail": [
+      "porsche-911-gt3-cockpit",
+      "One dial in the middle.",
+      "The rev counter sits directly in your line of sight. Select the track display and the screens either side clear space for oil readings, tyre pressures and coloured bars that tell you when to shift."
+    ],
+    "sources": [
+      [
+        "Porsche · Wing development",
+        "https://newsroom.porsche.com/en/2021/products/porsche-911-gt3-technical-fine-tuning-performance-enhancement-24111.html"
+      ],
+      [
+        "Porsche · GT3 transmission",
+        "https://newsroom.porsche.com/en_AU/2021/products/porsche-911-gt3-product-highlights-25719.html"
+      ]
+    ],
+    "mask": "M12 166 Q2 64 60 57 L106 51 L150 12 Q230 -6 269 46 Q299 69 287 124 L190 181 Q80 199 12 166 Z"
+  },
+  "mercedes-amg-gt-63": {
+    "composition": "right",
+    "title": [
+      "AMG",
+      "GT 63"
+    ],
+    "axles": [
+      59,
+      237
+    ],
+    "roof": "M6 57 L8 38 Q34 26 108 26 Q140 7 172 8 C205 8 230 28 258 30 L289 34 L295 53 L289 57",
+    "lines": "M117 28 Q164 -3 224 27 L119 31 M164 14 L162 28 M84 34 L112 35 L101 43 H88 M89 55 Q151 50 210 51 M7 42 L33 39",
+    "subtitle": "A hand-built V8 from Affalterbach.",
+    "headline": "How the front wheels join in.",
+    "engine": [
+      "One engine, one technician.",
+      "At Affalterbach, a single technician assembles each four-litre V8. To get 585 PS from the GT 63, AMG increased boost pressure, improved airflow and revised the engine software."
+    ],
+    "transmission": [
+      "A clutch bathed in oil.",
+      "The nine-speed automatic uses a wet clutch to pull away. It has less inertia than a conventional torque converter, so the car can respond quickly to a change of throttle."
+    ],
+    "drive": [
+      "A share of 800 Nm.",
+      "The rear axle always receives power. An electronic control unit engages a clutch to bring in the front wheels as needed, moving smoothly from rear-wheel drive all the way to an even split between the axles."
+    ],
+    "design": [
+      "mercedes-amg-gt-63-rear",
+      "Find the seam.",
+      "Between the sloping rear glass and the narrow lamps, a retractable spoiler sits flush with the tailgate. Above 80 km/h it can choose between five angles as speed and steering inputs change."
+    ],
+    "detail": [
+      "mercedes-amg-gt-63-cockpit",
+      "A window onto the chassis.",
+      "Between the quilted seats, the tall screen can show how much power reaches each axle. Open the AMG Performance menu and you can even see the angles of the front and rear wheels as they steer."
+    ],
+    "sources": [
+      [
+        "Mercedes-AMG · GT Coupé engineering",
+        "https://media.mercedes-benz.com/en/article/a2d225e1-816a-462c-b78a-071ae23a6031"
+      ]
+    ],
+    "mask": "M14 28 Q25 8 81 17 L150 21 L188 49 Q302 72 292 131 Q285 185 151 184 L72 159 L14 90 Z"
+  },
+  "bmw-m4-competition": {
+    "composition": "right",
+    "title": [
+      "M4",
+      "Competition"
+    ],
+    "axles": [
+      58,
+      235
+    ],
+    "roof": "M6 59 L7 36 Q28 27 102 25 L137 9 Q177 -2 225 19 L256 29 L291 27 L288 33 L295 44 L288 58",
+    "lines": "M111 26 L141 12 Q188 3 226 26 L216 22 L204 28 L111 28 M159 11 L159 27 M89 33 L279 30 M217 48 L87 57 L79 39",
+    "subtitle": "A straight-six in two groups of three.",
+    "headline": "One turbo for each trio.",
+    "engine": [
+      "Count from the front.",
+      "One turbocharger feeds cylinders one to three. Its twin looks after four to six. Working together, they give this three-litre engine 650 Nm from 2,700 all the way to 5,500 rpm."
+    ],
+    "transmission": [
+      "Three ways to shift.",
+      "A button on the gear lever changes how the eight-speed automatic shifts. Drivelogic offers three settings, from gentle changes on the commute to quick shifts on a circuit."
+    ],
+    "drive": [
+      "The original G82.",
+      "When the Competition arrived in the UK, all 510 PS went to the back wheels. On a circuit, the M Drift Analyser can measure the length, duration and average angle of each slide."
+    ],
+    "design": [
+      "bmw-m4-competition-show-car",
+      "Horizontal lines, vertical grille.",
+      "Against the yellow paint, the two black openings reach almost to the splitter. Look inside and the bars run across them in pairs. More cooling air enters through the honeycomb mesh on either side."
+    ],
+    "detail": [
+      "bmw-m4-competition-rear",
+      "Four outlets, two paths.",
+      "Beneath the little lip on the boot sit four exhaust tips. Trace them upstream and they meet at a large rear silencer. Electric flaps let the driver change how much of the straight-six comes through."
+    ],
+    "sources": [
+      [
+        "BMW M · Drift Analyser",
+        "https://www.bmw-m.com/en/topics/magazine-article-pool/bmw-m3-m4-m-drift-analyser.html"
+      ]
+    ],
+    "mask": "M11 126 Q8 15 89 17 Q158 0 212 60 L277 83 Q308 159 261 177 L117 191 L25 152 Z"
+  },
+  "audi-r8-performance": {
+    "composition": "left",
+    "title": [
+      "R8",
+      "V10 performance"
+    ],
+    "axles": [
+      67,
+      237
+    ],
+    "roof": "M8 60 L6 45 Q26 34 80 30 Q133 -1 177 14 L250 28 L286 27 L293 35 L290 54 L276 59",
+    "lines": "M88 30 Q132 5 172 18 L191 31 Z M178 18 L214 29 L195 58 L170 58 L193 36 Z M12 45 L41 39 L34 46 H18 M221 27 L270 23 L278 28",
+    "subtitle": "The uneven rhythm of ten cylinders.",
+    "headline": "54 degrees, then 90.",
+    "engine": [
+      "Listen for the gap.",
+      "The connecting rods of opposing pistons share a pin on the crankshaft. That arrangement gives the V10 an uneven beat, with 54 degrees of rotation between firings, then 90, then 54 again."
+    ],
+    "transmission": [
+      "Behind the V10.",
+      "Audi fits a compact seven-speed S tronic gearbox behind the engine. Little ducts cut into the smooth underside of the R8 scoop up cooling air for both."
+    ],
+    "drive": [
+      "Two ways to find grip.",
+      "A stack of clutch plates controls how much torque reaches the front axle. At the back a mechanical locking differential helps both tyres keep driving as grip changes."
+    ],
+    "design": [
+      "audi-r8-performance-daylight",
+      "Three little slits.",
+      "Just below the four rings, three narrow slots echo the nose of the Audi Sport quattro. Beneath them the broad grille stretches out towards a pair of deep air intakes."
+    ],
+    "detail": [
+      "audi-r8-performance-rear",
+      "The wing has a partner.",
+      "Start at the fixed wing and look down between the oval exhausts. The wide diffuser slows the air rushing out from under the R8, working with the wing to press the rear tyres into the road."
+    ],
+    "sources": [
+      [
+        "Audi · R8 aerodynamics",
+        "https://www.audi.com/en/the-audi-r8-until-2024-updated-dynamics-for-the-high-performance-sports-car-11734/aerodynamics-11742"
+      ]
+    ],
+    "mask": "M11 154 L16 84 Q26 58 88 53 L144 16 Q243 -3 288 43 L287 96 L192 173 Q62 197 11 154 Z"
+  },
+  "mclaren-750s": {
+    "composition": "right",
+    "title": [
+      "750S"
+    ],
+    "axles": [
+      68,
+      235
+    ],
+    "roof": "M4 59 L15 47 Q48 28 83 31 C150 -4 162 10 218 22 L289 30 L295 36 L288 56 L267 58",
+    "lines": "M87 30 Q153 -1 196 27 L172 41 L110 50 L170 26 Q142 35 87 30 M143 51 Q174 45 192 36 L208 33 L188 52 L153 56 M8 53 L41 42 L23 53 Z",
+    "subtitle": "The V8 with an airbrake.",
+    "headline": "How to sharpen a 720S.",
+    "engine": [
+      "Pistons from the Longtail.",
+      "McLaren borrowed the light pistons from its 765LT, turned up the turbo boost and fitted an extra fuel pump that cuts in on demand. The four-litre V8 gained 30 PS over the 720S."
+    ],
+    "transmission": [
+      "A shorter final drive.",
+      "All seven gears share a change at the very end of the transmission. A shorter final drive gives the engine more leverage at the rear wheels, so the car accelerates harder in gear."
+    ],
+    "drive": [
+      "Two tyres, 800 Nm.",
+      "Only the rear tyres put the V8’s torque on the road. During a standing start, launch control meters out power to keep wheelspin in check as the weight shifts backwards."
+    ],
+    "design": [
+      "mclaren-750s-rear",
+      "The third moving panel.",
+      "With both doors up, it’s easy to miss the wing above the central exhaust. It has a fifth more surface area than the one on the 720S. Under heavy braking it tilts up into the airflow to help slow the car."
+    ],
+    "detail": [
+      "mclaren-750s-cockpit",
+      "The instruments follow you.",
+      "Adjust the steering column and the instrument display moves with it. McLaren put the chassis and powertrain controls on either side of that display, close enough to reach with your hands still on the wheel."
+    ],
+    "sources": [
+      [
+        "McLaren 750S brochure (PDF)",
+        "https://www.mclarentampabay.com/static/dealer-18342/Brochures/EN_USA_750S_Product_Brochure_2023.pdf#page=8"
+      ],
+      [
+        "McLaren · Launch control",
+        "https://www.mclaren.com/cars/gl_en/750s/750s-faqs"
+      ]
+    ],
+    "mask": "M19 102 L28 41 Q137 3 210 65 Q283 78 276 149 L208 173 Q155 180 19 102 Z"
+  },
+  "aston-martin-db12": {
+    "composition": "left",
+    "title": [
+      "DB12"
+    ],
+    "axles": [
+      55,
+      237
+    ],
+    "roof": "M7 56 L9 41 Q25 29 110 26 C164 -4 205 18 251 29 L285 27 L295 32 L290 53 L279 57",
+    "lines": "M116 28 Q160 4 220 27 L175 30 Z M171 16 L169 28 M78 36 Q111 31 155 34 L93 38 L110 53 M88 55 Q173 53 209 43",
+    "subtitle": "A grand tourer for the winding road.",
+    "headline": "The long pull of a V8.",
+    "engine": [
+      "A plateau of 800 Nm.",
+      "The twin-turbo V8 reaches peak torque at 2,750 rpm and holds it all the way to 6,000 rpm. That gives you room to stay in one gear through a long, climbing bend."
+    ],
+    "transmission": [
+      "Eight gears at the back.",
+      "The gearbox sits near the rear wheels, a whole cabin away from the V8. Aston Martin shortened the final drive for the DB12, adding urgency when you accelerate without changing gear."
+    ],
+    "drive": [
+      "A first for a DB.",
+      "The DB12 introduced an electronic rear differential to the DB line. It can let the back wheels turn freely at different speeds on the way into a corner, then lock them together as grip demands."
+    ],
+    "design": [
+      "aston-martin-db12-bonnet",
+      "Where the heat escapes.",
+      "The long, dark slots on the DB12’s bonnet sit directly above the turbochargers, giving hot air a way out as fresh air rushes through the grille towards the radiators."
+    ],
+    "detail": [
+      "aston-martin-db12-cockpit",
+      "A dial within reach.",
+      "The centre console slopes down from the touchscreen to a knurled dial. Turn it to choose one of five driving modes. The switches alongside let you change the suspension or exhaust setting separately."
+    ],
+    "sources": [],
+    "mask": "M9 162 Q3 76 91 63 L140 27 Q298 -3 290 102 L288 136 L170 190 Q21 188 9 162 Z"
+  },
+  "bentley-continental-gt-speed": {
+    "composition": "right",
+    "title": [
+      "Continental",
+      "GT Speed"
+    ],
+    "axles": [
+      56,
+      234
+    ],
+    "roof": "M7 58 L8 32 Q34 24 103 24 Q137 2 186 7 Q211 8 251 27 L284 32 L294 48 L284 59",
+    "lines": "M110 25 Q164 -7 232 25 L179 29 Z M168 11 L166 28 M77 35 Q146 36 189 33 Q213 23 259 32 M84 54 L207 51 M87 40 L96 40 L93 47",
+    "subtitle": "A coupé that can cruise on six cylinders.",
+    "headline": "Six to cruise. Twelve to pull.",
+    "engine": [
+      "Half a W12.",
+      "On a light throttle, the six-litre W12 can close the valves and cut fuel and ignition to six cylinders. Ask for the full 659 PS and all twelve are back at work."
+    ],
+    "transmission": [
+      "The rhythm changes in Sport.",
+      "Select Sport and the eight-speed dual-clutch gearbox drops a gear earlier and holds it longer. Bentley says the shifts themselves take half the time they do in the standard W12 coupé’s Sport mode."
+    ],
+    "drive": [
+      "Steering from the rear.",
+      "Sport sends a greater share of the drive to the back. The rear wheels steer as well, turning against the fronts in tight bends and following them during fast lane changes."
+    ],
+    "design": [
+      "bentley-continental-gt-speed-profile",
+      "One line from roof to boot.",
+      "Start at the highest point of the red roof. The curve runs almost unbroken to the boot lid. Beneath it, the side window tapers to a point just as the rear wing swells over the wheel."
+    ],
+    "detail": [
+      "bentley-continental-gt-speed-rear",
+      "An oval, twice over.",
+      "The lamps sit in the widest part of the rear wings. Drop your eye to the black strip along the bumper and the exhaust surrounds repeat the same flattened oval, almost directly below each lamp."
+    ],
+    "sources": [
+      [
+        "Bentley · GT Speed chassis and engine (PDF)",
+        "https://www.bentleymedia.com/attachment/06411e5a-093a-4442-9d99-27b4860b3a58#page=3"
+      ]
+    ],
+    "mask": "M5 123 L10 81 Q75 32 187 60 L223 77 Q304 88 293 143 L118 145 Z"
+  },
+  "bugatti-chiron": {
+    "composition": "centre",
+    "title": [
+      "Chiron"
+    ],
+    "axles": [
+      65,
+      232
+    ],
+    "roof": "M4 57 L7 42 Q32 33 77 29 Q139 -3 176 13 Q212 25 244 26 L290 30 L295 46 L283 59",
+    "lines": "M86 30 Q137 7 173 17 L185 30 Z M162 10 C222 15 230 49 172 56 H100 M189 30 L178 37 L185 53 M12 42 L37 41 M235 26 L282 27",
+    "subtitle": "Four turbos, two at a time.",
+    "headline": "What happens at 3,800 rpm?",
+    "engine": [
+      "The second pair wakes up.",
+      "The W16 pulls away on two turbochargers, concentrating the exhaust flow through them for a quicker response. At about 3,800 rpm the other two join in."
+    ],
+    "transmission": [
+      "Built around 1,600 Nm.",
+      "The seven-speed gearbox has to handle the W16’s full torque from 2,000 to 6,000 rpm. Its two clutches take turns carrying that load, and the transmission oil has a radiator of its own."
+    ],
+    "drive": [
+      "Across and along the car.",
+      "One lock controls the difference in speed between the front and rear axles. Another acts between the rear wheels, helping the Chiron use all four tyres as it accelerates out of a bend."
+    ],
+    "design": [
+      "bugatti-chiron-side",
+      "A single sweep of aluminium.",
+      "The polished trim runs for 2.8 metres around the door. Its curve catches a stream of air at window height and guides it towards the rear wheel arch, helping the engine bay breathe."
+    ],
+    "detail": [
+      "bugatti-chiron-rear",
+      "Eighty-two points of red.",
+      "From a few steps back the tail light reads as one continuous stroke, 1.6 metres wide. Inside a surround machined from solid aluminium, 82 red LEDs create that uninterrupted line."
+    ],
+    "sources": [],
+    "mask": "M32 122 L36 94 Q56 69 160 73 L207 89 Q305 102 291 168 Q210 198 92 153 Z"
+  },
+  "ferrari-296-gtb": {
+    "composition": "right",
+    "title": [
+      "296",
+      "GTB"
+    ],
+    "axles": [
+      65,
+      235
+    ],
+    "roof": "M5 58 L9 43 Q32 32 86 29 Q134 1 178 14 L229 28 Q251 25 288 31 L294 44 L285 58",
+    "lines": "M94 29 Q136 10 169 17 L186 29 Z M172 17 L213 28 L197 34 L145 44 Q191 44 209 36 L180 54 H124 M12 44 Q28 43 47 34",
+    "subtitle": "A Ferrari that can leave in silence.",
+    "headline": "What fits inside 120°?",
+    "engine": [
+      "Both turbos, side by side.",
+      "Ferrari opened the angle between the two banks of three cylinders to 120 degrees. This leaves space for both turbos in the middle, keeping the exhaust pipes that feed them short."
+    ],
+    "transmission": [
+      "A gap for the motor.",
+      "Between the V6 and the eight-speed dual-clutch gearbox sits a single electric motor. A separate clutch lets the petrol engine disconnect while the motor keeps driving through the gearbox."
+    ],
+    "drive": [
+      "One axle, two power sources.",
+      "Select eDrive and the rear wheels turn on electric power alone. In Qualify mode those same two wheels put down a combined 830 PS from the motor and the V6."
+    ],
+    "design": [
+      "ferrari-296-gtb-yellow",
+      "The shape of a visor.",
+      "Against yellow paint the windscreen looks like a single dark band wrapping around the cabin. Seen from above, the tops of the front wings stand proud on either side of the low bonnet."
+    ],
+    "detail": [
+      "ferrari-296-gtb-rear",
+      "One outlet, high up.",
+      "The two sides of the exhaust meet at a single opening between the tail lamps. Keeping the heat high in the engine bay leaves more of the floor beneath the V6 free to generate downforce."
+    ],
+    "sources": [],
+    "mask": "M15 106 L12 50 Q32 16 111 16 Q160 10 205 51 Q287 58 285 136 Q260 176 128 174 Z"
+  },
+  "lamborghini-huracan-sto": {
+    "composition": "left",
+    "title": [
+      "Huracán",
+      "STO"
+    ],
+    "axles": [
+      69,
+      237
+    ],
+    "roof": "M4 59 L10 50 L59 34 L135 13 L151 12 L153 8 L181 11 L200 16 L280 26 L294 32 L286 55 L267 59",
+    "lines": "M88 30 L137 17 L169 16 L186 31 Z M90 55 L194 33 L182 51 L155 56 Z M194 15 L229 12 L260 26 M258 24 L263 15 H247 V11 L291 8 L292 14 H268 L275 26 M12 49 L49 37 L31 48 Z",
+    "subtitle": "From the Super Trofeo grid to the street.",
+    "headline": "Ten cylinders, two driven tyres.",
+    "engine": [
+      "Between two peaks.",
+      "The naturally aspirated V10 reaches peak torque at 6,500 rpm. Power keeps building for another 1,500 rpm until the 5.2-litre engine delivers all 640 PS."
+    ],
+    "transmission": [
+      "What LDF means.",
+      "Lamborghini Doppia Frizione is Italian for Lamborghini dual clutch. As one clutch drives the car, the seven-speed gearbox can prepare the next ratio on the other side for a quick upshift."
+    ],
+    "drive": [
+      "When the circuit gets wet.",
+      "All 640 PS go to the rear wheels. Trofeo sets up the car for a dry track. As rain falls, Pioggia changes the electronic controls to help those tyres find grip on a slippery circuit."
+    ],
+    "design": [
+      "lamborghini-huracan-sto-bonnet",
+      "Lift the entire nose.",
+      "The bonnet, wings and bumper rise as one panel Lamborghini calls the cofango. Look at the twin black openings just ahead of the windscreen. Air drawn out through them helps press the front tyres onto the road."
+    ],
+    "detail": [
+      "lamborghini-huracan-sto-wing",
+      "Three settings, by hand.",
+      "Follow the central fin over the engine cover to the slotted rear wing. Before going out on track, a driver can choose one of three wing positions to change the balance of downforce between the axles."
+    ],
+    "sources": [],
+    "mask": "M9 146 Q18 78 69 62 Q168 -2 250 30 L291 45 L288 102 L167 184 Q51 186 9 146 Z"
+  },
+  "porsche-911-turbo-s": {
+    "composition": "right",
+    "title": [
+      "911",
+      "Turbo S"
+    ],
+    "axles": [
+      65,
+      231
+    ],
+    "roof": "M6 58 L8 43 Q27 39 36 31 Q58 24 94 28 C140 -4 178 7 218 22 Q246 32 278 32 L292 40 L293 53 L284 58",
+    "lines": "M100 30 Q152 -4 217 30 L105 33 M148 15 L145 31 M202 35 L179 38 L194 53 L207 36 M252 31 L270 26 H288 L288 29 L271 34 M90 56 L189 54",
+    "subtitle": "Four ways to feed a flat-six.",
+    "headline": "Turbines in mirror image.",
+    "engine": [
+      "Opposite directions.",
+      "The two turbine wheels spin in opposite directions, one on either side of the flat-six. Adjustable vanes direct exhaust gas onto each wheel as the engine gathers speed."
+    ],
+    "transmission": [
+      "The first 8.9 seconds.",
+      "The Turbo S has its own version of Porsche’s eight-speed PDK gearbox. With two clutches trading shifts, the coupé passes 100 km/h in 2.7 seconds and reaches 200 km/h just 6.2 seconds later."
+    ],
+    "drive": [
+      "From the tail to the nose.",
+      "The engine hangs behind the rear axle, yet the front wheels can receive up to 500 Nm. A transfer case varies how much of the work they do."
+    ],
+    "design": [
+      "porsche-911-turbo-s-flank",
+      "A cut in the curve.",
+      "Trace the top of the door to the opening just ahead of the back wheel. Each side intake feeds the engine, joining two more streams of air drawn through the grille below the rear window."
+    ],
+    "detail": [
+      "porsche-911-turbo-s-rear",
+      "Above the strip of light.",
+      "The red line across the tail stays put. The wing above it extends, working with a front spoiler that uses air pressure to change shape. Together they produce 15 per cent more downforce than on the previous Turbo S."
+    ],
+    "sources": [],
+    "mask": "M16 119 Q6 66 31 56 Q87 13 157 31 L191 69 Q282 72 286 155 Q256 192 125 182 Z"
+  },
+  "mercedes-sl-65-amg": {
+    "composition": "left",
+    "title": [
+      "SL 65",
+      "AMG"
+    ],
+    "axles": [
+      61,
+      232
+    ],
+    "roof": "M5 54 L9 37 Q36 28 109 27 L150 9 L156 10 L119 29 L166 29 L169 19 L180 19 L184 28 L218 28 L221 25 L289 29 L294 47 L286 57",
+    "lines": "M116 31 L287 32 M14 37 L40 33 L29 40 H10 M83 36 L111 34 L101 48 L88 48 M89 39 L106 38 M90 43 L103 42 M92 54 H209",
+    "subtitle": "Twelve cylinders. Room for two.",
+    "headline": "Full torque at 2,000 rpm.",
+    "engine": [
+      "A long, level stretch.",
+      "Plot the torque curve of the six-litre V12 and you’ll find a flat line from 2,000 to 4,000 rpm. Across that entire stretch the twin turbos help it deliver 1,000 Nm."
+    ],
+    "transmission": [
+      "Five gears are plenty.",
+      "That broad spread of torque means the five-speed automatic can stay in a high gear as the road climbs. In manual mode you can also change gear from the steering wheel."
+    ],
+    "drive": [
+      "Wider at the back.",
+      "All the V12’s torque goes to the rear wheels. The tyre markings give the game away, with a nominal width of 285 mm at the back and 255 mm at the front."
+    ],
+    "design": [
+      "mercedes-sl-65-amg-tail",
+      "Where the roof goes.",
+      "The red headrests stand clear of the rear deck. Beneath that broad boot lid sits the folded steel roof, leaving the two people on board 235 litres of space for luggage."
+    ],
+    "detail": [
+      "mercedes-sl-65-amg-cockpit",
+      "An open-air control room.",
+      "Follow the silver console down past the round climate controls to the gear lever. The driver can change gears here with a sideways tap, leaving the lever in the same place after every shift."
+    ],
+    "sources": [
+      [
+        "Mercedes-Benz · The folding steel roof",
+        "https://media.mercedes-benz.com/en/article/49808a8f-9510-4421-b5b8-904b9ef64fc8"
+      ]
+    ],
+    "mask": "M14 158 L14 98 L116 17 Q157 1 261 32 Q296 40 281 118 L228 178 Q54 195 14 158 Z"
+  },
+  "bmw-m3-e30": {
+    "composition": "right",
+    "title": [
+      "M3",
+      "E30"
+    ],
+    "axles": [
+      60,
+      230
+    ],
+    "roof": "M6 59 L7 27 L97 22 L128 3 L198 3 L231 20 L286 21 L289 56 L280 59",
+    "lines": "M104 23 L131 7 L191 7 L214 22 L201 19 L197 24 Z M155 7 V24 M9 34 L285 32 M24 55 L36 34 L77 32 L92 54 H199 L211 32 H256 L265 55 M260 21 V14 L290 12 V18",
+    "subtitle": "A touring car for 5,000 driveways.",
+    "headline": "Down and left for first.",
+    "engine": [
+      "The four behind the badge.",
+      "BMW started with a two-litre four, enlarged it to 2.3 litres and fitted a head with four valves per cylinder. In the original version without a catalytic converter, the S14 makes 200 PS at 6,750 rpm."
+    ],
+    "transmission": [
+      "A straight pull into third.",
+      "First sits down and to the left in the five-speed dogleg gearbox. That puts second straight ahead of third, so the shift between them takes a single pull through the gate."
+    ],
+    "drive": [
+      "Out of the hairpin.",
+      "As the inside rear tyre unloads in a tight turn, it can start to spin. A limited-slip differential helps the outside tyre put the four-cylinder engine’s power to work."
+    ],
+    "design": [
+      "bmw-m3-e30-rear",
+      "The pillars before the wing.",
+      "Look just ahead of the spoiler. BMW widened the pillars either side of the rear window and laid them back at a shallower angle to improve airflow over the boot."
+    ],
+    "detail": [
+      "bmw-m3-e30-white",
+      "A number set by the rulebook.",
+      "The Motorsport stripes on this white car hint at why the M3 existed. To qualify for Group A touring-car racing, BMW needed to sell at least 5,000 road cars in twelve months."
+    ],
+    "sources": [
+      [
+        "BMW · Early M differentials",
+        "https://www.press.bmwgroup.com/usa/article/detail/T0021965EN_US/bmw-m3-the-variable-m-differential-lock"
+      ]
+    ],
+    "mask": "M12 108 L9 48 L47 8 L167 14 L209 62 Q302 75 288 149 L108 189 Z"
+  },
+  "audi-rs6-avant": {
+    "composition": "left",
+    "title": [
+      "RS 6",
+      "Avant"
+    ],
+    "axles": [
+      64,
+      235
+    ],
+    "roof": "M6 60 L10 34 Q31 25 97 24 L131 6 Q185 -1 266 7 L285 7 L280 11 L290 31 L294 57",
+    "lines": "M105 25 L133 10 Q200 5 263 11 L276 25 Z M163 8 L159 25 M216 9 L223 25 M122 6 L141 2 H252 L264 5 M9 36 L37 33 L30 40 H15 M87 55 L211 50 M273 29 L291 31",
+    "subtitle": "A long roof and a twin-turbo V8.",
+    "headline": "When eight becomes four.",
+    "engine": [
+      "Two, three, five and eight.",
+      "Those are the cylinders the V8 can switch off when cruising in a high gear. The valves stay shut and fuel stops flowing until the driver asks for more power."
+    ],
+    "transmission": [
+      "Two gears for the motorway.",
+      "In sixth gear the input and output shafts of the eight-speed tiptronic turn at the same speed. In seventh and eighth the engine can turn more slowly for the same road speed."
+    ],
+    "drive": [
+      "Start with sixty per cent.",
+      "That’s the rear axle’s usual share of torque. If the front tyres start to slip, the mechanical centre differential can send as much as 85 per cent to the rear."
+    ],
+    "design": [
+      "audi-rs6-avant-rear",
+      "Above the oval exhausts.",
+      "The roof runs almost to the very edge of the tailgate. That last stretch makes room for 548 litres of luggage behind the rear seats, rising to 1,658 litres when they fold flat."
+    ],
+    "detail": [
+      "audi-rs6-avant-cockpit",
+      "Two kinds of temperature.",
+      "The glossy black centre panel conceals two displays. On the upper screen the RS monitor can show how hot the tyres are getting. A hand’s breadth below, the second screen sets the temperature for the people inside."
+    ],
+    "sources": [
+      [
+        "Audi · quattro in the RS 6",
+        "https://www.audi.com/en/the-audi-rs-6-avant-and-the-new-audi-rs-6-avant-performance-12345/transmission-12349"
+      ],
+      [
+        "Audi · Driver displays",
+        "https://www.audi.com/en/the-audi-rs-6-avant-and-the-new-audi-rs-6-avant-performance-12345/operating-concept-12355"
+      ]
+    ],
+    "mask": "M13 153 Q7 77 89 61 L153 18 Q249 4 278 46 L290 106 L197 182 Q68 190 13 153 Z"
+  },
+  "mclaren-f1": {
+    "composition": "right",
+    "title": [
+      "F1"
+    ],
+    "axles": [
+      65,
+      237
+    ],
+    "roof": "M5 59 L9 43 Q37 30 86 28 Q127 7 150 9 L155 6 L180 9 L187 14 L221 23 L286 30 L295 45 L287 56",
+    "lines": "M92 29 Q145 2 177 20 L197 31 L144 34 Z M110 29 L160 29 L159 16 M91 40 L198 36 L184 52 L130 55 L178 43 Z M14 43 L42 37 M184 15 L201 29 L226 25",
+    "subtitle": "The best seat is in the middle.",
+    "headline": "Twelve throttles. One pedal.",
+    "engine": [
+      "A direct route for air.",
+      "Air enters a shared carbon-fibre box above the BMW V12. From there each of the twelve cylinders gets its own throttle valve. One movement of your right foot opens all twelve."
+    ],
+    "transmission": [
+      "Through 90 degrees.",
+      "The V12 runs lengthways, but the six-speed manual sits across the car. A pair of bevel gears turns the drive through 90 degrees, keeping the tail short behind a long engine."
+    ],
+    "drive": [
+      "Two turns from lock to lock.",
+      "The rear tyres take all 627 PS. At the front, an unassisted steering rack puts the effort of turning the wheels directly in your hands. Two full turns cover its entire travel."
+    ],
+    "detail": [
+      "mclaren-f1-cockpit",
+      "Three seats in an arrowhead.",
+      "Look past the nearest passenger seat to find the driver’s seat a little further forward. Staggering the three occupants makes room for their shoulders and gives the driver an equal view over both front wings."
+    ],
+    "design": [
+      "mclaren-f1-engine",
+      "Gold under the lid.",
+      "Lift the rear covers and the underside catches the light. Thin sheets of gold foil reflect radiant heat from the V12, shielding the surrounding carbon fibre in the tightly packed engine bay."
+    ],
+    "sources": [
+      [
+        "Motor Sport · Gordon Murray on the F1",
+        "https://www.motorsportmagazine.com/articles/road-cars/gordon-murray-i-designed-mclaren-f1-my-head/"
+      ]
+    ],
+    "mask": "M7 103 L11 42 L114 13 Q183 12 213 56 Q294 55 292 145 L237 176 Q95 207 7 103 Z"
+  },
+  "aston-martin-vanquish": {
+    "composition": "centre",
+    "title": [
+      "Vanquish"
+    ],
+    "axles": [
+      60,
+      236
+    ],
+    "roof": "M4 57 L8 39 Q30 28 119 28 Q162 2 210 19 Q268 36 294 26 L291 46 L283 56",
+    "lines": "M128 29 Q170 11 220 27 L188 32 Z M83 34 L143 34 L105 40 L96 48 L91 39 M96 54 Q178 51 231 29 M237 27 Q267 33 293 27",
+    "subtitle": "A long bonnet and a sudden ending.",
+    "headline": "A thousand newton metres.",
+    "engine": [
+      "Boost in reserve.",
+      "At part throttle, the Vanquish can ask its two turbos to build more pressure than the V12 needs at that moment. When you press the pedal further to overtake, the extra boost is already there."
+    ],
+    "transmission": [
+      "Across the length of the car.",
+      "A carbon-fibre shaft carries the V12’s torque back to an eight-speed ZF automatic. Aston Martin chose the final gearing with one particular figure in mind, a top speed of 345 km/h."
+    ],
+    "drive": [
+      "135 milliseconds.",
+      "On a patchy road, one rear tyre can lose grip while the other still has plenty. The electronic differential can go from fully open to fully locked in 135 milliseconds to manage that difference."
+    ],
+    "design": [
+      "aston-martin-vanquish-profile",
+      "An extra 80 millimetres.",
+      "Find the front wheel, then follow the side strake towards the windscreen. Aston Martin added all 80 millimetres of the new car’s extra wheelbase in this stretch. It gives the two-seat cabin its striking rearward stance."
+    ],
+    "detail": [
+      "aston-martin-vanquish-rear",
+      "The cut that cleans up the air.",
+      "The roof’s long curve ends abruptly at the dark panel Aston Martin calls the Shield. That sharp cut helps reduce drag. Look to either side and you’ll find seven slim blades of light in each lamp."
+    ],
+    "sources": [],
+    "mask": "M8 126 Q8 29 118 40 L193 64 Q302 75 289 152 Q281 175 168 185 L22 141 Z"
+  },
+  "bentley-flying-spur-speed": {
+    "composition": "left",
+    "title": [
+      "Flying Spur",
+      "Speed"
+    ],
+    "axles": [
+      52,
+      237
+    ],
+    "roof": "M5 54 L8 30 Q46 22 92 23 L125 6 Q161 -2 224 7 L257 25 L289 27 L295 46 L288 56",
+    "lines": "M99 24 L128 10 Q178 5 219 11 L242 25 Z M159 8 L157 25 V52 M206 10 L212 25 L203 49 M75 54 L211 53 M75 31 L232 29 M83 34 L88 46 L94 34",
+    "subtitle": "Four doors and four-wheel steering.",
+    "headline": "Top speed in sixth.",
+    "engine": [
+      "Twelve cylinders in four rows.",
+      "Look closely at the W12 layout. The cylinders on each side sit in two staggered rows, shortening the engine. Two turbochargers help this compact six-litre unit deliver 900 Nm in the Flying Spur."
+    ],
+    "transmission": [
+      "Two gears left over.",
+      "The Flying Spur reaches 333 km/h in sixth. That leaves two more ratios in the dual-clutch gearbox. Seventh and eighth are overdrives, bringing the engine speed down for long stretches of motorway."
+    ],
+    "drive": [
+      "The rear axle leads.",
+      "Most of the time the rear wheels propel the saloon. As the available grip changes, the all-wheel-drive system can send some of the W12’s torque forward to help pull the car through a bend."
+    ],
+    "design": [
+      "bentley-flying-spur-speed-profile",
+      "Getting round a tight corner.",
+      "Nearly 3.2 metres separate the centres of those black wheels. At low speeds the rear pair can turn up to 4.1 degrees against the fronts, helping a car this long negotiate a narrow street."
+    ],
+    "detail": [
+      "bentley-flying-spur-speed-grille",
+      "A pattern in the mesh.",
+      "The white paint on this demonstration car picks out the Speed’s dark grille. Look below the number plate and the same diamond pattern appears again, stretching across the lower opening and out towards the corners."
+    ],
+    "sources": [
+      [
+        "Autocar · Inside the W12",
+        "https://www.autocar.co.uk/car-news/new-cars/magic-behind-bentleys-unshakable-w12-legend"
+      ],
+      [
+        "MotorTrend · Flying Spur Speed gearing and drive",
+        "https://www.motortrend.com/features/2023-bentley-flying-spur-speed-first-look-review"
+      ]
+    ],
+    "mask": "M67 130 L74 92 L127 75 L161 51 Q260 29 246 97 L169 160 Q79 155 67 130 Z"
+  },
+  "bugatti-veyron-16-4": {
+    "composition": "left",
+    "title": [
+      "Veyron",
+      "16.4"
+    ],
+    "axles": [
+      63,
+      232
+    ],
+    "roof": "M6 58 L11 42 Q49 30 80 30 Q135 -1 187 17 L208 20 L211 16 L235 19 L241 23 L282 28 L294 38 L290 55",
+    "lines": "M90 30 Q140 7 173 18 L192 29 Z M112 19 Q181 1 202 32 L191 55 H90 M158 35 L191 34 L166 52 M245 24 L286 24 L282 28 M9 42 L32 40",
+    "subtitle": "The second key to 407 km/h.",
+    "headline": "Sixteen pistons, one crank.",
+    "engine": [
+      "Four rows of four.",
+      "Picture two narrow V8s set at right angles. All sixteen pistons turn one crankshaft, keeping the eight-litre engine short enough to fit between the seats and the rear axle."
+    ],
+    "transmission": [
+      "Look ahead of the engine.",
+      "Bugatti mounted its seven-speed gearbox lengthways in front of the W16. Inside it two clutches, each made from a stack of discs running in oil, handle 1,250 Nm."
+    ],
+    "drive": [
+      "A long way from the W16.",
+      "Tucked behind the front differential is the unit that shares power between the two axles. With all four tyres driving, the original Veyron reached 100 km/h in 2.5 seconds."
+    ],
+    "design": [
+      "bugatti-veyron-16-4-rear",
+      "Two degrees at top speed.",
+      "The raised wing above the four round lamps changes position for a top-speed run. Turning the separate Speed Key sets the wing to just two degrees and lowers the body to cut drag."
+    ],
+    "detail": [
+      "bugatti-veyron-16-4-cockpit",
+      "The dial on the left.",
+      "Behind the leather wheel, the driver gets a rather unusual companion to the rev counter. A small dial on the left shows how much power the engine is producing, marked in steps of a hundred horsepower."
+    ],
+    "sources": [
+      [
+        "Bugatti · How the Veyron began",
+        "https://newsroom.bugatti.com/press-releases/15-years-of-bugatti-veyron-how-it-all-began"
+      ],
+      [
+        "Bugatti · The seven-speed gearbox",
+        "https://newsroom.bugatti.com/press-releases/the-world-s-first-twin-clutch-gearbox-with-seven-speeds"
+      ],
+      [
+        "Bugatti · The power gauge",
+        "https://newsroom.bugatti.com/press-releases/the-bugatti-veyron-on-the-track-of-the-targa-florio"
+      ]
+    ],
+    "mask": "M7 146 Q9 72 79 68 L139 41 Q228 26 292 71 L292 115 L140 165 Q29 168 7 146 Z"
+  },
+  "lotus-emira-v6-se": {
+    "composition": "right",
+    "title": [
+      "Emira",
+      "V6 SE"
+    ],
+    "axles": [
+      66,
+      232
+    ],
+    "roof": "M6 56 L11 42 Q42 27 83 29 Q143 -6 204 20 L224 25 Q266 24 293 32 L290 48 L280 57",
+    "lines": "M90 29 Q143 4 192 23 L170 30 H94 M94 51 L204 29 L177 54 L123 55 Q166 50 173 43 Z M14 42 L47 32 L28 44 Z M241 27 L286 27",
+    "subtitle": "A gear change you can see.",
+    "headline": "Three pedals. Six cylinders.",
+    "engine": [
+      "Boost by belt.",
+      "Behind the seats, a belt from the crankshaft drives the supercharger on the 3.5-litre V6. As the revs climb, the compressor spins faster with the engine, feeding more air to both banks of cylinders."
+    ],
+    "transmission": [
+      "The mechanism in plain sight.",
+      "Look down the gear lever to the opening in the console. You can see the linkage move as you select each of the six gears. A revised gearbox mount helps make those movements more precise."
+    ],
+    "drive": [
+      "Grip at the inside wheel.",
+      "As the Emira leans into a bend, the inside rear tyre carries less weight. The manual V6 SE’s limited-slip differential helps the outside tyre put its extra grip to work as you accelerate away."
+    ],
+    "design": [
+      "lotus-emira-v6-se-side",
+      "A scoop behind each door.",
+      "On this earlier red V6, the reflection along the door bends sharply inwards behind the handle. The opening it reveals feeds air towards the engine bay, tucked between the cabin and the rear wheels."
+    ],
+    "detail": [
+      "lotus-emira-v6-se-show",
+      "Up over the front wings.",
+      "Notice how the tops of the front wings rise on either side of the purple bonnet. The headlamps run up those ridges towards the windscreen, leaving a low channel between them for the two bonnet vents."
+    ],
+    "sources": [
+      [
+        "Lotus · The exposed gear linkage",
+        "https://www.lotuscars.com/en/emira/interior"
+      ]
+    ],
+    "mask": "M8 117 L11 62 L83 39 Q164 26 224 79 Q298 82 290 164 L136 176 L18 132 Z"
+  },
+  "lotus-emira-turbo-se": {
+    "composition": "left",
+    "title": [
+      "Emira",
+      "Turbo SE"
+    ],
+    "axles": [
+      66,
+      232
+    ],
+    "roof": "M6 56 L11 42 Q42 27 83 29 Q143 -6 204 20 L224 25 Q266 24 293 32 L290 48 L280 57",
+    "lines": "M90 29 Q143 4 192 23 L170 30 H94 M94 51 L204 29 L177 54 L123 55 Q166 50 173 43 Z M14 42 L47 32 L28 44 Z M241 27 L286 27",
+    "subtitle": "Four cylinders, eight ratios, four seconds.",
+    "headline": "Two channels. One turbine.",
+    "engine": [
+      "Separate the pulses.",
+      "The two-litre AMG engine has one turbo with two passages. Each carries exhaust pulses from a different pair of cylinders to the turbine, helping it respond quickly when you open the throttle."
+    ],
+    "transmission": [
+      "One gear ahead.",
+      "While one clutch carries the drive in third, the other side of the eight-speed gearbox can already have fourth ready. Pull the paddle and the two clutches hand the drive from one to the other."
+    ],
+    "drive": [
+      "The first four seconds.",
+      "The rear wheels have 480 Nm to handle, 60 Nm more than in the manual V6 SE. Launch control helps put it to use. Lotus quotes four seconds from rest to 100 km/h."
+    ],
+    "design": [
+      "lotus-emira-turbo-se-nose",
+      "Two cuts in the bonnet.",
+      "At the nose of this Zinc Grey Emira, the bodywork dips beside each headlamp. Follow the grid of reflected windows across the bonnet. It bends sharply down into the open vents as it reaches the front wings."
+    ],
+    "detail": [
+      "lotus-emira-turbo-se-tail",
+      "The spoiler is the tail.",
+      "Follow the black edge above the red lamps. The rear deck itself turns up to form the spoiler. Lower down, the two round exhaust outlets sit within the diffuser, just below the number plate."
+    ],
+    "sources": [
+      [
+        "Lotus · Emira bodywork and airflow",
+        "https://www.lotuscars.com/en/emira"
+      ]
+    ],
+    "mask": "M4 128 Q-3 62 45 63 L119 43 Q186 35 218 80 Q295 85 292 154 L152 181 L9 147 Z"
+  },
+  "jaguar-f-type-r": {
+    "composition": "right",
+    "title": [
+      "F-Type",
+      "R"
+    ],
+    "axles": [
+      58,
+      232
+    ],
+    "roof": "M6 59 L7 39 Q38 26 114 26 C167 -5 203 19 246 27 L285 30 L294 43 L286 56",
+    "lines": "M122 28 Q156 7 219 26 L182 31 Z M84 35 L103 36 L99 45 H89 Z M88 54 Q158 53 213 41 M12 37 L45 31 L32 39 Z M255 29 L291 33 L279 37",
+    "subtitle": "Four tailpipes and a quiet start.",
+    "headline": "Five litres under pressure.",
+    "engine": [
+      "The crankshaft does two jobs.",
+      "The V8 turns the wheels and drives its own air compressor. With the supercharger packing more air into each cylinder, the five-litre engine delivers its full 700 Nm from 3,500 to 5,000 rpm."
+    ],
+    "transmission": [
+      "A lesson from Project 8.",
+      "Jaguar drew on its work with the XE SV Project 8 to sharpen the R’s eight-speed automatic. The changes are easiest to spot when you pull a paddle and time the shift yourself."
+    ],
+    "drive": [
+      "Across and along.",
+      "In a wet bend, grip can vary from one tyre to the next. The R can shift torque between front and rear axles, while an active differential shares it between the two back wheels."
+    ],
+    "design": [
+      "jaguar-f-type-r-street",
+      "A lower line of sight.",
+      "The slim headlamps run almost horizontally from the grille into the front wings. On this blue coupé, follow the upper edge of the lamp to find the seam where the clamshell bonnet meets the wing."
+    ],
+    "detail": [
+      "jaguar-f-type-r-rear",
+      "Before the neighbours wake.",
+      "Count the four pipes beneath the tail lamps. Behind them, valves in the rear silencer stay closed when you use Quiet Start. They open automatically as the engine comes under load."
+    ],
+    "sources": [
+      [
+        "Jaguar · All-wheel drive and active differential",
+        "https://media.jlr.com/archive-jaguar/en-us/news/2019/12/new-jaguar-f-type"
+      ]
+    ],
+    "mask": "M6 118 L12 49 Q69 -13 201 59 Q293 78 288 165 Q138 211 6 118 Z"
+  },
+  "jaguar-e-type": {
+    "composition": "left",
+    "title": [
+      "E-Type"
+    ],
+    "axles": [
+      57,
+      228
+    ],
+    "roof": "M5 46 Q7 27 124 28 L153 7 Q176 0 213 14 L255 28 Q287 30 295 39 Q284 52 257 55",
+    "lines": "M130 28 L155 10 Q180 7 215 23 L214 27 Z M179 10 V27 M82 54 H203 M87 37 Q179 43 230 32 M12 39 Q35 29 88 34 M19 52 L6 48 M261 45 Q281 42 291 39",
+    "subtitle": "Geneva, March 1961.",
+    "headline": "A straight-six and a long nose.",
+    "engine": [
+      "Three carburettors for six.",
+      "Jaguar carried the 3.8-litre XK engine over from the XK150 S. Three carburettors fed the six cylinders. A separate frame reaching forward from the cabin supported the long engine under that rising bonnet."
+    ],
+    "transmission": [
+      "A pause for first.",
+      "The original four-speed Moss gearbox left first gear without synchromesh. Coming back down into first while moving meant matching the speeds of the gears yourself, a small ritual of driving the early E-Type."
+    ],
+    "drive": [
+      "Each wheel finds its own path.",
+      "Bob Knight designed an independent rear suspension for the E-Type. When one driven wheel met a bump, it could rise on its own springs while its partner followed the surface on the other side."
+    ],
+    "design": [
+      "jaguar-e-type-green",
+      "Under glass.",
+      "On this green coupé, the chrome rings trace the shape of the glass covers over the headlamps. They let the curve of each front wing continue all the way down to the oval air intake."
+    ],
+    "detail": [
+      "jaguar-e-type-rear",
+      "Bob Blake’s roof.",
+      "The E-Type began as an open car. Metalworker Bob Blake worked out how to close it, shaping the roof, rear wings and back door together. The broad curve of the rear window shows how neatly those parts meet."
+    ],
+    "sources": [
+      [
+        "Jaguar Daimler Heritage Trust · E-Type evolution",
+        "https://www.jaguarheritage.com/e-type-evolution-exhibition/"
+      ]
+    ],
+    "mask": "M26 113 Q6 28 115 34 L151 39 L170 72 Q283 79 274 136 Q232 189 121 176 Z"
+  }
+}
