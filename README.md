@@ -10,13 +10,17 @@ The collection covers 24 cars from 12 marques. Each model links to its matching 
 
 For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.
 
-The Ferrari 812 Superfast feature at `/cars/ferrari-812-superfast` includes a full-screen gallery with swipe, arrow-key navigation and zoom. It respects reduced motion, and the photographs link to JPEGs when JavaScript is disabled. Catalogue cards load their second angle on hover or keyboard focus.
+The Ferrari 812 Superfast (`/cars/ferrari-812-superfast`) and Lamborghini Revuelto (`/cars/lamborghini-revuelto`) share a cinematic model layout with animated performance figures, chapter navigation and six photographs each. Swipe, use the arrow keys or zoom in the full-screen viewer. Both pages respect reduced motion and link to JPEGs when JavaScript is disabled.
+
+On the Revuelto page, select a component in the illustration or use the tabs to explore the V12, front motors, rear motor and battery. All four descriptions are available without JavaScript. Members can save the car and open My Garage with it preselected. Comparisons still require two to four distinct cars saved by that member.
+
+Catalogue cards load their second angle on hover or keyboard focus.
 
 All 12 brand pages at `/brands/<slug>` have distinct covers, typography and colours. Each pairs five sourced milestones with a verified quote, interactive powertrain illustrations and two model galleries. Select a year with the arrow keys, swipe a photograph or link to a milestone like `/brands/porsche#year-1972`. Both engineering layouts and all five milestones are readable without JavaScript. Motion respects the visitor’s reduced-motion preference.
 
 The stories in `catalogue/brand_stories.json` supply the cover, dates, sources and engine positions. The diagrams use the catalogue’s engine layouts and driven wheels. They illustrate the arrangement of components and are not to scale. Future brands without a story use the standard page.
 
-Sources, creators, licences and editing notes for 98 model photographs and 38 brand history photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
+Sources, creators, licences and editing notes for 100 model photographs and 38 brand history photographs are stored in `catalogue/assets.json` and published at `/collection/credits`. The responsive WebP files and JPEG fallbacks are served locally. Check the individual CC BY, CC BY-SA or CC0 terms before reusing an image. The Inter font licence is included in `static/collection/fonts`.
 
 ## My Garage and favourites
 

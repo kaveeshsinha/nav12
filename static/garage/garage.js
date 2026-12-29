@@ -9,6 +9,7 @@
   const update = () => {
     const count = picks.filter(input => input.checked).length;
     submit.disabled = count < 2 || count > 4;
+    if (picks.length < 2) return;
     status.textContent = count > 4
       ? `${count} selected. Remove ${count - 4} to compare up to 4 cars.`
       : `${count} selected. Choose 2–4 cars to compare.`;

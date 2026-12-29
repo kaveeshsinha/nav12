@@ -80,6 +80,29 @@ class GarageTests(unittest.TestCase):
         self.assertIn('action="/garage/remove/ferrari-296-gtb"', html)
         self.assertIn('action="/garage/add/ferrari-812-superfast"', html)
 
+    def test_revuelto_compare_shortcut_preserves_ownership_and_minimum(self):
+        slug = 'lamborghini-revuelto'
+        path = '/cars/' + slug
+        target = f'/garage?compare={slug}#garage-compare'
+        html = self.client.get(path).get_data(as_text=True)
+        section = html.split('id="compare"', 1)[1].split('</section>', 1)[0]
+        self.assertIn(f'action="/garage/add/{slug}"', section)
+        self.assertIn('name="csrf_token"', section)
+        self.assertIn(f'name="next" value="{target}"', section)
+        self.assertEqual(self.store.list_slugs('GarageAlice'), [])
+        self.assertEqual(self.post('add', slug, next=target).location, target)
+        self.assertIn(f'href="{target}"', self.client.get(path).get_data(as_text=True))
+        self.assertIn(b'data-compare-car checked', self.client.get(target).data)
+        self.assertEqual(self.client.get('/garage/compare?car=' + slug).status_code, 400)
+        other = 'ferrari-812-superfast'
+        self.post('add', other)
+        self.assertEqual(self.client.get(f'/garage/compare?car={slug}&car={other}').status_code, 200)
+        self.assertNotIn(b'data-compare-car checked', self.client.get('/garage').data)
+        self.login('GarageBob')
+        self.post('add', other)
+        self.assertNotIn(b'data-compare-car checked', self.client.get(target).data)
+        self.assertEqual(self.client.get(f'/garage/compare?car={slug}&car={other}').status_code, 400)
+
     def test_save_is_idempotent_case_insensitive_and_persistent(self):
         self.save()
         self.store.add('garagealice', self.slugs[0])

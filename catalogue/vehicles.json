@@ -154,14 +154,16 @@
       "body": "Coupé",
       "verified": "2026-10-13",
       "images": [
-        "lamborghini-revuelto-front",
+        "lamborghini-revuelto-opera-unica",
         "lamborghini-revuelto-rear",
+        "lamborghini-revuelto-profile",
+        "lamborghini-revuelto-front",
         "lamborghini-revuelto-steering-wheel",
         "lamborghini-revuelto-console"
       ],
       "media_gap": "",
-      "verification_note": "Checked against Lamborghini’s model specifications and digital brochure. Power is combined system output; torque is V12 output only. The 2023 launch date is supported by manufacturer news; brochure accessible through indexed text.",
-      "extra_source": "https://www.lamborghini.com/sites/it-en/files/DAM/lamborghini/facelift_2019/model_detail/revuelto/2024/brochure/06_24/REVUELTO_DIGITAL_BROCHURE_EN_2024.pdf",
+      "verification_note": "Lamborghini quotes 1,015 PS for the complete hybrid system and 725 Nm for the V12 alone. The opening photograph shows the one-off Opera Unica finish.",
+      "extra_source": "https://www.lamborghini.com/original/DAM/lamborghini/facelift_2019/model_detail/revuelto/2024/brochure/REVUELTO_DIGITAL_BROCHURE_EN_2024.pdf",
       "engine_layout": "v12",
       "induction": "naturally-aspirated",
       "turbo_count": 0

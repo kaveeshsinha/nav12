@@ -1,0 +1,142 @@
+{% extends 'collection/base.html' %}
+{% set model_story = true %}
+{% block body_class %}collection-page sf{% endblock %}
+{% block head_extra %}
+{{ super() }}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/model_story.css') }}">
+{% endblock %}
+
+{% macro icon(name) -%}
+<svg class="sf-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == 'grid' %}<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+  {% elif name == 'expand' %}<path d="M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6"/>
+  {% elif name == 'left' %}<path d="m14.5 5-7 7 7 7"/>
+  {% elif name == 'right' %}<path d="m9.5 5 7 7-7 7"/>
+  {% elif name == 'down' %}<path d="M12 3v18m-7-7 7 7 7-7"/>
+  {% elif name == 'close' %}<path d="m5 5 14 14M19 5 5 19"/>
+  {% elif name == 'zoom' %}<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="sf-plus" d="M10 7v6"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro story_image(key, sizes='(max-width: 840px) 88vw, 51vw') -%}
+  {% set asset = gallery_assets[key] %}
+  <a class="sf-frame" href="{{ url_for('static', filename=asset.file ~ '-1600.jpg') }}" data-open="{{ key }}">
+    {{ photo(car, gallery_assets, asset_id=key, sizes=sizes) }}
+    <span class="sf-circle">{{ icon('expand') }}</span>
+  </a>
+{%- endmacro %}
+
+{% block content %}
+{% set lead = gallery_assets[car.images[0]] %}
+<a class="nv-skip" href="#gallery-content">Skip to the car</a>
+<article id="gallery-content">
+  <section id="overview" class="sf-hero" aria-label="{{ brand.name }} {{ car.name }}">
+    <nav class="nv-path-line" aria-label="Breadcrumb">
+      {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
+      {{ icon('right') }}<a href="{{ url_for('collection.index') }}">Collection</a>
+      {{ icon('right') }}<a href="{{ url_for('collection.brand', brand_slug=brand.slug) }}">{{ brand.name }}</a>
+    </nav>
+    <div class="sf-intro">
+      <p class="sf-label sf-make">{{ brand.name }}</p>
+      <h1>{% block model_title %}{{ car.name }}{% endblock %}</h1>
+      {% block subtitle %}<p class="sf-sub">{{ car.engine }}</p>{% endblock %}
+      <div class="sf-stage" aria-hidden="true">
+        <picture class="sf-slide is-current" data-cover>
+          <source type="image/webp" sizes="{% block cover_sizes %}(max-width: 840px) 147vw, 100vw{% endblock %}" srcset="{% for size in [480,960,1600,2560] %}{{ url_for('static', filename=lead.file ~ '-' ~ size ~ '.webp') }} {{ size }}w{% if not loop.last %}, {% endif %}{% endfor %}">
+          <img src="{{ url_for('static', filename=lead.file ~ '-1600.jpg') }}" width="{{ lead.width }}" height="{{ lead.height }}" alt="" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="sf-actions">
+        <a class="sf-gallery-link" href="#gallery" data-open="current">{{ icon('grid') }} View gallery</a>
+        {% include 'garage/favourite.html' %}
+      </div>
+    </div>
+    <div class="sf-bar">
+      <a class="sf-scroll" href="#performance">{{ icon('down') }} Scroll to explore</a>
+      {% block photo_label scoped %}{% endblock %}
+      <div class="sf-switch" data-controls hidden>
+        <span class="sf-count" aria-live="polite" aria-atomic="true"><b data-index>01</b><span class="sf-meter" aria-hidden="true"></span><span class="sf-of"> of </span>{{ '%02d'|format(car.images|length) }}</span>
+        <button type="button" class="sf-circle" data-step="-1" aria-label="Previous hero photo">{{ icon('left') }}</button>
+        <button type="button" class="sf-circle" data-step="1" aria-label="Next hero photo">{{ icon('right') }}</button>
+      </div>
+    </div>
+  </section>
+  <div class="sf-body">
+    <nav class="sf-dock" aria-label="Model sections">
+      <a class="sf-model" href="#overview">{{ car.name }}</a>
+      <div>{% for id, name in [('performance','Performance'),('engineering','Engineering'),('design','Design'),('gallery','Gallery'),('specifications','Specs')] %}
+        <a href="#{{ id }}">{{ name }}</a>
+      {% endfor %}</div>
+    </nav>
+    <section id="performance" aria-label="Performance" class="sf-width">
+      <dl class="sf-stats">
+        {% for label, number, unit in [('Combined power' if car.powertrain == 'Plug-in hybrid' else 'Power',car.power,'PS'),('V12 torque' if 'V12 only' in car.torque else 'Torque',car.torque.split()[0],'Nm'),('0–100 km/h',car.acceleration,'s'),('Top speed',car.speed,'km/h')] %}
+        <div><dt>{{ label }}</dt><dd><span data-value="{{ number }}">{{ '{:,}'.format(number) if number is integer else number }}</span> <small>{{ unit }}</small></dd></div>
+        {% endfor %}
+      </dl>
+    </section>
+    {% block chapters %}{% endblock %}
+    <section id="gallery" class="sf-width sf-gallery">
+      <div class="sf-section-head" data-reveal>
+        <h2>Gallery</h2><span>{{ '%02d'|format(car.images|length) }} photographs</span>
+      </div>
+      <div class="sf-grid">
+        {% for key in car.images %}
+        {% set asset = gallery_assets[key] %}
+        <figure>
+          <a href="{{ url_for('static', filename=asset.file ~ '-1600.jpg') }}" data-gallery-image data-key="{{ key }}" data-view="{{ asset.view }}" data-credit="{{ asset.creator }} · {{ asset.license }}" data-webp="{{ url_for('static', filename=asset.file ~ '-1600.webp') }}">
+            {{ photo(car, gallery_assets, asset_id=key) }}
+            <span class="sf-circle">{{ icon('expand') }}</span>
+          </a>
+          <figcaption>{{ asset.view }} <a href="{{ url_for('collection.credits') }}#{{ key }}" aria-label="Photo credit for {{ asset.view }}">Credit ↗</a></figcaption>
+        </figure>
+        {% endfor %}
+      </div>
+      {% if car.media_gap %}<p class="sf-note">{{ car.media_gap }}</p>{% endif %}
+    </section>
+    {% if car_quote %}
+    <figure class="sf-quote sf-width" data-reveal>
+      <blockquote cite="{{ car_quote.source }}">“{{ car_quote.text }}”</blockquote>
+      <figcaption><a href="{{ car_quote.source }}" target="_blank" rel="noopener noreferrer">{{ car_quote.speaker }} · {{ car_quote.role }} {{ arrow() }}</a></figcaption>
+    </figure>
+    {% endif %}
+    <section id="specifications" class="sf-width sf-specs">
+      <div>
+        <p class="sf-label">{{ car.year }} &nbsp; / &nbsp; {{ car.market }}</p>
+        <h2>Specifications</h2>
+        <p class="sf-note">{{ car.verification_note }}</p>
+        <div id="sources">
+          {% block sources %}{% endblock %}
+          <a class="sf-text" href="{{ url_for('collection.credits') }}#{{ car.images[0] }}">Photography credits {{ arrow() }}</a>
+        </div>
+      </div>
+      {% include 'collection/technical_record.html' %}
+    </section>
+    {% block compare %}{% endblock %}
+    <section class="sf-width sf-more">
+      <div class="sf-section-head"><h2>Keep exploring</h2><a href="{{ url_for('collection.index') }}">All cars {{ arrow() }}</a></div>
+      <div class="nv-grid">{% for other, reason in related %}{{ card(other, gallery_brands, gallery_assets, reason) }}{% endfor %}</div>
+      {{ explore_nav('nav') }}
+    </section>
+  </div>
+</article>
+<dialog class="sf-viewer" aria-label="{{ car.name }} gallery">
+  <div class="sf-toolbar">
+    <span data-gallery-counter></span>
+    <button class="sf-circle" type="button" data-zoom aria-label="Zoom in" aria-pressed="false">{{ icon('zoom') }}</button>
+    <button class="sf-circle" type="button" data-close aria-label="Close gallery" autofocus>{{ icon('close') }}</button>
+  </div>
+  <div class="sf-canvas"><img alt=""></div>
+  <div class="sf-tools">
+    <button class="sf-circle" type="button" data-step="-1" aria-label="Previous photograph">{{ icon('left') }}</button>
+    <p aria-live="polite"><strong data-caption></strong><a data-author></a></p>
+    <button class="sf-circle" type="button" data-step="1" aria-label="Next photograph">{{ icon('right') }}</button>
+  </div>
+</dialog>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script defer src="{{ url_for('static', filename='collection/model_story.js') }}"></script>
+{% endblock %}

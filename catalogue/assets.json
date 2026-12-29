@@ -2040,5 +2040,35 @@
     "depicted_model": "BMW 3.0 CSL re-creation",
     "checked": "2026-12-29",
     "attribution_requirements": "Resized and re-encoded for the web. Some layouts crop the view and add a gradient. Adapted versions use the same licence."
+  },
+  "lamborghini-revuelto-opera-unica": {
+    "file": "collection/media/lamborghini-revuelto-opera-unica",
+    "width": 3133,
+    "height": 2350,
+    "alt": "A red and orange Revuelto Opera Unica under spotlights, its Y-shaped running lights reflected in the floor.",
+    "view": "Opera Unica / front",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamborghini_Revuelto_Opera_Unica_001.jpg",
+    "creator": "JustAnotherCarDesigner",
+    "license": "CC0 1.0",
+    "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "notes": "“Lamborghini Revuelto Opera Unica 001.jpg”. Photographed in November 2024. This individual Opera Unica finish differs from the standard production car.",
+    "depicted_model": "Lamborghini Revuelto Opera Unica",
+    "checked": "2026-12-29",
+    "attribution_requirements": "Resized and re-encoded for the web. Some layouts crop the view and add a gradient."
+  },
+  "lamborghini-revuelto-profile": {
+    "file": "collection/media/lamborghini-revuelto-profile",
+    "width": 4885,
+    "height": 3417,
+    "alt": "A yellow Lamborghini Revuelto in profile on a display plinth, showing the low roofline and sculpted side intake.",
+    "view": "Exterior / side profile",
+    "source": "https://commons.wikimedia.org/wiki/File:Lamborghini_Revuelto_(2024)_(53621749676).jpg",
+    "creator": "Charles from Port Chester, New York",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "notes": "“Lamborghini Revuelto (2024) (53621749676).jpg”. Photographed on 29 March 2024. Originally shared on Flickr by usf1fan2, with the licence confirmed by Wikimedia Commons on 5 April 2024.",
+    "depicted_model": "Lamborghini Revuelto",
+    "checked": "2026-12-29",
+    "attribution_requirements": "Resized and re-encoded for the web. Some layouts crop the view and add a gradient."
   }
 }

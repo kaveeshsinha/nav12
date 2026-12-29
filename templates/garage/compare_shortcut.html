@@ -1,0 +1,18 @@
+<section id="compare" class="sf-width sf-compare" aria-labelledby="compare-title">
+  {% set destination = url_for('garage.index', compare=car.slug, _anchor='garage-compare') %}
+  <div>
+    <h2 id="compare-title">Compare the {{ car.name }}.</h2>
+    <p>See the specs side by side with up to three other cars from My Garage.</p>
+  </div>
+  {% if not session.get('username') %}
+  <a href="{{ url_for('login', next=url_for('collection.car', car_slug=car.slug, _anchor='compare')) }}">Log in to compare {{ arrow() }}</a>
+  {% elif car.slug in saved_car_slugs %}
+  <a href="{{ destination }}">Choose cars in My Garage {{ arrow() }}</a>
+  {% else %}
+  <form method="post" action="{{ url_for('garage.add', car_slug=car.slug) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ destination }}">
+    <button type="submit">Save and compare {{ arrow() }}</button>
+  </form>
+  {% endif %}
+</section>

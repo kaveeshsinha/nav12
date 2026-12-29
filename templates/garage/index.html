@@ -29,7 +29,7 @@
       <div class="nv-garage-card-top">
         <span class="nv-garage-position">#{{ saved.rank }}{% if saved.rank == 1 %}<span>Dream car</span>{% endif %}</span>
         <label class="nv-garage-compare-check">
-          <input type="checkbox" name="car" value="{{ car.slug }}" form="garage-compare" aria-describedby="garage-compare-hint" data-compare-car>
+          <input type="checkbox" name="car" value="{{ car.slug }}" form="garage-compare" aria-describedby="garage-compare-hint" data-compare-car{% if request.args.get('compare') == car.slug %} checked{% endif %}>
           <span>Compare<span class="nv-sr-only"> {{ gallery_brands[car.brand].name }} {{ car.name }}</span></span>
         </label>
       </div>

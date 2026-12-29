@@ -10,6 +10,7 @@
 
   // Each slide loads on demand. Keep the previous view until the new one decodes.
   const stage = hero.querySelector('.sf-stage');
+  const photoLabel = hero.querySelector('[data-photo-label]');
   const slides = [stage.querySelector('picture')];
   let selection = 0;
   function select(index) {
@@ -19,7 +20,8 @@
     if (!slides[index]) {
       const picture = photos[index].querySelector('picture').cloneNode(true);
       picture.className = 'sf-slide';
-      picture.querySelector('source').sizes = '(max-width:840px) 100vw, 72vw';
+      const source = picture.querySelector('source');
+      if (source) source.sizes = '(max-width:840px) 100vw, 72vw';
       const image = picture.querySelector('img');
       image.loading = 'eager';
       image.alt = '';
@@ -33,6 +35,7 @@
         if (index !== 0) select(0);
         return;
       }
+      if (photoLabel) photoLabel.textContent = photos[index].dataset.view;
       slides.forEach(item => item.classList.toggle('is-current', item === slide));
     };
     const image = slide.querySelector('img');
@@ -144,13 +147,15 @@
     const figures = [...stats.querySelectorAll('[data-value]')].map(node => {
       const value = node.dataset.value;
       const prefix = value.startsWith('>') ? '>' : '';
-      return {node, prefix, value: Number(value.slice(prefix.length)), places: value.includes('.') ? 1 : 0};
+      const places = value.includes('.') ? 1 : 0;
+      const format = new Intl.NumberFormat('en-US', {minimumFractionDigits: places, maximumFractionDigits: places});
+      return {node, prefix, value: Number(value.slice(prefix.length)), format};
     });
     const start = performance.now();
     function frame(now) {
       const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, now - start) / 950);
-      for (const {node, prefix, value, places} of figures) {
-        node.textContent = prefix + (value * (1 - (1 - progress) ** 4)).toFixed(places);
+      for (const {node, prefix, value, format} of figures) {
+        node.textContent = prefix + format.format(value * (1 - (1 - progress) ** 4));
       }
       if (progress < 1) requestAnimationFrame(frame);
     }

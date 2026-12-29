@@ -31,7 +31,7 @@ class DiscoveryTests(unittest.TestCase):
                 self.assertEqual(set(re.findall(r'class="nv-card-link" href="/cars/([^"]+)"', html)),
                                  {c['slug'] for c in models})
         photos = [key for car in CARS.values() for key in car['images']]
-        self.assertEqual(len(photos), 98)
+        self.assertEqual(len(photos), 100)
         self.assertEqual(len(set(photos)), len(photos))
         editorial = {story['hero'] for story in BRAND_STORIES.values()}
         editorial.update(item['image'] for story in BRAND_STORIES.values()

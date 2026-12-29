@@ -1,0 +1,79 @@
+{% extends 'collection/model_story.html' %}
+{% block body_class %}{{ super() }} rv{% endblock %}
+{% block meta_description %}Explore the Lamborghini Revuelto in six photographs. See how its 6.5-litre V12, three electric motors and tunnel battery fit together, then compare the launch specifications.{% endblock %}
+{% block head_extra %}
+{{ super() }}
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/revuelto.css') }}">
+{% endblock %}
+{% block cover_sizes %}(max-width: 840px) 107vw, 100vw{% endblock %}
+{% block model_title %}<em>{{ car.name }}</em>{% endblock %}
+{% block subtitle %}<p class="sf-sub">6.5 L V12 <span>+</span> Three electric motors</p>{% endblock %}
+{% block photo_label %}
+<a class="rv-photo" href="#gallery" data-open="current"><span data-photo-label>{{ lead.view }}</span> {{ icon('expand') }}</a>
+{% endblock %}
+
+{% block chapters %}
+{% set parts = [
+  ('v12', 'V12', 'The engine behind you.', 'The 6.5-litre V12 draws air without a turbocharger. It reaches 825 PS at 9,250 rpm. Add the electric motors and the whole system delivers 1,015 PS.'),
+  ('front', 'Front motors', 'One motor per wheel.', 'The two front motors can turn at different speeds and deliver different amounts of torque. Sending more to the outside wheel helps the nose turn into a bend.'),
+  ('rear', 'Rear motor', 'More than a starter.', 'The third motor sits above the eight-speed gearbox. It starts the V12, helps drive the car and can turn power from the engine into electricity for the battery.'),
+  ('battery', 'Battery', 'Between the seats.', 'Moving the gearbox behind the engine freed up the centre tunnel for a 3.8 kWh battery. The front motors feed energy back into it as you slow down.')
+] %}
+<section id="engineering" class="sf-width rv-engine" aria-labelledby="rv-engine-title">
+  <div class="rv-layout">
+    <div class="rv-heading" data-reveal>
+      <p class="sf-label">01 &nbsp; / &nbsp; Engineering</p>
+      <h2 id="rv-engine-title">One V12. <br>Three motors.</h2>
+    </div>
+    <figure class="rv-map">
+      {% include 'collection/revuelto_drivetrain.svg.html' %}
+      <figcaption><span>← Front</span><span>Layout illustration</span><span>Rear →</span></figcaption>
+    </figure>
+    <div class="rv-explorer">
+      <div class="rv-parts" role="tablist" aria-label="Explore the powertrain" hidden>
+        {% for key, label, title, text in parts %}
+        <button type="button" id="tab-{{ key }}" role="tab" aria-controls="component-{{ key }}" data-component="{{ key }}">{{ label }}</button>
+        {% endfor %}
+      </div>
+      {% for key, label, title, text in parts %}
+      <div id="component-{{ key }}" class="rv-detail">
+        <h3>{{ title }}</h3><p>{{ text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="rv-guides">{% include 'collection/engine_links.html' %}</div>
+</section>
+
+<section id="design" class="sf-width sf-chapter sf-reverse">
+  <div data-reveal>
+    <p class="sf-label">02 &nbsp; / &nbsp; Design</p>
+    <h2>Look for the Y.</h2>
+    <p>Start at the running lights in the nose and follow the crease past the doors. At the back, the Y appears again in the tail lights, framing two hexagonal exhausts set high above the diffuser.</p>
+    <a class="sf-text" href="#gallery" data-open="lamborghini-revuelto-profile">Trace the side profile {{ icon('right') }}</a>
+  </div>
+  {{ story_image('lamborghini-revuelto-rear') }}
+</section>
+<section class="sf-cabin" aria-labelledby="rv-seat">
+  {{ story_image('lamborghini-revuelto-console', '100vw') }}
+  <div data-reveal>
+    <p class="sf-label">03 &nbsp; / &nbsp; Cockpit</p>
+    <h2 id="rv-seat">Two dials. Eight gears.</h2>
+    <p>Two rotary controls on the steering wheel let you choose how the car drives and how it uses electric power. The paddles behind the rim put all eight gears within reach.</p>
+    <a class="sf-text" href="#gallery" data-open="lamborghini-revuelto-steering-wheel">Take the driver’s seat {{ icon('right') }}</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block sources %}
+<a class="sf-text" href="{{ car.source }}" target="_blank" rel="noopener noreferrer">Lamborghini specifications {{ arrow() }}</a>
+<a class="sf-text" href="{{ car.extra_source }}" target="_blank" rel="noopener noreferrer">Revuelto brochure (PDF) {{ arrow() }}</a>
+<a class="sf-text" href="https://www.topgear.com/car-news/hybrid/official-new-lamborghini-lb744-will-get-a-1000bhp-hybrid-drivetrain" target="_blank" rel="noopener noreferrer">Hybrid system explained {{ arrow() }}</a>
+{% endblock %}
+{% block compare %}
+{% include 'garage/compare_shortcut.html' %}
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script defer src="{{ url_for('static', filename='collection/revuelto.js') }}"></script>
+{% endblock %}

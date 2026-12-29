@@ -1,4 +1,4 @@
-/* The 812 feature uses the shared navigation, favourites and catalogue components. */
+/* Shared model stories. Individual editions can extend these chapters. */
 @font-face {
   font-family: Inter;
   src: url("fonts/inter-latin.woff2") format("woff2");
@@ -70,8 +70,8 @@ body.sf {
 }
 .sf-slide.is-current {opacity: 1}
 .sf-slide img {display: block; width: 100%; height: 100%; object-fit: cover}
-.sf-slide[data-road] {left: 16%; width: 97%; mask-image: linear-gradient(90deg, transparent, black 15%)}
-.sf-slide[data-road] img {object-position: 50% 45%}
+.sf-slide[data-cover] {left: 16%; width: 97%; mask-image: linear-gradient(90deg, transparent, black 15%)}
+.sf-slide[data-cover] img {object-position: 50% 45%}
 .sf .nv-path-line {
   position: absolute; left: var(--inset); top: calc(var(--head) + 25px);
   gap: 10px; color: #c0c2c6; padding: 0; font-size: 12px; line-height: 1.5;
@@ -279,9 +279,9 @@ html:has(.sf-viewer[open]) {overflow: hidden}
   .sf .sf-sub {font-size: clamp(14px, 3.9vw, 20px); margin: 10px 0 0}
   .sf-stage {position: relative; flex: none; height: var(--scene); width: 100vw; margin-left: calc(-1 * var(--inset)); order: 1; margin-block: 8px 12px}
   .sf-stage::after {background: linear-gradient(0deg, #080a0d, transparent 26%, transparent 70%, #080a0d 100%)}
-  .sf-slide, .sf-slide[data-road] {mask-image: none; width: 100%; left: 0}
-  .sf-slide[data-road] {width: 147%; left: -29%}
-  .sf-slide[data-road] img {object-position: 50% 45%}
+  .sf-slide, .sf-slide[data-cover] {mask-image: none; width: 100%; left: 0}
+  .sf-slide[data-cover] {width: 147%; left: -29%}
+  .sf-slide[data-cover] img {object-position: 50% 45%}
   .sf-actions {order: 2; gap: 10px; align-self: center}
   .sf .sf-actions :is(.sf-gallery-link, .nv-favourite-button) {min-height: 46px; padding: 0 clamp(14px, 4.4vw, 30px)}
   .sf-bar {position: static; gap: 12px}

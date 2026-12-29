@@ -11,6 +11,10 @@ BRAND_STORIES = json.loads((CATALOGUE_DIR / 'brand_stories.json').read_text())
 ENGINES = {engine['slug']: engine for engine in json.loads((CATALOGUE_DIR / 'engines.json').read_text())}
 BRANDS = {brand['slug']: brand for brand in DATA['brands']}
 CARS = {car['slug']: car for car in DATA['cars']}
+MODEL_STORIES = {
+    'ferrari-812-superfast': 'collection/superfast.html',
+    'lamborghini-revuelto': 'collection/revuelto.html',
+}
 BY_BRAND = {slug: [car for car in CARS.values() if car['brand'] == slug] for slug in BRANDS}
 BY_ENGINE = {slug: [car for car in CARS.values()
                     if all(car.get(key) == value for key, value in engine['selectors'].items())]
@@ -146,7 +150,7 @@ def register_collection(app, login_required=None):
         car = CARS.get(car_slug)
         if car is None:
             abort(404)
-        template = 'collection/superfast.html' if car_slug == 'ferrari-812-superfast' else 'collection/car.html'
+        template = MODEL_STORIES.get(car_slug, 'collection/car.html')
         return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
                                car=car, brand=BRANDS[car['brand']], related=recommendations(car),
                                guides=[ENGINES[key] for key in GUIDES_BY_CAR[car_slug]])

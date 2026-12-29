@@ -61,7 +61,7 @@ def run():
             expect(page.locator('#empty-garage-title')).to_be_visible()
             for slug in ['ferrari-812-superfast', 'lamborghini-revuelto', 'porsche-911-gt3']:
                 page.goto(base + '/cars/' + slug)
-                page.locator(f'form[action="/garage/add/{slug}"] button').click()
+                page.locator(f'form[action="/garage/add/{slug}"] .nv-favourite-button').click()
                 expect(page.locator(f'form[action="/garage/remove/{slug}"] button')).to_contain_text('Saved to favourites')
             page.goto(base + '/collection?brand=bmw')
             expect(page.locator('.nv-card')).to_have_count(2)

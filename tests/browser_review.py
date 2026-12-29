@@ -112,7 +112,20 @@ with sync_playwright() as p:
     page.goto(BASE+'/brands/lamborghini');screenshot(page,'brand-desktop')
     page.goto(BASE+'/cars/lamborghini-revuelto');screenshot(page,'model-desktop')
     total = page.locator('[data-gallery-image]').count()
-    assert total >= 4
+    assert total == 6
+    expect(page.get_by_role('tab', name='V12', exact=True)).to_have_attribute('aria-selected', 'true')
+    page.get_by_role('tab', name='V12', exact=True).press('ArrowRight')
+    expect(page.locator('#component-front')).to_be_visible()
+    expect(page.locator('[data-part=front]')).to_have_class('is-active')
+    page.locator('.rv-drivetrain').click(position={
+        'x': page.locator('.rv-drivetrain').bounding_box()['width'] * .43,
+        'y': page.locator('.rv-drivetrain').bounding_box()['height'] * .5,
+    })
+    expect(page.locator('#component-battery')).to_be_visible()
+    expect(page.locator('[data-part=battery]')).to_have_class('is-active')
+    page.get_by_role('tab', name='Rear motor').click()
+    expect(page.locator('#component-rear')).to_be_visible()
+    passed('Revuelto engine components respond to the diagram, keyboard and tabs')
     page.locator('[data-gallery-image]').nth(0).click();assert page.locator('dialog').is_visible()
     page.get_by_role('button',name='Next photograph',exact=True).click();assert page.locator('[data-gallery-counter]').inner_text()==f'2 / {total}'
     page.keyboard.press('ArrowLeft');assert page.locator('[data-gallery-counter]').inner_text()==f'1 / {total}'
@@ -166,6 +179,15 @@ with sync_playwright() as p:
     # Browse as a guest without JavaScript or smooth scrolling between actions.
     nojs=browser.new_context(java_script_enabled=False,reduced_motion='reduce',viewport={'width':390,'height':844})
     plain = nojs.new_page()
+    plain.goto(BASE+'/cars/lamborghini-revuelto')
+    expect(plain.locator('.rv-detail:visible')).to_have_count(4)
+    expect(plain.locator('.rv-parts')).to_be_hidden()
+    expect(plain.locator('[data-value="1015"]')).to_have_text('1,015')
+    plain.get_by_role('link', name='View gallery').click()
+    assert plain.url.endswith('#gallery')
+    plain.locator('[data-gallery-image]').first.click()
+    assert plain.url.endswith('lamborghini-revuelto-opera-unica-1600.jpg')
+    passed('Revuelto powertrain text, figures and photographs work without JavaScript')
     plain.goto(BASE+'/brands/lotus')
     expect(plain.locator('.ms-era:visible')).to_have_count(5)
     expect(plain.locator('.ms-layout:visible')).to_have_count(2)
