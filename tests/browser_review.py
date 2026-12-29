@@ -86,9 +86,10 @@ with sync_playwright() as p:
     # Rapid hover switches never leave stacked/stuck panels.
     open_brands(page)
     for index in [0,2,1,7,4,0,1]:page.locator('.nv-brands-dropdown [data-brand-link]').nth(index).hover()
-    page.wait_for_timeout(450)
-    assert page.locator('.nv-brand-preview:visible').count()==1
-    page.locator('h1').hover();page.wait_for_timeout(300);assert page.locator('.nv-brand-preview:visible').count()==0
+    expect(page.locator('#nav-brands-lamborghini')).to_be_visible()
+    expect(page.locator('.nv-brand-preview:visible')).to_have_count(1)
+    page.locator('h1').hover()
+    expect(page.locator('.nv-brand-preview:visible')).to_have_count(0)
     page.keyboard.press('Escape')
     page.locator('.nv-brands-dropdown').wait_for(state='hidden')
     passed('Rapid hover switching and pointer dismissal')
@@ -99,7 +100,8 @@ with sync_playwright() as p:
     page.locator('#search-cars').fill('812');page.locator('.nv-filter-submit').click();assert page.locator('.nv-card').count()==1;assert 'q=812' in page.url
     page.reload();assert page.locator('#search-cars').input_value()=='812'
     page.locator('#brand-filter').select_option('porsche');page.locator('.nv-filter-submit').click();assert page.locator('.nv-empty').is_visible()
-    page.get_by_role('link',name='Reset filters').click();assert page.locator('.nv-card').count()==24
+    page.get_by_role('link',name='Reset filters').click()
+    expect(page.locator('.nv-card')).to_have_count(24)
     page.locator('#powertrain-filter').select_option('Plug-in hybrid')
     page.locator('.nv-filter-submit').click()
     expect(page.locator('.nv-card')).to_have_count(2)
