@@ -68,6 +68,18 @@ class GarageTests(unittest.TestCase):
         for slug in self.slugs[:count]:
             self.assertEqual(self.post('add', slug).status_code, 303)
 
+    def test_ferrari_story_keeps_member_forms_and_return_path(self):
+        url = '/brands/ferrari'
+        page = self.client.get(url).get_data(as_text=True)
+        for slug in ('ferrari-812-superfast', 'ferrari-296-gtb'):
+            self.assertIn(f'action="/garage/add/{slug}"', page)
+        self.assertNotIn('Log in to save', page)
+        response = self.post('add', 'ferrari-296-gtb', next=url)
+        self.assertEqual(response.location, url)
+        html = self.client.get(url).get_data(as_text=True)
+        self.assertIn('action="/garage/remove/ferrari-296-gtb"', html)
+        self.assertIn('action="/garage/add/ferrari-812-superfast"', html)
+
     def test_save_is_idempotent_case_insensitive_and_persistent(self):
         self.save()
         self.store.add('garagealice', self.slugs[0])
