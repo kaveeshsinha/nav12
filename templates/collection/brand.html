@@ -1,4 +1,5 @@
 {% extends 'collection/base.html' %}
+{% block meta_description %}{{ brand.name }} · {{ brand.origin }}. {{ brand.intro }}{% endblock %}
 {% block gallery_content %}
 <nav class="nv-breadcrumbs" aria-label="Breadcrumb"><a href="{{ url_for('collection.index') }}">Collection</a><span aria-hidden="true">/</span><span aria-current="page">{{ brand.name }}</span></nav>
 <header class="nv-page-heading nv-brand-heading"><div><p class="nv-kicker">{{ brand.origin }}</p><h1>{{ brand.name }}</h1></div><p>{{ brand.headline }}</p></header>

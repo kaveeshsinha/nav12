@@ -238,8 +238,7 @@ def engine():
     return render_template('engine.html', title='The V12 Engine Study')
 
 
-# Catalogue registration does not alter account or storage configuration.
-register_collection(app, login_required)
+register_collection(app)
 
 
 @app.post('/logout')

@@ -40,7 +40,7 @@ class EngineStudyTests(unittest.TestCase):
         response = self.client.get('/engine')
         self.assertEqual(response.status_code, 200)
         self.assertIn(b'The V12 Engine Study', response.data)
-        for route in ('/dashboard', '/collection', '/garage'):
+        for route in ('/dashboard', '/garage', '/account/security'):
             with self.subTest(route=route):
                 member_response = self.client.get(route)
                 self.assertEqual(member_response.status_code, 302)

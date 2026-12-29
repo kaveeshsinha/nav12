@@ -2,9 +2,15 @@
 
 Flask automotive website with car collections, brand previews, engine guides, personal garages, and secure account storage. Production accounts live in PostgreSQL on Neon. SQLite is used only for local development when DATABASE_URL is unset. Signup and login no longer read or write Excel.
 
+## Public catalogue
+
+Anyone can search and filter the car collection (`/collection`), browse brand and car detail pages, and read the engine guides (`/engines`) and photography credits (`/collection/credits`). Anonymous catalogue requests use the bundled catalogue data without querying the database or starting a session.
+
+For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.
+
 ## My Garage and favourites
 
-Signed-in members can save or remove cars from catalogue cards and individual car pages, then open **My Garage** from the header. Choose a dream rank and select **Update** to reorder favourites; position #1 is the dream car. Select 2–4 saved cars to compare their specifications.
+**My Garage**, **Dashboard**, and **Account Security** require an account. Signed-in members can save or remove cars from catalogue cards and individual car pages, then open **My Garage** from the header. Choose a dream rank and select **Update** to reorder favourites. Position #1 is the dream car. Select 2–4 saved cars to compare their specifications.
 
 Favourites and ranks are stored in `garage_favourites` in the same database as accounts: Neon PostgreSQL in production, SQLite for local development. Startup creates this additional table automatically using the existing `DATABASE_URL`; no installer or Excel workbook is needed. Existing accounts and password hashes remain intact. Favourites saved by the old local Excel installer are not imported automatically.
 
