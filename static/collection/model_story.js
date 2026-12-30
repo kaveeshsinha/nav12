@@ -7,6 +7,11 @@
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const step = (index, delta) => (index + delta + photos.length) % photos.length;
   const pad = number => String(number).padStart(2, '0');
+  const match = document.getElementById('driver-match');
+  if (match) {
+    if (location.hash === '#driver-match') match.open = true;
+    hero.querySelector('.nv-dna-jump').addEventListener('click', () => { match.open = true; });
+  }
 
   // Each slide loads on demand. Keep the previous view until the new one decodes.
   const stage = hero.querySelector('.sf-stage');

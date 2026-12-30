@@ -1,14 +1,17 @@
-"""Member favourites and dream rankings in the existing account database."""
+"""Member favourites, dream rankings and optional Driver DNA in the account database."""
 from collections import Counter
 from urllib.parse import unquote, urlsplit
 
-from flask import Blueprint, abort, current_app, g, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, String, Table, delete, insert, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
 from accounts import StorageUnavailable, metadata, users
 from collection import (BRAND_STORIES, BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES,
                         REFERENCE_GUIDES, SHOWROOMS)
+from drive import CHOICES
+from drive_match import OPTIONS, validate_answers
+from driver_profile import build_profile, heart_story
 from lounge import lounge_picks
 
 favourites = Table(
@@ -18,6 +21,41 @@ favourites = Table(
     Column('rank', Integer, nullable=False),
     CheckConstraint('rank > 0', name='garage_positive_rank'),
 )
+
+# Keep only the five choices. Recompute scores and comparisons against the current
+# catalogue when the owner visits a page that uses their saved profile.
+dna_answers = Table(
+    'driver_dna_answers', metadata,
+    Column('user_id', Integer, ForeignKey('users.id', ondelete='CASCADE'), primary_key=True),
+    *(Column(key, String(32), nullable=False) for key in OPTIONS),
+)
+DNA_PAGES = {
+    'dashboard', 'garage.index', 'garage.driver_dna', 'collection.find_your_drive',
+    'collection.index', 'collection.brand', 'collection.car', 'collection.engine',
+}
+
+
+def _garage_cache():
+    # Flask can share an application context across requests. Keep even an empty
+    # profile or garage scoped strictly to the current HTTP request.
+    return request.environ.setdefault('nav12.garage', {})
+
+
+def current_driver_dna():
+    """Share one private profile read between the view and its template."""
+    if (request.method != 'GET' or request.endpoint not in DNA_PAGES
+            or not session.get('username') or _garage_cache().get('read_failed')):
+        return None
+    cache = _garage_cache()
+    if 'driver_dna' not in cache:
+        try:
+            answers = current_app.extensions['garage'].load_dna(session['username'])
+        except StorageUnavailable:
+            # Do not retry the failed lookup when Flask renders the 503 page.
+            cache['read_failed'] = True
+            raise
+        cache['driver_dna'] = build_profile(answers) if answers else None
+    return cache['driver_dna']
 
 
 def _engine_choice(slug, story):
@@ -97,11 +135,36 @@ class GarageStore:
         self.engine = accounts.engine
 
     def initialize(self):
-        # Add one table; existing accounts and their password hashes are untouched.
+        # Serialize table creation on startup using the account transaction lock.
+        with self.accounts._write() as connection:
+            favourites.create(connection, checkfirst=True)
+            dna_answers.create(connection, checkfirst=True)
+
+    def load_dna(self, username):
         try:
-            favourites.create(self.engine, checkfirst=True)
+            with self.engine.connect() as connection:
+                row = connection.execute(
+                    select(*(dna_answers.c[key] for key in OPTIONS))
+                    .join(users, dna_answers.c.user_id == users.c.id)
+                    .where(users.c.username_key == username.casefold())
+                ).mappings().first()
+                return dict(row) if row else None
         except SQLAlchemyError:
-            raise StorageUnavailable('Garage storage could not be initialized.') from None
+            raise StorageUnavailable('Driver DNA is temporarily unavailable.') from None
+
+    def save_dna(self, username, answers):
+        validate_answers(answers)
+        with self.accounts._write() as connection:
+            user_id = self._user_id(connection, username)
+            result = connection.execute(update(dna_answers).where(
+                dna_answers.c.user_id == user_id).values(**answers))
+            if result.rowcount == 0:
+                connection.execute(insert(dna_answers).values(user_id=user_id, **answers))
+
+    def delete_dna(self, username):
+        with self.accounts._write() as connection:
+            user_id = self._user_id(connection, username)
+            connection.execute(delete(dna_answers).where(dna_answers.c.user_id == user_id))
 
     def list_slugs(self, username):
         try:
@@ -174,22 +237,23 @@ def register_garage(app, login_required):
         return current_app.extensions['garage']
 
     def saved_slugs():
-        if 'garage_slugs' not in g:
+        cache = _garage_cache()
+        if 'slugs' not in cache:
             try:
-                g.garage_slugs = current_store().list_slugs(session['username'])
+                cache['slugs'] = current_store().list_slugs(session['username'])
             except StorageUnavailable:
-                g.garage_read_failed = True
+                cache['read_failed'] = True
                 raise
-        return g.garage_slugs
+        return cache['slugs']
 
     @app.context_processor
     def garage_context():
         endpoint = request.endpoint or ''
-        if (request.method == 'GET' and not getattr(g, 'garage_read_failed', False)
-                and session.get('username')
+        if (request.method == 'GET' and session.get('username') and not _garage_cache().get('read_failed')
                 and (endpoint == 'dashboard' or endpoint.startswith(('collection.', 'garage.')))):
             slugs = saved_slugs()
-            context = {'saved_car_slugs': set(slugs), 'garage_count': len(slugs)}
+            context = {'saved_car_slugs': set(slugs), 'garage_count': len(slugs),
+                       'driver_dna': current_driver_dna()}
             if endpoint == 'dashboard':
                 cars = [CARS[slug] for slug in slugs if slug in CARS]
                 first = cars[0] if cars else CARS['ferrari-812-superfast']
@@ -203,7 +267,7 @@ def register_garage(app, login_required):
                     artwork=list(artwork), guide=guide, engine=ENGINE_STORIES[guide],
                 ))
             return context
-        return {'saved_car_slugs': set(), 'garage_count': 0}
+        return {'saved_car_slugs': set(), 'garage_count': 0, 'driver_dna': None}
 
     def require_car(car_slug):
         if car_slug not in CARS:
@@ -243,7 +307,38 @@ def register_garage(app, login_required):
             garage_saved.append({'car': car, 'rank': rank, 'guide': guide,
                                  'engine_link': guide or car['engine_layout']})
         return render_template('garage/index.html', title='My Garage', showrooms=SHOWROOMS,
-                               garage_saved=garage_saved, garage_stats=_garage_stats(cars))
+                               garage_saved=garage_saved, garage_stats=_garage_stats(cars),
+                               heart=cars[0] if cars else None)
+
+    @garage.get('/garage/driver-dna')
+    @login_required
+    def driver_dna():
+        profile = current_driver_dna()
+        heart = next((CARS[slug] for slug in saved_slugs() if slug in CARS), None)
+        return render_template('garage/driver_dna.html', title='Driver DNA', showrooms=SHOWROOMS,
+                               heart=heart, choices=CHOICES,
+                               reflection=heart_story(profile, heart) if profile and heart else None)
+
+    def change_dna(action, *args):
+        try:
+            action(session['username'], *args)
+        except PermissionError:
+            abort(403, description='Please log in with an existing account.')
+        except ValueError as error:
+            abort(400, description=str(error))
+        return redirect(url_for('garage.driver_dna'), code=303)
+
+    @garage.post('/garage/driver-dna/save')
+    @login_required
+    def save_dna():
+        # Missing, duplicate or unrecognised choices must never replace a profile.
+        answers = {key: request.form[key] for key in OPTIONS if len(request.form.getlist(key)) == 1}
+        return change_dna(current_store().save_dna, answers)
+
+    @garage.post('/garage/driver-dna/delete')
+    @login_required
+    def delete_dna():
+        return change_dna(current_store().delete_dna)
 
     @garage.post('/garage/add/<car_slug>')
     @login_required

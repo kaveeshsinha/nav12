@@ -145,6 +145,7 @@
           {% endfor %}
           <div class="ms-counter" aria-live="polite" aria-atomic="true" hidden></div>
           {{ controls(car.name ~ ' photograph') }}
+          {{ match_badge(car) }}
         </div>
         <a class="nv-card-link" href="{{ url_for('collection.car', car_slug=car.slug) }}">
           <p class="ms-eyebrow">{{ car.year }} &nbsp; / &nbsp; {{ car.character }}</p>

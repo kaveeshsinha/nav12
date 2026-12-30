@@ -71,6 +71,7 @@
   </section>
 
   <div class="dl-content">
+    {% include 'garage/dna_link.html' %}
     {% if cars %}
       {% set progress = (cars|length / total * 100)|round|int %}
       <dl class="dl-stats" data-reveal aria-label="Your garage at a glance">

@@ -325,3 +325,25 @@ body.showroom {
 .sr-ghost {position:absolute}
 .sr-stage:has(.sr-pager) .sr-scene {cursor:grab}
 .sr-scene:active {cursor:grabbing}
+
+/* A private shortcut in the lounge and garage. */
+.sr-dna-empty {margin:0 var(--edge) 32px}
+.dn-invite {
+  --dna-tint:#ff7973; display:flex; align-items:center; gap:18px; padding:20px clamp(18px,2.2vw,36px);
+  margin-top:26px; border:1px solid #ffffff17; border-radius:19px; color:#fafafd;
+  background:linear-gradient(111deg,color-mix(in srgb,var(--dna-tint) 9%,transparent),transparent 43%),#121317
+}
+.dn-invite:hover {border-color:color-mix(in srgb,var(--dna-tint) 40%,transparent)}
+.dn-invite>svg {flex-shrink:0}
+.dn-invite>svg:first-child {color:var(--dna-tint); width:32px; height:32px}
+.dn-invite span:first-of-type {display:grid; gap:4px}
+.dn-invite small {font-size:10px; font-weight:560; letter-spacing:.14em; text-transform:uppercase; color:color-mix(in srgb,var(--dna-tint) 72%,white)}
+.dn-invite strong {font-weight:550; font-size:clamp(18px,1.6vw,29px); line-height:1.2; letter-spacing:-.04em}
+.dn-invite-detail {margin-left:auto; color:#c3c5cd; font-size:14px; letter-spacing:-.016em; text-align:right}
+.dn-invite-detail b {font-weight:550; color:#fff; margin-left:10px}
+@media(max-width:775px) {
+  .dn-invite {display:grid; grid-template-columns:24px 1fr 18px; gap:7px 13px}
+  .dn-invite>svg:first-child {width:23px; height:23px}
+  .dn-invite-detail {grid-area:2/2/3/4; margin:0; text-align:left; font-size:12px; line-height:1.6}
+  .dn-invite-detail b {white-space:nowrap; margin-left:4px}
+}

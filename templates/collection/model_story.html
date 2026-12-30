@@ -30,6 +30,7 @@
 
 {% block content %}
 {% set lead = gallery_assets[car.images[0]] %}
+{% set match = driver_dna.by_slug[car.slug] if driver_dna else none %}
 {% set widths = [480, 960, 1600] if story else [480, 960, 1600, 2560] %}
 <a class="nv-skip" href="#gallery-content">Skip to the car</a>
 <article id="gallery-content">
@@ -41,7 +42,13 @@
     </nav>
     {% block signature %}{% endblock %}
     <div class="sf-intro">
-      <p class="sf-label sf-make">{{ brand.name }}</p>
+      <p class="sf-label sf-make">{{ brand.name }}
+        {% if match %}
+        <a class="nv-dna-jump" href="#driver-match" aria-label="{{ match.score }}% match. Why this car suits you">
+          {{ match_dial(match.score) }} {{ match.score }}% match {{ icon('down') }}
+        </a>
+        {% endif %}
+      </p>
       <h1>{% block model_title %}{{ car.name }}{% endblock %}</h1>
       {% block subtitle %}<p class="sf-sub">{{ car.engine }}</p>{% endblock %}
       <div class="sf-stage" aria-hidden="true">
@@ -85,6 +92,7 @@
         </div>
         {% endfor %}
       </dl>
+      {% if match %}{% include 'collection/driver_match.html' %}{% endif %}
     </section>
     {% block chapters %}{% endblock %}
     <section id="gallery" class="sf-width sf-gallery">

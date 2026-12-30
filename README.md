@@ -14,9 +14,19 @@ Start the public quiz at `/find-your-drive` from the homepage or collection. Pic
 
 Engine and priority each contribute 25% of the score, road and dream drive each contribute 20%, and style contributes 10%. Engine fit uses the car’s induction and powertrain, including hybrid assistance. Other ratings come from the editorial profiles in `drive_match.py`. The percentages express how closely a car fits the choices. Ties use engine fit, then priority, then the car slug. Driver identities use a separate vote across the five answers.
 
-Answers travel in the result URL, so a shared link includes your selections. The quiz stores nothing in your garage or profile. Anonymous visits use no database connection and set no session cookie. The form and results work without JavaScript. The interactive version shows one question at a time and honours reduced motion.
+Answers travel in the result URL, so a shared link includes your selections. Taking or retaking the quiz leaves your profile and garage unchanged. Anonymous visits use no database connection and set no session cookie. The form and results work without JavaScript. The interactive version shows one question at a time and honours reduced motion.
 
 The unit suite checks all 1,024 answer combinations, including a winning path for every car. Run `python tests/drive_browser_review.py` with Playwright and Chromium for the keyboard, desktop, phone and no-script journeys. Set `CHROMIUM_PATH` to override the executable.
+
+## Driver DNA
+
+On the quiz result, choose **Save my Driver DNA** to keep the five choices on your account. Guests can log in or sign up and return to the same result before saving. Open the private profile at `/garage/driver-dna` from My Garage or the Driver’s Lounge. **Edit answers** restores the five choices and **Retake quiz** starts fresh. Only **Update my Driver DNA** replaces a saved result. **Manage Driver DNA** lets the member confirm deletion without changing favourites or rankings.
+
+The profile maps each choice to six editorial preference ratings in `driver_profile.py`, weighted by the same question weights as the quiz. Select a radar label or open the matching row to see what influenced each score out of 100. These ratings describe preferences and have no effect on the quiz ranking. The chart, values and explanations also work without motion, with native disclosures available without JavaScript.
+
+**Heart vs DNA** compares the current first-ranked favourite with the quiz winner. A shared winner reveals **Perfect match**, even when the compatibility score is below 100%. **Best match for me** at `/collection?sort=match#catalogue` keeps the full quiz order while applying filters. Open **Why this car suits you** on any model for the five component scores and their weights.
+
+The app creates `driver_dna_answers` on startup using the existing PostgreSQL or SQLite connection. Each member has at most one row, keyed by account ID. Only the five answers are persisted. Scores, recommendations and the comparison are computed when needed. Saving and deletion use authenticated, CSRF-protected POSTs. Run `python tests/dna_browser_review.py` for the sign-up, save, edit, chart, comparison and deletion journeys.
 
 ## Interactive engine guides
 
