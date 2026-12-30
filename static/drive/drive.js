@@ -45,7 +45,12 @@
     }
     function move(position) {
       if (motion() && document.startViewTransition) {
-        document.startViewTransition(() => show(position));
+        const transition = document.startViewTransition(() => show(position));
+        // A quick second tap can supersede the first animation before it paints.
+        // The browser still runs the update callbacks in order.
+        transition.ready.catch(error => {
+          if (error.name !== 'AbortError') throw error;
+        });
       } else {
         show(position);
       }
