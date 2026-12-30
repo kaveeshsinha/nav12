@@ -186,11 +186,16 @@ def _engine_fit(car, choice):
     return 10 if induction == 'supercharged' else 3
 
 
-def match_drive(answers):
-    """Return a driver identity and the three highest weighted editorial fits."""
+def validate_answers(answers):
+    """Require one valid choice from each of the five questions."""
     if not isinstance(answers, dict) or answers.keys() != OPTIONS.keys() or any(
             answers[key] not in choices for key, choices in OPTIONS.items()):
         raise ValueError('Choose one of the four options for each of the five questions.')
+
+
+def rank_drive(answers):
+    """Rank the catalogue once, using the same component scores for the quiz and DNA."""
+    validate_answers(answers)
     selected = set(answers.values())
     index = {key: choices.index(answers[key]) for key, choices in OPTIONS.items()}
 
@@ -202,19 +207,29 @@ def match_drive(answers):
     identity = max(IDENTITIES, key=votes)
 
     def rank(slug):
-        # Rank before rounding. Ties favour engine fit, priority and then a stable slug.
         profile = PROFILES[slug]
-        engine = _engine_fit(CARS[slug], answers['engine'])
-        total = sum(weight * (engine if key == 'engine' else getattr(profile, key)[index[key]])
-                    for key, weight in WEIGHTS.items())
-        return -total, -engine, -profile.priority[index['priority']], slug
+        ratings = {key: _engine_fit(CARS[slug], answers[key]) if key == 'engine'
+                   else getattr(profile, key)[index[key]] for key in WEIGHTS}
+        total = sum(weight * ratings[key] for key, weight in WEIGHTS.items())
+        # Rank before rounding. Ties favour engine fit, priority and then a stable slug.
+        return -total, -ratings['engine'], -ratings['priority'], slug, ratings
 
     matches = []
-    for negative_total, _, _, slug in sorted(map(rank, CARS))[:3]:
+    for negative_total, _, _, slug, ratings in sorted(map(rank, CARS)):
         profile = PROFILES[slug]
         matches.append({
             'car': CARS[slug],
             'score': (-negative_total + 5) // 10,
             'reason': profile.reason if selected.intersection(profile.cues) else profile.alternative,
+            'ratings': ratings,
         })
     return {'identity': identity, 'description': IDENTITIES[identity][1], 'matches': matches}
+
+
+def match_drive(answers):
+    """Return a driver identity and the three highest weighted editorial fits."""
+    result = rank_drive(answers)
+    result['matches'] = result['matches'][:3]
+    for match in result['matches']:
+        del match['ratings']
+    return result

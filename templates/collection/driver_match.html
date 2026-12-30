@@ -1,0 +1,27 @@
+<details class="nv-dna-detail" id="driver-match" data-match-score="{{ match.score }}">
+  <summary>
+    <span class="nv-dna-meter">{{ match_dial(match.score) }} <strong>{{ match.score }}<small>%</small></strong></span>
+    <span><small>Driver DNA · Match {{ match.rank }} of {{ gallery_cars|length }}</small>Why this car suits you</span>
+    <span class="nv-dna-plus" aria-hidden="true"></span>
+  </summary>
+  <div class="nv-dna-panel">
+    <div class="nv-dna-insight">
+      <p>{{ match.reason }}</p>
+      <p>{{ match.explanation }}</p>
+      <a href="{{ url_for('garage.driver_dna') }}">View my Driver DNA {{ arrow() }}</a>
+    </div>
+    <table class="nv-dna-bars">
+      <caption class="nv-sr-only">How each choice contributes to your match</caption>
+      <thead><tr><th scope="col">Your choice</th><th scope="col">Fit</th><th scope="col">Weight</th></tr></thead>
+      <tbody>
+        {% for item in match.breakdown %}
+        <tr>
+          <th scope="row">{{ item.label }}</th>
+          <td><span><i aria-hidden="true" style="--fit:{{ item.fit }}%"></i>{{ item.fit }}%</span></td>
+          <td>{{ item.weight }}%</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>

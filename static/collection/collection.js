@@ -7,6 +7,14 @@
   document.addEventListener('keydown', event => { if (event.key === 'Tab') keyboardNavigation = true; }, true);
   document.addEventListener('pointerdown', () => { keyboardNavigation = false; }, true);
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  // Put matches within reach on small screens. The form stays usable without JS.
+  const filters = document.querySelector('.nv-dna-filters');
+  if (filters) {
+    const compact = matchMedia('(max-width: 840px)');
+    const fitFilters = () => { filters.open = !compact.matches; };
+    fitFilters();
+    compact.addEventListener('change', fitFilters);
+  }
   const panelFor = row => row.querySelector('.nv-brand-preview');
   const toggleFor = row => row.querySelector('.nv-preview-toggle');
   function clearTimers() { clearTimeout(openTimer); clearTimeout(closeTimer); }

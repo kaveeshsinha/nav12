@@ -1,7 +1,17 @@
 {% extends 'collection/base.html' %}
+{% block body_class %}{{ super() }}{% if driver_dna %} nv-dna-index{% endif %}{% endblock %}
 {% block gallery_content %}
-<header class="nv-page-heading"><div><p class="nv-kicker"><span class="nv-red-dot"></span> The NaV12 collection</p><h1>Driven by obsession.</h1></div><p>Five choices. Three matches.<br><a class="nv-text-link" href="{{ url_for('collection.find_your_drive') }}">Find your drive {{ arrow() }}</a></p></header>
-{% if not filtered %}
+{% if not by_match %}
+<header class="nv-page-heading">
+  <div><p class="nv-kicker"><span class="nv-red-dot"></span> The NaV12 collection</p><h1>Driven by obsession.</h1></div>
+  {% if driver_dna %}
+  <p>{{ driver_dna.identity }} <br><a class="nv-text-link" href="{{ url_for('collection.index', sort='match', **active_filters) }}#catalogue">See my matches {{ arrow() }}</a></p>
+  {% else %}
+  <p>Five choices. Three matches. <br><a class="nv-text-link" href="{{ url_for('collection.find_your_drive') }}">Find your drive {{ arrow() }}</a></p>
+  {% endif %}
+</header>
+{% endif %}
+{% if not active_filters and not by_match %}
 <section class="nv-feature" aria-label="Featured car">
   {{ photo(featured, gallery_assets, hero=true) }}
   <div class="nv-feature-shade"></div>
@@ -12,7 +22,25 @@
 <section class="nv-discovery" aria-labelledby="brands-title"><div><p class="nv-kicker">The marques</p><h2 id="brands-title">Different roads. <br>Shared obsession.</h2><p>Find a familiar favourite.<br>Or meet your next one.</p></div><div class="nv-directory">{{ brand_rows('directory', gallery_brands, cars_by_brand, gallery_assets) }}</div></section>
 {% endif %}
 <section id="catalogue" class="nv-catalogue" aria-labelledby="catalogue-title">
+{% if driver_dna %}
+<div class="nv-dna-heading">
+  <div>
+    <a class="nv-dna-profile" href="{{ url_for('garage.driver_dna') }}">Driver DNA <span>·</span> {{ driver_dna.identity }} {{ arrow() }}</a>
+    {% if by_match %}<h1 id="catalogue-title">Your closest matches.</h1>
+    {% else %}<h2 id="catalogue-title">Explore the collection.</h2>{% endif %}
+  </div>
+  <nav class="nv-dna-sort" aria-label="Sort cars">
+    <a data-order="catalogue" href="{{ url_for('collection.index', **active_filters) }}#catalogue"{% if not by_match %} aria-current="page"{% endif %}>Catalogue order</a>
+    <a data-order="match" href="{{ url_for('collection.index', sort='match', **active_filters) }}#catalogue"{% if by_match %} aria-current="page"{% endif %}>Best match for me</a>
+  </nav>
+</div>
+{% else %}
 <div class="nv-section-heading"><div><p class="nv-kicker">Explore the collection</p><h2 id="catalogue-title">Find your kind of extraordinary.</h2></div><span class="nv-count">{{ cars|length }} {{ 'car' if cars|length == 1 else 'cars' }}</span></div>
+{% endif %}
+{% if driver_dna %}
+<details class="nv-dna-filters" open>
+<summary>Search and filter{% if active_filters %} · {{ active_filters|length }} active{% endif %}<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 6h4m5 0h7M2 14h8m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="12.5" cy="14" r="2.5"/></svg></summary>
+{% endif %}
 <form method="get" action="{{ url_for('collection.index') }}#catalogue" class="nv-filters" role="search">
 <div class="nv-search-field"><label for="search-cars">Search the collection</label><input id="search-cars" type="search" name="q" value="{{ filters.q }}" maxlength="120" placeholder="Search a car, engine or year…"></div>
 <div><label for="brand-filter">Brand</label><select id="brand-filter" name="brand"><option value="">All brands</option>{% if filters.brand and filters.brand not in gallery_brands %}<option selected value="{{ filters.brand }}">Unknown brand: {{ filters.brand }}</option>{% endif %}{% for slug, brand in gallery_brands.items() %}<option value="{{ slug }}" {% if filters.brand == slug %}selected{% endif %}>{{ brand.name }}</option>{% endfor %}</select></div>
@@ -20,9 +48,12 @@
 <div><label for="character-filter">Character</label><select id="character-filter" name="character"><option value="">All characters</option>{% if filters.character and filters.character not in characters %}<option selected>{{ filters.character }}</option>{% endif %}{% for value in characters %}<option {% if filters.character == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></div>
 <div><label for="engine-filter">Engine type</label><select id="engine-filter" name="engine"><option value="">All engines</option>{% if filters.engine and filters.engine not in engine_types %}<option selected value="{{ filters.engine }}">Unknown engine: {{ filters.engine }}</option>{% endif %}{% for slug, engine in engine_types.items() %}<option value="{{ slug }}" {% if filters.engine == slug %}selected{% endif %}>{{ engine.short_name }}</option>{% endfor %}</select></div>
 <button class="nv-button nv-filter-submit" type="submit">Find cars <span aria-hidden="true">→</span></button>
+{% if by_match %}<input type="hidden" name="sort" value="match">{% endif %}
 </form>
-<div class="nv-results-bar"><p role="status">{{ cars|length }} of {{ gallery_cars|length }} cars{% if filters.q %} matching “{{ filters.q }}”{% endif %}{% if filters.engine in engine_types %} · {{ engine_types[filters.engine].short_name }}{% endif %}</p><a href="{{ url_for('collection.index') }}#catalogue">Reset filters <span aria-hidden="true">↺</span></a></div>
+{% if driver_dna %}</details>{% endif %}
+{% set reset_url = url_for('collection.index', sort='match' if by_match else none) ~ '#catalogue' %}
+<div class="nv-results-bar"><p role="status">{{ cars|length }} of {{ gallery_cars|length }} cars{% if filters.q %} matching “{{ filters.q }}”{% endif %}{% if filters.engine in engine_types %} · {{ engine_types[filters.engine].short_name }}{% endif %}</p><a href="{{ reset_url }}">Reset filters <span aria-hidden="true">↺</span></a></div>
 {% if cars %}<div class="nv-grid">{% for car in cars %}{{ card(car, gallery_brands, gallery_assets) }}{% endfor %}</div>
-{% else %}<div class="nv-empty"><p class="nv-kicker">A different route</p><h3>No cars match this selection.</h3><p>Try a model name like “812”, search for an engine, or widen your filters.</p><a class="nv-button" href="{{ url_for('collection.index') }}#catalogue">Explore all {{ gallery_cars|length }} cars →</a></div>{% endif %}
+{% else %}<div class="nv-empty"><p class="nv-kicker">A different route</p><h3>No cars match this selection.</h3><p>Try a model name like “812”, search for an engine, or widen your filters.</p><a class="nv-button" href="{{ reset_url }}">Explore all {{ gallery_cars|length }} cars →</a></div>{% endif %}
 </section>
 {% endblock %}

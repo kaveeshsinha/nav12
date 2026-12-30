@@ -1,0 +1,16 @@
+{% set best = driver_dna.matches[0] if driver_dna else none %}
+<a class="dn-invite" href="{{ url_for('garage.driver_dna') }}" {% if best %}style="--dna-tint:{{ showrooms[best.car.slug].tone }}"{% endif %}>
+  {{ icon('dna') }}
+  <span>
+    <small>Driver DNA</small>
+    <strong>{{ driver_dna.identity if best else 'Find your drive' }}</strong>
+  </span>
+  <span class="dn-invite-detail">
+    {% if best %}
+      {{ gallery_brands[best.car.brand].name }} {{ best.car.name }} <b>{{ best.score }}% match</b>
+    {% else %}
+      Five choices reveal how you match with all {{ gallery_cars|length }} cars.
+    {% endif %}
+  </span>
+  {{ icon('arrow') }}
+</a>

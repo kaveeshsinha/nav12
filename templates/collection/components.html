@@ -16,6 +16,20 @@
 </div>
 {%- endmacro %}
 
+{% macro match_dial(score) -%}
+<svg class="nv-dna-dial" viewBox="0 0 40 40" width="18" height="18" fill="none" stroke-width="4" aria-hidden="true">
+  <circle cx="20" cy="20" r="17" stroke="#ffffff38"/>
+  <circle cx="20" cy="20" r="17" stroke="currentColor" stroke-linecap="round" pathLength="100" stroke-dasharray="{{ score }} 100" transform="rotate(-90 20 20)"/>
+</svg>
+{%- endmacro %}
+
+{% macro match_badge(car) -%}
+{% if driver_dna %}
+{% set score = driver_dna.by_slug[car.slug].score %}
+<span class="nv-dna-badge" data-match-score="{{ score }}">{{ match_dial(score) }} {{ score }}% match</span>
+{% endif %}
+{%- endmacro %}
+
 {% macro card(car, brands, assets, reason=none) -%}
 {% set alternate = assets.get(car.images[1]) if car.images|length > 1 else none %}
 <article class="nv-card">
@@ -23,7 +37,7 @@
      {% if alternate %}data-card-photo="{{ url_for('static', filename=alternate.file ~ '-960.webp') }}"{% endif %}>
     {{ photo(car, assets) }}
     {% if reason %}<span class="nv-match-reason">{{ reason }}</span>{% endif %}
-    <div class="nv-card-body"><p class="nv-kicker">{{ brands[car.brand].name }} <span>{{ car.year }}</span></p>
+    <div class="nv-card-body">{{ match_badge(car) }}<p class="nv-kicker">{{ brands[car.brand].name }} <span>{{ car.year }}</span></p>
     <h3>{{ car.name }} <span aria-hidden="true"><svg class="nv-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></h3>
     <p class="nv-card-variant">{{ car.variant }}</p>
     <div class="nv-card-specs"><span><strong>{{ '{:,}'.format(car.power) }}</strong> PS{% if car.powertrain == 'Plug-in hybrid' %} combined{% endif %}</span>{% if car.acceleration != 'Not verified' %}<span><strong>{{ car.acceleration }}</strong> s · 0–100</span>{% endif %}<span>{{ car.character }}</span></div></div>

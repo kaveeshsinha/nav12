@@ -113,9 +113,15 @@ def register_collection(app, login_required=None):
 
     @catalogue.get('/collection')
     def index():
+        from garage import current_driver_dna
+
         filters = {key: request.args.get(key, '').strip()[:120]
                    for key in ('q', 'brand', 'powertrain', 'character', 'engine')}
-        cars = list(CARS.values())
+        active_filters = {key: value for key, value in filters.items() if value}
+        # Start with the full quiz ranking so ties keep their original order
+        # and narrowing the results never changes a car's score or position.
+        profile = current_driver_dna() if request.args.get('sort') == 'match' else None
+        cars = [match['car'] for match in profile['matches']] if profile else list(CARS.values())
         for key in ('brand', 'powertrain', 'character'):
             if filters[key]:
                 cars = [car for car in cars if car[key] == filters[key]]
@@ -128,7 +134,7 @@ def register_collection(app, login_required=None):
                 (BRANDS[car['brand']]['name'], car['name'], car['variant'],
                  car['engine'], str(car['year']))).casefold()]
         return render_template('collection/index.html', title='Car Collection', cars=cars,
-                               filters=filters, filtered=any(filters.values()),
+                               filters=filters, active_filters=active_filters, by_match=bool(profile),
                                powertrains=sorted({c['powertrain'] for c in CARS.values()}),
                                characters=sorted({c['character'] for c in CARS.values()}),
                                featured=CARS['lamborghini-revuelto'])

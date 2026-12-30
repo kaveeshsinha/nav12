@@ -121,6 +121,24 @@
         <span class="fd-tag">Your driver identity</span>
         <h2>{{ result.identity }}</h2>
         <p>{{ result.description }}</p>
+        <div class="fd-save">
+          {% if not session.get('username') %}
+            <a class="fd-pill" href="{{ url_for('login', next=url_for('collection.find_your_drive', **answers)) }}">Log in to save my Driver DNA {{ icon('arrow') }}</a>
+          {% elif driver_dna and driver_dna.answers == answers %}
+            <a class="fd-pill" href="{{ url_for('garage.driver_dna') }}">{{ icon('check') }} View my Driver DNA {{ icon('arrow') }}</a>
+          {% else %}
+            <form method="post" action="{{ url_for('garage.save_dna') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              {% for key,value in answers.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+              <button class="fd-pill" type="submit">{{ 'Update my Driver DNA' if driver_dna else 'Save my Driver DNA' }} {{ icon('arrow') }}</button>
+            </form>
+          {% endif %}
+          {% if driver_dna and driver_dna.answers != answers %}
+            <small>This replaces your five saved choices. <a href="{{ url_for('garage.driver_dna') }}">Keep my current profile</a></small>
+          {% else %}
+            <small>See your six driving preferences and personal matches for all {{ gallery_cars|length }} cars.</small>
+          {% endif %}
+        </div>
       </div>
       <div class="fd-answers">
         <span class="fd-tag">Your five choices</span>

@@ -124,6 +124,7 @@
       {% endfor %}
     </ol>
     <p id="garage-compare-hint" aria-live="polite">{{ 'Save another car to compare specifications.' if total < 2 else 'Select 2–4 cars and choose Compare cars to open The Duel.' }}</p>
+    {% include 'garage/dna_link.html' %}
     <div class="sr-insights">
       <h2>Garage stats</h2>
       <dl>
@@ -154,6 +155,7 @@
       </div>
     </div>
   </section>
+  <div class="sr-dna-empty">{% include 'garage/dna_link.html' %}</div>
 {% endif %}
 </div>
 {% endblock %}

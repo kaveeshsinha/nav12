@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% from 'garage/studio.html' import studio_defs, model_style, render_car with context %}
+{% from 'garage/icons.html' import icon %}
+{% block body_class %}showroom dna-page{% endblock %}
+{% block meta_description %}Your private driver profile, personal matches and dream car.{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='garage/showroom.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='drive/dna.css') }}">
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='drive/dna.js') }}"></script>{% endblock %}
+
+{% macro symbol(kind) -%}
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if kind == 'heart' %}<path d="M20.5 5a5.5 5.5 0 0 0-7.8 0l-.7.7-.7-.7a5.5 5.5 0 0 0-7.8 7.8L12 21l8.5-8.2a5.5 5.5 0 0 0 0-7.8Z"/>
+  {% elif kind == 'road' %}<path d="M3 21 8 3m8 0 5 18M12 3v2m0 4v3m0 5v4"/>
+  {% elif kind == 'priority' %}<path d="m2 9 5-6h10l5 6-10 12L2 9h20M8 9l4 12 4-12-4-6-4 6Z"/>
+  {% elif kind == 'style' %}<path d="m12 2 10 6-10 6L2 8zM2 12l10 6 10-6M2 16l10 6 10-6"/>
+  {% elif kind == 'dream' %}<circle cx="12" cy="12" r="9.5"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8z"/>
+  {% elif kind == 'retake' %}<path d="M3.5 10a8.6 8.6 0 1 1 1 6M3.5 4.5V10H9"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro waves() %}
+<svg class="dn-waves" viewBox="0 0 1000 380" preserveAspectRatio="none" fill="none" aria-hidden="true">
+  <defs><linearGradient id="wave-paint">
+    <stop stop-color="var(--tone)" stop-opacity="0"/><stop offset=".53" stop-color="var(--tone)" stop-opacity=".95"/>
+    <stop offset="1" stop-color="var(--tone)" stop-opacity=".08"/>
+  </linearGradient></defs>
+  {% for i in range(26) %}
+    <path stroke="url(#wave-paint)" stroke-width="{{ 1.35 if i % 6 == 0 else 0.65 }}" d="M0 {{ 230 - i*3 }} C360 {{ 220 + i*6 }} 448 {{ -127 + i*10 }} 693 {{ 122 - i*2 }} S930 {{ 255 - i*6 }} 1070 {{ 12 + i*9 }}"/>
+  {% endfor %}
+</svg>
+{% endmacro %}
+
+{% macro car_name(car) -%}{{ gallery_brands[car.brand].name }} {{ car.name }}{%- endmacro %}
+
+{% macro hero(profile, car) %}
+<section class="dn-hero" aria-labelledby="dn-title">
+  {{ waves() }}
+  <div class="dn-headline">
+    <p class="dn-eyebrow">{{ icon('dna') }} Driver DNA</p>
+    <h1 id="dn-title">{{ profile.identity if profile else 'Find your drive' }}<span>.</span></h1>
+    <p class="dn-lead">{{ profile.description if profile else 'Five choices reveal your driving style and how you match with every car in the collection.' }}</p>
+  </div>
+  <a href="{{ url_for('collection.car', car_slug=car.slug) }}" class="dn-scene" aria-label="Explore {{ car_name(car) }}">
+    {{ render_car(car, eager=true) }}
+  </a>
+  <div class="dn-lower">
+    {% if profile %}
+      {% set score = profile.matches[0].score %}
+      <a class="dn-hero-match" href="{{ url_for('collection.car', car_slug=car.slug) }}">
+        <span class="dn-score">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="32"/><circle data-dial cx="36" cy="36" r="32" pathLength="100" stroke-dasharray="{{ score }} 100"/></svg>
+          <strong><span data-points>{{ score }}</span><small>%</small></strong>
+        </span>
+        <span><small>Your top match</small><b>{{ car_name(car) }} {{ icon('next') }}</b></span>
+      </a>
+      <div class="dn-actions">
+        <a class="dn-button dn-light" href="{{ url_for('collection.index', sort='match', _anchor='catalogue') }}">All {{ profile.matches|length }} matches {{ icon('arrow') }}</a>
+        <a class="dn-button" href="#heart">{{ 'Perfect match' if heart and heart.slug == car.slug else 'Heart vs DNA' }} {{ icon('down') }}</a>
+      </div>
+    {% else %}
+      <div class="dn-actions"><a class="dn-button dn-light" href="{{ url_for('collection.find_your_drive') }}">Take the quiz {{ icon('arrow') }}</a></div>
+      <p class="dn-privacy">Choose <strong>Save my Driver DNA</strong> on your result to keep it here. Your garage rankings stay as you set them.</p>
+    {% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{% macro radar(profile) %}
+{% set axes = [(0,-1),(0.866,-0.5),(0.866,0.5),(0,1),(-0.866,0.5),(-0.866,-0.5)] %}
+{% set strongest = profile.traits|max(attribute='value') %}
+<section class="dn-traits" aria-labelledby="dn-trait-title" data-section>
+  <div class="dn-section-head">
+    <p class="dn-eyebrow">Driver preferences</p>
+    <h2 id="dn-trait-title">What drives you<span>.</span></h2>
+  </div>
+  <div class="dn-radar">
+    <svg viewBox="-165 -140 330 280" role="img" aria-label="Six driving preferences on a scale from zero to one hundred. Each score is listed with its explanation.">
+      <defs>
+        <radialGradient id="dn-fill">
+          <stop stop-color="var(--hue)" stop-opacity=".12"/><stop offset="1" stop-color="var(--tone)" stop-opacity=".48"/>
+        </radialGradient>
+      </defs>
+      <g class="dn-web">
+        {% for r in range(20,101,20) %}
+          <polygon points="{% for x,y in axes %}{{ x*r }},{{ y*r }} {% endfor %}"/>
+        {% endfor %}
+        {% for x,y in axes %}<path d="M0 0L{{ x*100 }} {{ y*100 }}"/>{% endfor %}
+      </g>
+      <polygon class="dn-shape" pathLength="100" points="{% for x,y in axes %}{% set score = profile.traits[loop.index0].value %}{{ x*score }},{{ y*score }} {% endfor %}"/>
+      {% for x,y in axes %}
+        {% set trait = profile.traits[loop.index0] %}
+        <g class="dn-point" transform="translate({{ x*trait.value }} {{ y*trait.value }})">
+          <circle class="dn-ripple" r="8"/><circle r="2.5"/>
+        </g>
+      {% endfor %}
+    </svg>
+    {% for trait in profile.traits %}
+      <button class="dn-axis" type="button" data-axis="{{ loop.index0 }}" aria-controls="trait-{{ loop.index }}" disabled>{{ trait.short }}</button>
+    {% endfor %}
+  </div>
+  <div class="dn-preferences">
+    {% for trait in profile.traits %}
+      <details class="dn-trait" id="trait-{{ loop.index }}" name="preference" {% if trait == strongest %}open{% endif %}>
+        <summary>
+          <span>{{ trait.name }}</span>
+          <span class="dn-meter" aria-hidden="true"><i style="width:{{ trait.value }}%"></i></span>
+          <strong>{{ trait.value }}<span class="sr-only"> out of 100</span></strong>
+          {{ icon('plus') }}
+        </summary>
+        <p>{{ trait.insight }}</p>
+      </details>
+    {% endfor %}
+    <p class="dn-note">Each score estimates a preference out of 100 from your five answers. Higher scores indicate a stronger preference.</p>
+  </div>
+</section>
+{% endmacro %}
+
+{% macro side(match, left) %}
+{% set car = match.car %}
+<a class="dn-side" {{ model_style(car.slug) }} href="{{ url_for('collection.car', car_slug=car.slug) }}">
+  <div class="dn-side-top"><span>{{ symbol('heart') if left else icon('dna') }} {{ 'Your heart' if left else 'Your DNA' }}</span><strong>{{ match.score }}% match</strong></div>
+  <div class="dn-stage">{{ render_car(car) }}</div>
+  <div class="dn-side-caption">
+    <p>{{ 'Garage #1' if left else 'Quiz #1' }} <b>·</b> {{ gallery_brands[car.brand].name }}</p>
+    <h3>{{ car.name }} {{ icon('arrow') }}</h3>
+    <small>{{ car.engine }}</small>
+  </div>
+</a>
+{% endmacro %}
+
+{% macro comparison(profile, winner) %}
+{% set perfect = heart and heart.slug == winner.car.slug %}
+<section class="dn-heart" id="heart" data-section data-comparison="{{ 'perfect' if perfect else ('split' if heart else 'empty') }}" aria-labelledby="dn-heart-title">
+  <p class="dn-eyebrow">Your dream car &amp; your top match</p>
+  <h2 id="dn-heart-title">{{ 'Perfect match' if perfect else 'Heart vs DNA' }}<span>.</span></h2>
+  {% if perfect %}
+    <a class="dn-perfect" href="{{ url_for('collection.car', car_slug=heart.slug) }}">
+      <span class="dn-orbit"></span><span class="dn-orbit"></span>
+      <div class="dn-emblem">{{ symbol('heart') }} {{ icon('check') }} {{ icon('dna') }}</div>
+      <div class="dn-stage">{{ render_car(heart) }}</div>
+      <h3>{{ car_name(heart) }} {{ icon('arrow') }}</h3>
+      <p>Garage #1 <b>·</b> Quiz #1 <b>·</b> {{ winner.score }}% match</p>
+    </a>
+  {% elif heart %}
+    <div class="dn-split">
+      {{ side(profile.by_slug[heart.slug], true) }}
+      <span aria-hidden="true" class="dn-vs">VS</span>
+      {{ side(winner, false) }}
+    </div>
+  {% else %}
+    <p class="dn-message">Save a favourite in My Garage to see how your number one compares with the {{ car_name(winner.car) }}.</p>
+  {% endif %}
+  {% if reflection %}<p class="dn-message">{{ reflection }}</p>{% endif %}
+  <div class="dn-actions">
+    {% if heart %}
+      <a class="dn-button" href="{{ url_for('garage.index', _anchor='my-cars') }}">My Garage {{ icon('arrow') }}</a>
+      {% if not perfect and winner.car.slug in saved_car_slugs %}
+        <a class="dn-button dn-light" href="{{ url_for('garage.compare', car=[heart.slug, winner.car.slug]) }}">Compare specs {{ icon('compare') }}</a>
+      {% endif %}
+    {% else %}
+      <a class="dn-button dn-light" href="{{ url_for('collection.index', _anchor='catalogue') }}">Choose a favourite {{ icon('arrow') }}</a>
+    {% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{% block content %}
+{% set car = driver_dna.matches[0].car if driver_dna else gallery_cars['ferrari-812-superfast'] %}
+{% set pair = [car.slug,heart.slug] if driver_dna and heart and heart.slug != car.slug else [car.slug] %}
+{{ studio_defs(pair, all_visible=true) }}
+<div class="dn" {{ model_style(car.slug) }} data-profile="{{ car.slug if driver_dna else 'empty' }}">
+  <div class="dn-bar">
+    <a href="{{ url_for('dashboard') }}">{{ icon('prev') }} Driver’s Lounge</a>
+    {% if driver_dna %}<a href="{{ url_for('collection.find_your_drive') }}">{{ symbol('retake') }} Retake quiz</a>{% endif %}
+  </div>
+  {{ hero(driver_dna,car) }}
+  {% if driver_dna %}
+  <div class="dn-content">
+    <div class="dn-choices" aria-label="Your five choices">
+      <dl>
+        {% for key,label in [('road','Road'),('priority','Priority'),('engine','Engine'),('style','Design'),('dream','Dream drive')] %}
+          <div><dt>{{ icon('engine') if key == 'engine' else symbol(key) }} {{ label }}</dt>
+          <dd>{{ choices[driver_dna.answers[key]][0] }}</dd></div>
+        {% endfor %}
+      </dl>
+      <a class="dn-edit" href="{{ url_for('collection.find_your_drive',edit=1,**driver_dna.answers) }}">Edit answers {{ icon('next') }}</a>
+    </div>
+    {{ radar(driver_dna) }}
+    {{ comparison(driver_dna,driver_dna.matches[0]) }}
+    <details class="dn-manage">
+      <summary>Manage Driver DNA {{ icon('plus') }}</summary>
+      <p>Only your five choices are saved to your account. Retake the quiz to try a new result and choose whether to replace this one.</p>
+      <form method="post" action="{{ url_for('garage.delete_dna') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <details>
+          <summary>Delete my Driver DNA</summary>
+          <p>This clears your answers and personal match scores. Your garage and rankings will stay as they are.</p>
+          <button type="submit" class="dn-button">Confirm deletion</button>
+        </details>
+      </form>
+    </details>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
