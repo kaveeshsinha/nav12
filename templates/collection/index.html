@@ -1,6 +1,6 @@
 {% extends 'collection/base.html' %}
 {% block gallery_content %}
-<header class="nv-page-heading"><div><p class="nv-kicker"><span class="nv-red-dot"></span> The NaV12 collection</p><h1>Driven by obsession.</h1></div><p>Extraordinary machines. <br>The stories and engineering behind them.</p></header>
+<header class="nv-page-heading"><div><p class="nv-kicker"><span class="nv-red-dot"></span> The NaV12 collection</p><h1>Driven by obsession.</h1></div><p>Five choices. Three matches.<br><a class="nv-text-link" href="{{ url_for('collection.find_your_drive') }}">Find your drive {{ arrow() }}</a></p></header>
 {% if not filtered %}
 <section class="nv-feature" aria-label="Featured car">
   {{ photo(featured, gallery_assets, hero=true) }}
