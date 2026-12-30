@@ -2,13 +2,14 @@
 import os
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from flask import template_rendered
 from sqlalchemy import event
 
 from accounts import AccountStore
-from collection import CARS, ENGINE_STORIES
+from collection import ASSETS, CARS, ENGINE_STORIES, SHOWROOMS
 from garage import GarageStore, _garage_stats
 
 # app.py initializes storage at import, including when running only this file.
@@ -56,6 +57,51 @@ class ShowroomTests(unittest.TestCase):
         self.assertEqual(len(queries), 1, queries)
         self.assertTrue(queries[0].startswith('SELECT'))
         return view['garage_saved'], view['garage_stats']
+
+    def test_every_car_has_distinct_artwork_and_credited_sources(self):
+        self.assertEqual(SHOWROOMS.keys(), CARS.keys())
+        for key in ('photo', 'path', 'tone', 'hue'):
+            self.assertEqual(len({s[key] for s in SHOWROOMS.values()}), len(CARS), key)
+        lights = [s['lighting'] for s in SHOWROOMS.values() if 'lighting' in s]
+        self.assertEqual(len(lights), len(set(lights)))
+        credits = self.client.get('/collection/credits').get_data(as_text=True)
+        for slug, studio in SHOWROOMS.items():
+            with self.subTest(car=slug):
+                photo = studio['photo']
+                self.assertIn(photo, CARS[slug]['images'])
+                asset = ASSETS[photo]
+                credit = credits.split(f'id="{photo}"', 1)[1].split('</article>', 1)[0]
+                self.assertIn('<dt>My Garage</dt>', credit)
+                self.assertIn(asset['license'], credit)
+                for size in (480, studio.get('resolution', 1600)):
+                    self.assertTrue((Path(app.static_folder) / f"{asset['file']}-{size}.webp").is_file())
+                self.assertAlmostEqual(studio['height'], studio['width'] * asset['height'] / asset['width'], delta=1)
+                x, y, width, height = map(int, studio['viewBox'].split())
+                self.assertTrue(0 < width <= studio['width'] and 0 < height <= studio['height'])
+                self.assertGreaterEqual(x, studio.get('x', 0))
+                self.assertGreaterEqual(y, studio.get('y', 0))
+                self.assertIn(studio['shadow'], ('left', 'right'))
+                self.assertRegex(studio['path'], r'^M.+Z$')
+                for color in ('tone', 'hue'):
+                    self.assertRegex(studio[color], r'^#[0-9a-f]{6}$')
+
+    def test_only_saved_cars_render_and_rank_one_starts_at_full_size(self):
+        slugs = ['audi-rs6-avant', 'bentley-continental-gt-speed', 'lotus-emira-v6-se']
+        for slug in slugs:
+            self.store.add(self.username, slug)
+        self.store.rank(self.username, slugs[-1], 1)
+        html = self.client.get('/garage').get_data(as_text=True)
+        self.assertEqual(html.count('<image '), len(slugs))
+        self.assertEqual(html.count('data-full='), len(slugs) - 1)
+        self.assertNotIn('class="sr-photo"', html)
+        for slug in slugs:
+            studio = SHOWROOMS[slug]
+            photo = ASSETS[studio['photo']]['file']
+            size = 1600 if slug == slugs[-1] else 480
+            self.assertIn(f'<image href="/static/{photo}-{size}.webp"', html)
+            self.assertEqual(html.count(f'id="cut-{slug}"'), 1)
+            self.assertEqual(html.count(f'<use href="#art-{slug}"'), 3)
+            self.assertIn(studio['lighting'], html)
 
     def test_empty_garage_has_no_leaders(self):
         saved, stats = self.showroom([])

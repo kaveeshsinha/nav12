@@ -7,7 +7,7 @@ from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, String, Tab
 from sqlalchemy.exc import SQLAlchemyError
 
 from accounts import StorageUnavailable, metadata, users
-from collection import BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES
+from collection import BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES, SHOWROOMS
 
 favourites = Table(
     'garage_favourites', metadata,
@@ -204,7 +204,7 @@ def register_garage(app, login_required):
             guide = REFERENCE_GUIDES.get(car['slug'])
             garage_saved.append({'car': car, 'rank': rank, 'guide': guide,
                                  'engine_link': guide or car['engine_layout']})
-        return render_template('garage/index.html', title='My Garage',
+        return render_template('garage/index.html', title='My Garage', showrooms=SHOWROOMS,
                                garage_saved=garage_saved, garage_stats=_garage_stats(cars))
 
     @garage.post('/garage/add/<car_slug>')

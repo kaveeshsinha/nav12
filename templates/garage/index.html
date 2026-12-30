@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'garage/studio.html' import featured, studio_defs, render_car with context %}
+{% from 'garage/studio.html' import studio_defs, model_style, studio_light, render_car with context %}
 {% from 'garage/icons.html' import icon %}
 {% block body_class %}showroom{% endblock %}
 {% block meta_description %}Your private NaV12 collection. Rank your dream cars, explore their engines and compare your favourites.{% endblock %}
@@ -15,15 +15,15 @@
 {% set catalogue = url_for('collection.index', _anchor='catalogue') %}
 {% set compare = url_for('garage.compare_engines') %}
 {% set starter = 'ferrari-812-superfast' %}
-{{ studio_defs(saved_car_slugs if total else [starter]) }}
+{{ studio_defs(garage_saved|map(attribute='car.slug') if total else [starter]) }}
 <div class="sr" data-showroom>
 {% if total %}
   <a href="#my-cars" class="sr-skip">Skip to saved cars</a>
   <section class="sr-stage" aria-label="Garage showroom" aria-roledescription="carousel">
     {% for saved in garage_saved %}
     {% set car = saved.car %}
-    <article class="sr-slide" data-slide="{{ car.slug }}" data-model="{{ car.slug }}" aria-label="{{ gallery_brands[car.brand].name }} {{ car.name }}" {% if not loop.first %}hidden{% endif %}>
-      <div class="sr-light" aria-hidden="true"></div>
+    <article class="sr-slide" data-slide="{{ car.slug }}" {{ model_style(car.slug) }} aria-label="{{ gallery_brands[car.brand].name }} {{ car.name }}" {% if not loop.first %}hidden{% endif %}>
+      {{ studio_light(car.slug) }}
       <div class="sr-content">
         <div class="sr-copy">
           <div class="sr-tag">
@@ -76,7 +76,7 @@
     <ol class="sr-rail" aria-label="Your dream-car ranking" data-rail>
       {% for saved in garage_saved %}
       {% set car = saved.car %}
-      <li class="sr-card" data-slot="{{ car.slug }}" data-model="{{ car.slug }}" data-guide="{{ saved.guide or '' }}" {% if loop.first %}data-selected{% endif %}>
+      <li class="sr-card" data-slot="{{ car.slug }}" {{ model_style(car.slug) }} data-guide="{{ saved.guide or '' }}" {% if loop.first %}data-selected{% endif %}>
         <div class="sr-card-top">
           <div class="sr-position">
             {% if total > 1 %}<button type="button" data-handle aria-label="Move {{ car.name }}" title="Drag to reorder, or use the arrow keys" hidden>{{ icon('grip') }}</button>{% endif %}
@@ -138,8 +138,8 @@
   </section>
 {% else %}
   <section class="sr-stage sr-empty" aria-labelledby="empty-garage-title">
-    <div class="sr-slide" data-model="{{ starter }}">
-      <div class="sr-light" aria-hidden="true"></div>
+    <div class="sr-slide" {{ model_style(starter) }}>
+      {{ studio_light(starter) }}
       <div class="sr-content">
         <div class="sr-copy">
           <p class="sr-marque">My Garage</p>
