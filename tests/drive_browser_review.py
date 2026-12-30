@@ -66,6 +66,19 @@ def check_quiz(page, width, answers, winner):
     expect(page.locator('[data-next]')).to_be_disabled()
 
 
+def check_rapid_navigation(page):
+    page.emulate_media(reduced_motion='no-preference')
+    page.goto(QUIZ)
+    page.locator('label[for="pick-coast"]').click()
+    # Two clicks in one frame can cancel the first transition before it paints.
+    page.locator('[data-next]').evaluate('(button) => { button.click(); button.click(); }')
+    expect(page.locator('[data-step="priority"]')).to_be_visible()
+    expect(page.locator('[data-next]')).to_be_disabled()
+    page.locator('[data-back]').click()
+    expect(page.locator('[data-step="road"]')).to_be_visible()
+    expect(page.locator('#pick-coast')).to_be_checked()
+
+
 def check_no_script(page):
     page.goto(QUIZ)
     expect(page.locator('[data-quiz] fieldset:visible')).to_have_count(5)
@@ -96,6 +109,7 @@ def run():
             check_quiz(page, 1440, FERRARI, 'ferrari-812-superfast')
             check_quiz(page, 390, BUGATTI, 'bugatti-chiron')
             check_quiz(page, 320, PORSCHE, 'porsche-911-gt3')
+            check_rapid_navigation(page)
             assert not errors, errors
             plain = browser.new_page(base_url=base, java_script_enabled=False,
                                      viewport={'width': 390, 'height': 844})
