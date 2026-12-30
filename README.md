@@ -54,7 +54,9 @@ Sources, creators, licences and editing notes for 100 model photographs and 38 b
 
 My Garage opens on the member’s #1 car. Swipe the stage, use the arrows, or choose a thumbnail to preview another car without changing its rank. **Make my dream car** moves it to first place. Drag the grip to reorder cars, use the grip’s arrow keys, or open **Specs & ranking** and select a position. The native ranking, removal and comparison forms also work without JavaScript. Reduced motion disables the animated transitions.
 
-The Ferrari 812 Superfast, Bugatti Chiron and Porsche 911 GT3 use photographic cutouts in the showroom. Other cars use their catalogue photographs. The garage derives statistics from saved cars, preserves published top-speed bounds and only names a favourite brand when there is a single leader. Choose 2–4 saved cars to compare their specifications. If both cars in a pair have exact 3D reference models, **Compare engines** opens that pair.
+All 24 cars have individual showroom treatments. Each entry in `catalogue/showrooms.json` pairs a credited photo with its SVG outline, framing, shadow direction, palette and optional light pattern. The outline and crop use the photo’s coordinate system, while light patterns use a 1000 × 400 backdrop. The stage, reflection and ranking card share one image. Only the first car starts at full resolution. Other saved cars start at 480 px and load their larger image when selected. The photography credits at `/collection/credits` identify the adapted photographs and their licences.
+
+The garage derives statistics from saved cars, preserves published top-speed bounds and only names a favourite brand when there is a single leader. Choose 2–4 saved cars to compare their specifications. If both cars in a pair have exact 3D reference models, **Compare engines** opens that pair.
 
 Run `python tests/garage_browser_review.py` with Playwright and Chromium for a browser check against a temporary local garage.
 

@@ -17,6 +17,7 @@ ENGINES = {engine['slug']: engine for engine in json.loads((CATALOGUE_DIR / 'eng
 BRANDS = {brand['slug']: brand for brand in DATA['brands']}
 CARS = {car['slug']: car for car in DATA['cars']}
 MODEL_STORIES = json.loads((CATALOGUE_DIR / 'model_stories.json').read_text())
+SHOWROOMS = json.loads((CATALOGUE_DIR / 'showrooms.json').read_text())
 FEATURE_TEMPLATES = {
     'ferrari-812-superfast': 'collection/superfast.html',
     'lamborghini-revuelto': 'collection/revuelto.html',
@@ -169,6 +170,7 @@ def register_collection(app, login_required=None):
 
     @catalogue.get('/collection/credits')
     def credits():
-        return render_template('collection/credits.html', title='Photography & sources')
+        return render_template('collection/credits.html', title='Photography & sources',
+                               showroom_photos={s['photo'] for s in SHOWROOMS.values()})
 
     app.register_blueprint(catalogue)

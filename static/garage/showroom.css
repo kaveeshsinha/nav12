@@ -31,9 +31,6 @@ body.showroom {
 }
 .sr-skip:focus {position:fixed; top:70px; z-index:10; padding:14px; background:black}
 .sr {--tone:#a3afb9; --hue:#68788b}
-[data-model=ferrari-812-superfast] {--tone:#ff6058; --hue:#ea2723}
-[data-model=bugatti-chiron] {--tone:#65c5ff; --hue:#047ee9}
-[data-model=porsche-911-gt3] {--tone:#e0e5ef; --hue:#a0b4cd}
 
 /* The car and its floor reflection use the same photographic silhouette. */
 .sr-stage {scroll-margin-top:68px; position:relative; overflow:hidden; isolation:isolate; background:#08090b; border-bottom:1px solid #ffffff0d}
@@ -47,6 +44,13 @@ body.showroom {
     radial-gradient(ellipse 40% 63% at 73% 54%,color-mix(in srgb,var(--hue) 45%,transparent),transparent 97%),
     radial-gradient(ellipse 27% 45% at 75% 0%,color-mix(in srgb,var(--hue) 12%,transparent),transparent),
     linear-gradient(110deg,#0c0d10 3%,#0b0b0e 40%,#101015 80%,#0b0c10)
+}
+/* Lines on the back wall are drawn in a common 1000 × 400 coordinate space. */
+.sr-lighting {
+  position:absolute; right:max(0px,50vw - 834px); top:0; width:min(70%,1168px); height:59%;
+  fill:none; stroke:var(--tone); stroke-width:2.4; opacity:.42;
+  filter:drop-shadow(0 0 6px var(--hue)) drop-shadow(0 0 18px var(--hue));
+  mask-image:linear-gradient(90deg,transparent 3%,black 29% 92%,transparent)
 }
 .sr-light::before {
   content:""; position:absolute; inset:0 0 41% 26%;
@@ -66,7 +70,12 @@ body.showroom {
   position:absolute; width:min(56vw,935px); right:var(--edge); top:49%; transform:translateY(-50%);
   touch-action:pan-y pinch-zoom; user-select:none; z-index:0
 }
-.sr-model {position:relative; width:100%; aspect-ratio:2.2; isolation:isolate; pointer-events:none}
+/* Keep the stage fixed while the shadow and reflection fit the actual crop. */
+.sr-scene,.sr-ghost {display:grid; place-items:center; aspect-ratio:2.2}
+.sr-model {
+  position:relative; width:min(100%,calc(100% * var(--ratio) / 2.2));
+  aspect-ratio:var(--ratio); isolation:isolate; pointer-events:none
+}
 .sr-car,.sr-reflection {height:100%; width:100%; display:block; overflow:visible}
 .sr-car {filter:drop-shadow(0 3px 2px #0009)}
 .sr-model::before {
@@ -85,8 +94,9 @@ body.showroom {
 .sr-slide[data-model=ferrari-812-superfast] .sr-car {filter:brightness(1.08) saturate(1.16) drop-shadow(0 3px 3px #000a)}
 [data-model=bugatti-chiron] .sr-car {filter:saturate(1.08) brightness(.92) drop-shadow(0 4px 2px #0009)}
 [data-model=porsche-911-gt3] .sr-car {filter:saturate(.6) brightness(1.11) drop-shadow(0 4px 2px #0009)}
-[data-model=porsche-911-gt3] .sr-model::before {transform:rotate(-4deg)}
-[data-model=porsche-911-gt3] .sr-model::after {left:2%; right:33%}
+.sr-model[data-shadow=left]::before {transform:rotate(-4deg)}
+.sr-model[data-shadow=left]::after {left:2%; right:33%}
+[data-model=bentley-flying-spur-speed] .sr-model::before {transform:rotate(6deg)}
 .sr-photo {display:block; aspect-ratio:1.76; width:100%; height:auto; object-fit:cover; border-radius:12px}
 .sr-scene .sr-photo,.sr-ghost .sr-photo {mask-image:linear-gradient(90deg,transparent,#000 17% 94%,transparent),linear-gradient(transparent,#000 20% 76%,transparent); mask-composite:intersect}
 
@@ -268,6 +278,10 @@ body.showroom {
   .sr .sr-engine {text-align:center; margin:10px auto 0; max-width:100%; font-size:14px}
   .sr-scene {position:relative; width:min(91vw,520px); right:auto; top:auto; transform:none; justify-self:center; margin:24px 0 20px; z-index:0}
   .sr-scene .sr-photo {aspect-ratio:2.2}
+  .sr-lighting {
+    width:100%; height:24%; top:30%; opacity:.4;
+    mask-image:linear-gradient(transparent,#000 15%)
+  }
   .sr-light::before {inset:0 0 46% 0; mask-image:linear-gradient(90deg,transparent,#000 25% 75%,transparent)}
   .sr-light::after {inset:54% 0 0; mask-image:linear-gradient(transparent,#000 11%); background:radial-gradient(ellipse 82% 47% at 50% 0%,color-mix(in srgb,var(--hue) 33%,#383842),transparent)}
   .sr-light {background:radial-gradient(ellipse 73% 38% at 50% 52%,color-mix(in srgb,var(--hue) 54%,transparent),transparent)}

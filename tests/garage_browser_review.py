@@ -115,12 +115,62 @@ def check_showroom(page, screenshot):
     expect(slide(BUGATTI)).to_be_visible()
 
 
+def check_full_garage(page, cars):
+    page.goto('/garage')
+    expect(page.locator('[data-slot]')).to_have_count(len(cars))
+    expect(page.locator('.sr-defs image[data-full]')).to_have_count(len(cars) - 1)
+    expect(page.locator('.sr-photo')).to_have_count(0)
+    first = page.locator('[data-slot]').first.get_attribute('data-slot')
+
+    # Simulate a failed upgrade. The small photo must survive until a retry.
+    slug = 'lotus-emira-turbo-se'
+    source = page.locator(f'#art-{slug} image')
+    preview = source.get_attribute('href')
+    full = source.get_attribute('data-full')
+    page.route(full, lambda route: route.abort(), times=1)
+    with page.expect_event('requestfailed', predicate=lambda req: req.url.endswith(full)):
+        page.locator(f'[data-slot="{slug}"] [data-preview]').click()
+    expect(source).to_have_attribute('data-full', full)
+    expect(source).to_have_attribute('href', preview)
+    page.locator('[data-preview]').first.click()
+
+    # A burst of arrow presses should only upgrade the final selection.
+    page.evaluate("""() => {
+        const next = document.querySelector('[data-next]');
+        for (let i = 0; i < 5; i++) next.click();
+    }""")
+    selected = page.locator('[data-slot][data-selected]').get_attribute('data-slot')
+    page.wait_for_function("""slug => !document.querySelector('#art-' + slug + ' image')
+        .getAttribute('href').endsWith('-480.webp')""", arg=selected)
+    expect(page.locator('.sr-defs image[data-full]')).to_have_count(len(cars) - 2)
+
+    for width in (390, 1440):
+        page.set_viewport_size({'width': width, 'height': 950})
+        for slug in cars:
+            page.locator(f'[data-slot="{slug}"] [data-preview]').evaluate('button => button.click()')
+            slide = page.locator(f'[data-slide="{slug}"]')
+            expect(slide).to_be_visible()
+            expect(slide.locator('.sr-reflection use')).to_have_attribute('href', f'#art-{slug}')
+            assert slide.locator('.sr-car').evaluate("""car => {
+                const box = car.getBoundingClientRect();
+                return box.width > 0 && box.height > 0 && box.left >= 0 &&
+                    box.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+            }"""), (slug, width)
+            page.wait_for_function("""slug => {
+                const image = document.querySelector('#art-' + slug + ' image');
+                return !image.getAttribute('href').endsWith('-480.webp');
+            }""", arg=slug, timeout=5000)
+    expect(source).to_have_attribute('href', full)
+    expect(page.locator('[data-slot]').first).to_have_attribute('data-slot', first)
+
+
 def run():
     # Never connect this test to a configured development or production database.
     os.environ['DATABASE_URL'] = 'sqlite:///:memory:'
     os.environ['APP_ENV'] = 'development'
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from app import app
+    from collection import CARS
     from werkzeug.serving import make_server
 
     logging.getLogger('werkzeug').setLevel(logging.ERROR)
@@ -181,6 +231,9 @@ def run():
             expect(m4).to_contain_text('Save to favourites')
             page.goto(base + '/garage')
             check_showroom(page, screenshot)
+            for slug in CARS:
+                app.extensions['garage'].add('GarageBrowserQA', slug)
+            check_full_garage(page, CARS)
             assert not errors, errors
             browser.close()
             print('Garage checks passed for guests, showroom, ranking, comparisons, removal, filters and desktop/mobile layout.')

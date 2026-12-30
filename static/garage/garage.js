@@ -16,6 +16,7 @@
   const number = n => String(n).padStart(2, '0');
   const speak = message => root.querySelector('[data-announcement]').textContent = message;
   let current = slots()[0].dataset.slot;
+  let pendingPhoto;
 
   const comparison = root.querySelector('#garage-compare');
   const engines = comparison.querySelector('[data-engine-compare]');
@@ -50,6 +51,9 @@
 
   function reveal(slide, direction) {
     if (!motion()) return;
+    const wall = slide.querySelector('.sr-lighting');
+    if (wall) wall.animate([{opacity:0, scale:'.93 1'}, {}],
+      {duration:940, easing:ease});
     const shift = direction * 5;
     slide.querySelector('.sr-scene').animate([
       {opacity:0, translate:shift + '% 0', scale:'.96'},
@@ -75,9 +79,25 @@
     rail.scrollTo({left:card.offsetLeft - rail.firstElementChild.offsetLeft, behavior:behaviour()});
   }
 
+  // Retain the thumbnail until the larger source is ready. A failed request
+  // leaves the shared image intact and can be retried on the next selection.
+  function loadPhoto(slug) {
+    const photo = document.getElementById('art-' + slug)?.querySelector('image[data-full]');
+    if (!photo) return;
+    const url = photo.dataset.full;
+    delete photo.dataset.full;
+    const large = new Image();
+    large.onload = () => photo.setAttribute('href', url);
+    large.onerror = () => photo.dataset.full = url;
+    large.src = url;
+  }
+
   function show(slug, direction = 1) {
     scrollRail(slug);
     if (slug === current) return;
+    // Skip large downloads for cars passed over while holding an arrow key.
+    clearTimeout(pendingPhoto);
+    pendingPhoto = setTimeout(() => loadPhoto(slug), 100);
     const previous = slides.get(current);
     const next = slides.get(slug);
     // Animate a decorative copy only. The outgoing actions cannot receive focus.
@@ -86,8 +106,9 @@
       const old = document.createElement('div');
       old.className = 'sr-outgoing';
       old.dataset.model = current;
+      old.style.cssText = previous.style.cssText;
       old.setAttribute('aria-hidden', 'true');
-      old.append(previous.querySelector('.sr-light').cloneNode());
+      old.append(previous.querySelector('.sr-light').cloneNode(true));
       const scene = previous.querySelector('.sr-scene');
       const box = scene.getBoundingClientRect();
       const model = scene.firstElementChild?.cloneNode(true);
