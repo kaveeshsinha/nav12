@@ -164,6 +164,33 @@ class GarageTests(unittest.TestCase):
         for slugs in ([], self.slugs[:1], self.slugs[:5], [self.slugs[0], self.slugs[0]], [self.slugs[0], 'unknown']):
             self.assertEqual(self.client.get('/garage/compare', query_string=[('car', s) for s in slugs]).status_code, 400)
 
+    def test_engine_comparison_is_read_only_and_works_with_an_empty_garage(self):
+        path = '/garage/compare-engines'
+        self.assertIn(b'href="/garage/compare-engines"', self.client.get('/garage').data)
+        response = self.client.get(path)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'W16', response.data)
+        self.assertIn(b'911 GT3', response.data)
+        self.assertEqual(response.headers['Cache-Control'], 'no-store')
+        self.assertIn("script-src 'self'", response.headers['Content-Security-Policy'].split('; '))
+        self.assertEqual(self.client.post(path, data={'csrf_token': 'Garage-test-token'}).status_code, 405)
+        self.assertEqual(self.store.list_slugs('GarageAlice'), [])
+        with self.client.session_transaction() as session:
+            session['auth_version'] += 1
+        stale = self.client.get(path)
+        self.assertEqual(stale.status_code, 303)
+        self.assertEqual(stale.location, '/login')
+
+    def test_engine_guides_link_to_comparison_or_login_with_return_path(self):
+        guest = self.app.test_client()
+        for route in ('/engines/w16', '/engines/flat-six'):
+            with self.subTest(route=route):
+                public = guest.get(route)
+                self.assertIn(b'href="/login?next=/garage/compare-engines"', public.data)
+                self.assertNotIn('Set-Cookie', public.headers)
+                self.assertIn(b'href="/garage/compare-engines"', self.client.get(route).data)
+        self.assertNotIn(b'/garage/compare-engines', self.client.get('/engines/v10').data)
+
     def test_compare_distinguishes_emira_variants_and_hybrid_outputs(self):
         slugs = ('lotus-emira-v6-se', 'lotus-emira-turbo-se', 'ferrari-296-gtb', 'audi-rs6-avant')
         for slug in slugs:
@@ -205,7 +232,7 @@ class GarageTests(unittest.TestCase):
                 self.assertEqual(self.client.post(route, data={'csrf_token': token, 'position': '1'}).status_code, 400)
         with self.client.session_transaction() as session:
             session.pop('username')
-        for route in ('/garage', '/garage/compare'):
+        for route in ('/garage', '/garage/compare', '/garage/compare-engines'):
             with self.subTest(route=route):
                 response = self.client.get(route)
                 self.assertEqual(response.status_code, 302)

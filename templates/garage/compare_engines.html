@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block body_class %}engine-match{% endblock %}
+{% block meta_description %}Compare the Bugatti Chiron W16 and the Porsche 911 GT3 flat-six at the same engine speed.{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='engine/comparison.css') }}">
+{% endblock %}
+{% macro icon(name) %}
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+{% if name == 'assembled' %}<path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5"/>
+{% elif name == 'cutaway' %}<path d="m12 2 9 5v10l-9 5-9-5V7Zm0 20V12L3 7m9 5 9-5m-9 10 9-5m-9-10v10"/>
+{% elif name == 'exploded' %}<path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/>
+{% elif name == 'reset' %}<path d="M4 10a8.4 8.4 0 1 1 1.7 7M4 4v6h6"/>
+{% elif name == 'link' %}<path d="m10 13.8 4-4M8 9l-3.7 3.7a5 5 0 0 0 7 7L15 16M16 15l3.7-3.7a5 5 0 0 0-7-7L9 8"/>
+{% elif name == 'unlink' %}<path d="m10 17-1.5 1.5a3.5 3.5 0 0 1-5-5L5 12m9-5 1.5-1.5a3.5 3.5 0 1 1 5 5L19 12M3 3l18 18"/>
+{% elif name == 'arrow' %}<path d="M6 18 18 6M6 6h12v12"/>
+{% elif name == 'motion' %}<path fill="currentColor" stroke="none" class="ec-play" d="M6 4q0-2 2-1l13 8q1.4 1 0 2L8 21q-2 1-2-1Z"/><path class="ec-pause" fill="currentColor" stroke="none" d="M5 5q0-1 1-1h3q1 0 1 1v14q0 1-1 1H6q-1 0-1-1zm9 0q0-1 1-1h3q1 0 1 1v14q0 1-1 1h-3q-1 0-1-1z"/>{% endif %}
+</svg>
+{% endmacro %}
+{% set pair = [
+  ('w16', 'Bugatti Chiron', 'W16', 'Quad-turbo', 16),
+  ('flat-six', 'Porsche 911 GT3', 'Flat-six', 'Naturally aspirated', 6)
+] %}
+{% block content %}
+<div class="ec" data-comparison>
+  <header class="ec-toolbar">
+    <h1>Compare engines<span>.</span></h1>
+    <div class="ec-modes" role="group" aria-label="View both engines" hidden>
+      {% for view in ('assembled','cutaway','exploded') %}
+      <button type="button" data-view="{{ view }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ icon(view) }}{{ view|capitalize }}</button>
+      {% endfor %}
+    </div>
+  </header>
+  <section class="ec-theatre" aria-label="Engine models">
+    {% for slug, car, name, induction, cylinders in pair %}
+    <article class="ec-side" data-engine="{{ slug }}" aria-labelledby="name-{{ slug }}">
+      <a class="ec-car" href="{{ url_for('collection.engine', engine_slug=slug) }}" aria-label="Explore the {{ car }} engine guide">{{ car }} {{ icon('arrow') }}</a>
+      <h2 id="name-{{ slug }}">{{ name }}</h2>
+      <p>{{ induction }}</p>
+      <div class="ec-space">
+        <div class="ec-floor" aria-hidden="true"></div>
+        <img src="{{ url_for('static', filename='engine/posters/' ~ slug ~ '.webp') }}" width="1024" height="768" alt="{{ car }} engine, assembled" data-still
+             data-cutaway="{{ url_for('static', filename='engine/posters/' ~ slug ~ '-cutaway.webp') }}"
+             data-exploded="{{ url_for('static', filename='engine/posters/' ~ slug ~ '-exploded.webp') }}">
+        <canvas tabindex="0" aria-label="{{ car }} engine. Drag or use the arrow keys to rotate. Home restores the view." hidden></canvas>
+      </div>
+      <div class="ec-rate">
+        <svg viewBox="0 0 192 40" aria-hidden="true" fill="none">
+          {% set events = cylinders // 2 %}
+          <path pathLength="100" d="M0 20{% for i in range(events) %} h{{ 96 // events - 6 }}l2-4 2 6 2-19 3 33 2-19 2 3h{{ 96 // events - 7 }}{% endfor %}"/>
+        </svg>
+        <div><strong data-rate>{{ cylinders * 25 }}</strong><span>Power strokes / sec</span></div>
+      </div>
+    </article>
+    {% endfor %}
+    <div class="ec-axis">
+      <button class="ec-link" type="button" aria-label="Link rotation" title="Unlink rotation" aria-pressed="true" hidden>{{ icon('link') }}{{ icon('unlink') }}</button>
+    </div>
+  </section>
+  <section class="ec-console" aria-label="Shared engine controls" hidden>
+    <button class="ec-action" aria-label="Play engines" type="button">{{ icon('motion') }}</button>
+    <label class="ec-value" for="ec-rpm"><strong data-speed>3,000</strong> RPM</label>
+    <div class="ec-track">
+      <input id="ec-rpm" aria-label="Shared engine speed" type="range" min="800" max="6700" step="50" value="3000">
+      <div class="ec-marks" aria-hidden="true">{% for label in ['800','2k','3k','4k','5k','6,700'] %}<span>{{ label }}</span>{% endfor %}</div>
+    </div>
+    <button type="button" class="ec-reset" aria-label="Reset comparison" title="Reset comparison">{{ icon('reset') }}<span>Reset</span></button>
+  </section>
+  <p class="ec-note" hidden><span data-hint></span> <span>Motion at 1/120 speed</span></p>
+  <noscript><p class="ec-note">Both engines are shown at 3,000 RPM. Enable JavaScript to change views and speed.</p></noscript>
+  <section class="ec-lesson" aria-labelledby="ec-title">
+    <div class="ec-lead"><h2 id="ec-title">Two turns, one cycle.</h2>
+      <p>Each cylinder fires once every two turns of the crankshaft. At the same RPM, the W16 delivers <strong>2.67 times</strong> as many power strokes as the flat-six.</p></div>
+    <div class="ec-plans">
+      {% for slug, car, name, induction, cylinders in pair %}
+      <article>
+        <div class="ec-map" data-banks="{{ slug }}" aria-hidden="true"></div>
+        <h3>{{ name }} <span>·</span> {{ cylinders // 2 }} power strokes per turn</h3>
+        {% if slug == 'w16' %}
+        <p>Under each angled cylinder head, two staggered rows of four pistons share the space. All sixteen pistons turn one crankshaft.</p>
+        {% else %}
+        <p>Two banks of three lie on opposite sides of the crankshaft. The pistons travel horizontally, keeping the engine low and wide.</p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <div class="ec-cycle" hidden>
+      <ul aria-label="Piston colours"><li>Intake</li><li>Compression</li><li>Power</li><li>Exhaust</li></ul>
+      <div class="ec-clock">
+        <button class="ec-action" aria-label="Play engines" type="button">{{ icon('motion') }}</button>
+        <label for="ec-angle">Crankshaft</label>
+        <input id="ec-angle" type="range" min="0" max="720" value="90" aria-label="Crankshaft angle">
+        <span data-degrees>90°</span>
+      </div>
+      <p>Drag through 720° to pause the models and inspect each stroke. Timing and scale are illustrative.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='engine/comparison.js') }}"></script>{% endblock %}

@@ -1,0 +1,258 @@
+@font-face {
+  font-family: Inter;
+  src: url("../collection/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body.engine-match {
+  --ink: #08090b; --edge: #ffffff24; --soft: #a8acb6; --ease: cubic-bezier(.22, 1, .36, 1);
+  --pad: max(5.8vw, (100vw - 1480px)/2);
+  background: var(--ink); font-family: Inter, sans-serif; color: #f6f7fa; line-height: 1.4;
+}
+.engine-match .site-header {background: #0b0c0ef5; min-height: 68px; padding: 9px var(--pad); border-color: #ffffff16}
+.engine-match .site-nav-primary a {color: #dedfe1; font-weight: 500}
+.engine-match .member-tag {display: none}
+.engine-match .logo {font-size: 28px}
+.engine-match footer {border-color: var(--edge)}
+.engine-match #main-content {padding: 0; margin: 0; max-width: none}
+.ec {--phase0:#50bcff; --phase1:#ffc24e; --phase2:#ff714b; --phase3:#d6dbe4; overflow: clip}
+.ec [hidden] {display: none !important}
+.ec :is(button,h1,h2,h3,p,ul) {margin: 0; padding: 0; line-height: 1.15; font-family: inherit}
+.ec button {display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: none; border: none; color: inherit; font-weight: 530; font-size: 13px; transition: color .25s, background .25s, transform .34s var(--ease)}
+.ec button:active {transform: scale(.95)}
+.ec :focus-visible {outline: 2px solid #87ceff; outline-offset: 4px}
+.ec-toolbar {position: relative; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: clamp(14px,2.45vh,38px) var(--pad) 6px}
+.ec h1 {font-size: clamp(29px,3.05vw,51px); font-weight: 610; letter-spacing: -.066em}
+.ec h1 span {color: var(--accent)}
+.ec-modes {
+  display: grid; grid-template-columns: repeat(3,1fr); border: 1px solid #ffffff21;
+  border-radius: 99px; padding: 4px; background: #17181b; isolation: isolate; position: relative;
+}
+.ec-modes:before {
+  position: absolute; content: ''; inset: 4px auto 4px 4px; width: calc((100% - 8px) / 3);
+  background: #f6f7f9; box-shadow: 0 1px 5px #0003, inset 0 1px 1px white;
+  border-radius: 99px; z-index: -1; transition: transform .48s var(--ease);
+}
+.ec[data-mode=cutaway] .ec-modes:before {transform: translateX(100%)}
+.ec[data-mode=exploded] .ec-modes:before {transform: translateX(200%)}
+.ec-modes button {padding: 0 15px; min-height: 38px; color: #babcc2; border-radius: 99px}
+.ec-modes svg {width: 17px}
+.ec-modes button:hover {color: white}
+.ec-modes [aria-pressed=true] {color: #111214 !important}
+.ec-theatre {
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+  padding: clamp(11px,1.8vh,32px) calc(var(--pad) * .76) clamp(15px,2.5vh,46px); isolation: isolate;
+}
+.ec-side {--tone: #48dafa; --halo: #037cac; text-align: center; min-width: 0}
+.ec-side + .ec-side {--tone: #b1ccff; --halo: #5b72ac}
+.ec-car {font-size: clamp(11px,.92vw,15px); color: var(--tone); font-weight: 600; letter-spacing: .15em; display: inline-flex; align-items: center; gap: 6px; text-transform: uppercase}
+.ec-car svg {width: 15px; height: 15px; transition: transform .4s var(--ease)}
+.ec-car:hover svg {transform: translate(2px,-2px)}
+.ec-side h2 {
+  font-size: clamp(48px,min(5.6vw,8.2vh),101px); line-height: 1; letter-spacing: -.078em; font-weight: 640;
+  margin: 5px 0 8px; color: transparent; background: linear-gradient(#fff 28%, #c1c6cf 97%); background-clip: text;
+}
+.ec-side p {color: #b6b9c0; font-size: clamp(14px,1.1vw,18px); letter-spacing: -.03em}
+.ec-space {
+  position: relative; isolation: isolate; height: clamp(235px, calc(70svh - 231px), min(33vw,585px));
+  margin: -6px auto 4px; max-width: 840px;
+}
+.ec-space:before {
+  content: ''; position: absolute; inset: -34% -21% -22%; z-index: -2;
+  background: radial-gradient(ellipse 48% 49%, color-mix(in srgb, var(--halo) 41%, transparent), color-mix(in srgb, var(--halo) 13%, transparent) 51%, transparent 99%);
+}
+.ec-space canvas, .ec-space img {position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none}
+.ec-space canvas {cursor: grab; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent}
+.ec-space canvas:active {cursor: grabbing}
+.ec-space canvas:focus-visible {border-radius: 22px; outline-offset:-5px; outline-color:var(--tone)}
+.ec-floor {
+  position: absolute; width: 86%; left: 7%; bottom: 4%; height: 16%; z-index: -1; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, transparent);
+  background: radial-gradient(ellipse closest-side,#000d 20%,#0006 58%,transparent);
+  box-shadow: 0 2px 28px color-mix(in srgb,var(--halo) 18%, transparent);
+  transition: transform .7s var(--ease),opacity .6s;
+}
+.ec-floor:before {content: ''; position: absolute; inset: -20% -5%; border: 1px solid color-mix(in srgb, var(--tone) 8%, transparent); border-radius: 50%}
+.ec[data-mode=cutaway] .ec-floor {opacity:.45; transform: scale(.81)}
+.ec-axis {position: absolute; inset: 3% auto 8% 50%; transform: translateX(-50%); display: flex; align-items: center; justify-content: center}
+.ec-axis:before {content: ''; position: absolute; inset: 0 auto; width: 1px; background: linear-gradient(transparent,#ffffff30 22%,#ffffff30 78%,transparent); z-index: -1}
+.ec .ec-link {
+  margin-top: 76px; background: #15181c; color: #e7eaef; height: 46px; width: 46px; border-radius: 50%;
+  border: 1px solid #ffffff38; box-shadow: 0 0 0 7px #090b0e;
+}
+.ec-link[aria-pressed=true] svg:last-child, .ec-link[aria-pressed=false] svg:first-child {display:none}
+.ec .ec-link:hover {background: #282c31}
+.ec-rate {display: flex; align-items: center; justify-content: center; gap: clamp(15px,1.9vw,32px); font-variant-numeric: tabular-nums}
+.ec-rate svg {width: min(11vw,177px); color:var(--tone); stroke:currentColor; stroke-width:1.65; stroke-linejoin:round; filter:drop-shadow(0 0 7px color-mix(in srgb,var(--tone) 45%, transparent))}
+.ec-rate .ec-trace {stroke:#fff; stroke-width:2.4; stroke-dasharray:10 90; filter:drop-shadow(0 0 4px currentColor)}
+.ec-rate div {text-align: left; min-width: 128px}
+.ec-rate strong {display:block; font-size: clamp(27px,2.3vw,38px); font-weight: 570; letter-spacing: -.055em; line-height: 1.05}
+.ec-rate span {font-size: 12px; color: #bbc0c9; letter-spacing: -.005em}
+.ec-console {
+  margin: 0 auto; width: min(100% - 2 * var(--pad), 1110px); border-radius: 28px;
+  display: flex; gap: clamp(14px,1.55vw,29px); align-items: center; padding: clamp(13px,1.94vh,28px) 2vw;
+  background: linear-gradient(108deg, #1b1e23, #141519 52%, #191b20); border: 1px solid #ffffff21;
+  box-shadow: inset 0 1px 1px #ffffff0c, 0 12px 48px #0004;
+}
+.ec .ec-action {width: 50px; height: 50px; flex:none; background: white; color:#0b0c0d; border-radius:50%; transition:transform .35s var(--ease), box-shadow .3s}
+.ec .ec-action:hover {box-shadow: 0 0 18px #fff3; transform:scale(1.035)}
+.ec[data-playing] .ec-play,.ec:not([data-playing]) .ec-pause {display:none}
+.ec-value {font-size: 12px; font-weight: 560; color:#b4b7bc; letter-spacing:.06em; min-width: 11em; white-space:nowrap; line-height:1}
+.ec-value strong {margin-right:4px; color:white; font-size: 33px; letter-spacing:-.06em; font-weight:560; font-variant-numeric: tabular-nums}
+.ec-track {flex: 1; position: relative; height: 50px; min-width:0; margin-right: .65vw}
+.ec input[type=range] {
+  display:block; margin:0; width:100%; height:44px; padding:0; background:transparent; border:none;
+  appearance:none; cursor: pointer; --fill: linear-gradient(90deg,#fa3749,#ff5963 var(--pct),#47494e var(--pct));
+}
+.ec input::-webkit-slider-runnable-track {height:4px; border-radius:2px; background:var(--fill)}
+.ec input::-moz-range-track {height:4px; border-radius:2px; background:var(--fill)}
+.ec input::-webkit-slider-thumb {appearance:none; width:18px; height:18px; margin-top:-7px; border-radius:50%; background:white; box-shadow:0 1px 7px #0007; transition:transform .22s}
+.ec input:active::-webkit-slider-thumb {transform:scale(1.2)}
+.ec input::-moz-range-thumb {width:18px; height:18px; border-radius:50%; border:0; background:white}
+.ec-track:before {
+  position:absolute; content:''; inset:2px 6px auto; height:10px; opacity:.78;
+  background:repeating-linear-gradient(90deg,#a1a3ac 0 1px,transparent 1px 1.25%);
+  mask-image:linear-gradient(0deg,#000 56%,transparent 56%),repeating-linear-gradient(90deg,black 0 1.5px,transparent 1.5px 6.25%); pointer-events:none;
+}
+.ec-marks {position:absolute; inset: 32px 0 auto; color:#bec1c8; font-size:11px; font-variant-numeric:tabular-nums; pointer-events:none}
+.ec-marks span {position:absolute; transform:translateX(-50%)}
+.ec-marks span:first-child {left:0;transform:none}
+.ec-marks span:nth-child(2) {left:20.34%}
+.ec-marks span:nth-child(3) {left:37.29%}
+.ec-marks span:nth-child(4) {left:54.24%}
+.ec-marks span:nth-child(5) {left:71.19%}
+.ec-marks span:last-child {right:0;transform:none}
+.ec .ec-reset {padding:0 16px; height:42px; border-radius:50px; background:#ffffff09; border:1px solid #ffffff24}
+.ec-reset:hover {background:#ffffff1c}
+.ec-reset svg {width:17px;transition:transform .62s var(--ease)}
+.ec-reset:hover svg {transform:rotate(-65deg)}
+.ec .ec-note, .ec-cycle p {text-align:center; font-size:12px; color:#a6a9b1; margin:11px 5% 0; line-height:1.5}
+.ec-note span + span:before {content:'·';margin:0 .6em}
+
+/* The plan views share the 3D models' crankshaft position. */
+.ec-lesson {margin: clamp(40px,7vh,90px) var(--pad) 0; padding: clamp(46px,6vw,108px) 0; border-top:1px solid var(--edge); text-align:center}
+.ec-lead h2 {font-size:clamp(35px,4.5vw,86px); letter-spacing:-.067em; font-weight:600}
+.ec-lead p,.ec-plans p {max-width: 34em; margin: 20px auto 0; font-size:clamp(16px,1.4vw,22px); line-height:1.55; letter-spacing:-.025em; color:#afb2bb}
+.ec-lead strong {font-weight:550; color:white}
+.ec-plans {display:grid; grid-template-columns:1fr 1fr; gap:6vw; margin: 50px auto 36px; max-width:1100px}
+.ec-plans h3 {font-size:clamp(19px,1.65vw,29px); font-weight:570; letter-spacing:-.045em}
+.ec-plans h3 span {color:var(--soft)}
+.ec-plans p {max-width:27em; font-size:clamp(14px,1.1vw,18px); margin-top:12px}
+.ec-map:not(:empty) {--size:clamp(24px,2.9vw,46px); display:grid; place-content:center; gap:calc(var(--size)*.24); margin-bottom:28px; min-height:calc(var(--size)*5.25); position:relative}
+.ec-map div {display:flex; gap:calc(var(--size)*.48); transform:translateX(-9%)}
+.ec-map div:nth-child(even) {transform:translateX(9%)}
+.ec-map div:nth-child(3),.ec-map[data-banks=flat-six] div:nth-child(2) {margin-top:calc(var(--size)*.48)}
+.ec-map[data-banks=flat-six] div {--size:clamp(32px,3.9vw,61px)}
+.ec-map i {color:var(--stage); border:1px solid #fff6; width:var(--size); height:var(--size); border-radius:50%; background:radial-gradient(circle at 42% 34%, currentColor 0%, color-mix(in srgb,currentColor 48%,#000) 55%,#161516 72%); box-shadow:inset 0 0 0 3px #111b,0 0 24px color-mix(in srgb,currentColor 24%,transparent); transition:color .11s linear}
+.ec [data-phase="0"],.ec-cycle li:first-child {--stage:var(--phase0)}
+.ec [data-phase="1"],.ec-cycle li:nth-child(2) {--stage:var(--phase1)}
+.ec [data-phase="2"],.ec-cycle li:nth-child(3) {--stage:var(--phase2)}
+.ec [data-phase="3"],.ec-cycle li:last-child {--stage:var(--phase3)}
+.ec-cycle ul {list-style:none; display:flex; justify-content:center; gap:20px; flex-wrap:wrap; font-size:13px; color:#d3d3d7}
+.ec-cycle li:before {content:''; display:inline-block; background:var(--stage); border-radius:50%; width:9px; height:9px; margin-right:6px}
+.ec-clock {display:flex; align-items:center; gap:20px; font-size:14px; width:min(100%,610px); margin:30px auto 0}
+.ec-clock .ec-action {width:42px; height:42px}
+.ec-clock input {min-width:0; flex:1}
+.ec-clock span {width:4ch; text-align:right; font-variant-numeric:tabular-nums}
+
+@media(prefers-reduced-motion:no-preference) {
+  .ec-space {animation: ec-focus .8s var(--ease) both}
+  .ec-toolbar, .ec-side h2, .ec-side p, .ec-car, .ec-rate, .ec-console {animation:ec-rise .72s var(--ease) backwards}
+  .ec-side :is(h2,p,.ec-car) {animation-delay:.09s}
+  .ec-rate {animation-delay:.22s}
+  .ec-console {animation-delay:.28s}
+}
+@keyframes ec-rise {from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:none}}
+@keyframes ec-focus {from {opacity:0;transform:translateY(10px) scale(.97)} to {opacity:1;transform:none}}
+@media(min-width:801px) and (max-height:790px) {
+  .engine-match .site-header {min-height:60px; padding-block:5px}
+  .ec h1 {font-size:34px}
+  .ec-toolbar {padding-block:15px 4px}
+  .ec .ec-note {margin-top:9px}
+  .ec-side h2 {margin-block:3px 5px}
+  .ec-theatre {padding-block:10px 15px}
+  .ec-console {padding-block:12px}
+}
+@media(max-width:1060px) {
+  .engine-match .site-header {padding-inline:4%; gap:10px}
+  .engine-match .site-nav-wrap {gap:16px}
+  .engine-match .site-nav-primary, .engine-match .site-nav-account {gap:12px; font-size:12px}
+  .ec-modes button {padding-inline:11px}
+}
+@media(max-width:800px) {
+  body.engine-match {--pad:4.5vw}
+  .engine-match .site-header {position:relative; gap:6px; padding-block:10px}
+  .engine-match .site-nav-wrap {display:contents}
+  .engine-match .site-nav-primary {order:3; width:100%; justify-content:center; gap:30px; margin:0; overflow:visible}
+  .engine-match .site-nav-account {width:auto; flex:none; margin:0 0 0 auto; justify-content:flex-end}
+  .ec-toolbar {flex-direction:column; padding-top:24px}
+  .ec-axis {top:6%}
+  .ec-space {height:clamp(180px,36vw,292px)}
+  .ec-theatre {padding-inline:1.5vw}
+  .ec-value {min-width:104px; font-size:10px}
+  .ec-value strong {font-size:26px}
+  .ec-reset span {display:none}
+  .ec .ec-reset {width:42px; padding:0}
+  .ec .ec-link {width:40px; height:40px; box-shadow:none}
+  .ec-rate {gap:10px}
+  .ec-rate div {min-width:108px}
+  .ec-rate span {font-size:11px}
+}
+@media(max-width:600px) {
+  .engine-match .site-header {min-height:auto; padding:8px var(--pad)}
+  .engine-match .site-nav-primary {gap:22px; font-size:12px}
+  .engine-match .site-nav-account {gap:12px}
+  /* Put all four destination links on the second line on a narrow member header. */
+  .engine-match .site-header:has(.security-nav-link) {gap:3px 8px}
+  .engine-match .site-header:has(.security-nav-link):after {content:''; order:2; flex-basis:100%}
+  .engine-match .site-header:has(.security-nav-link) :is(.site-nav-primary,.site-nav-account) {display:contents}
+  .engine-match .site-nav-primary a, .engine-match .security-nav-link {order:3; font-size:clamp(10.5px,3vw,12px)}
+  .engine-match .nv-garage-link {margin-left:auto}
+  .engine-match .nv-garage-link {font-size:12px; gap:5px}
+  .engine-match .nav-button {font-size:11px; padding:8px 12px}
+  .engine-match .logo {font-size:25px}
+  .ec h1 {font-size:clamp(26px,7.2vw,36px)}
+  .ec-toolbar {gap:16px; padding:18px var(--pad) 4px}
+  .ec-modes {width:100%; max-width:410px}
+  .ec-modes button {font-size:12px; gap:5px; padding:0; min-height:36px}
+  .ec-modes svg {width:15px}
+  .ec-theatre {padding:26px 0 19px}
+  .ec-side h2 {font-size:clamp(38px,10.4vw,54px); margin:5px 0}
+  .ec-side p {font-size:12px}
+  .ec-car {font-size:clamp(9px,2.42vw,12px); letter-spacing:.09em; gap:3px}
+  .ec-car svg {width:12px; height:12px}
+  .ec-axis {top:8%; bottom:0; align-items:flex-end}
+  .ec .ec-link {margin:0 0 24px; height:40px; width:40px}
+  .ec-space {height:clamp(124px,41vw,222px); margin:4px auto 12px}
+  .ec-rate {flex-direction:column; gap:7px}
+  .ec-rate div {text-align:center}
+  .ec-rate strong {font-size:25px}
+  .ec-rate svg {width:79px}
+  .ec-rate span {font-size:10px}
+  .ec-console {display:grid; grid-template-columns:auto 1fr auto; padding:14px 17px 12px; border-radius:22px; gap:10px 14px}
+  .ec .ec-action {width:42px; height:42px}
+  .ec-track {grid-column:1/-1; grid-row:2; margin:0}
+  .ec-marks {font-size:10px}
+  .ec .ec-note {margin:12px 4% 0; font-size:11px}
+  .ec-note span {display:block}
+  .ec-note span + span:before {content:none}
+  .ec-lesson {margin-top:34px; padding-top:40px}
+  .ec-lead h2 {font-size:clamp(27px,7.5vw,40px)}
+  .ec-lead p {font-size:15px; margin-top:14px}
+  .ec-plans {gap:5vw; margin-block:30px}
+  .ec-plans h3 {font-size:17px; line-height:1.3; max-width:10em; margin:auto}
+  .ec-plans h3 span {display:block; font-size:0}
+  .ec-map:not(:empty) {--size:min(5.2vw,26px); margin-bottom:19px}
+  .ec-map[data-banks=flat-six] div {--size:min(6.8vw,33px)}
+  .ec-plans p {font-size:13px}
+  .ec-cycle ul {font-size:11px; gap:10px}
+  .ec-cycle li:before {width:7px; height:7px; margin-right:4px}
+  .ec-clock {font-size:12px; gap:12px; margin-top:18px}
+}
+@media(max-width:375px){
+  .ec-modes svg {display:none}
+  .engine-match .site-nav-primary {gap:14px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ec *, .ec *:before, .ec *:after {animation:none!important; transition:none!important}
+}
