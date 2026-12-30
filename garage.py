@@ -6,7 +6,7 @@ from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, String, Tab
 from sqlalchemy.exc import SQLAlchemyError
 
 from accounts import StorageUnavailable, metadata, users
-from collection import CARS
+from collection import BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES
 
 favourites = Table(
     'garage_favourites', metadata,
@@ -15,6 +15,26 @@ favourites = Table(
     Column('rank', Integer, nullable=False),
     CheckConstraint('rank > 0', name='garage_positive_rank'),
 )
+
+
+def _engine_choice(slug, story):
+    """Use the guide's reference car even when the guide covers several layouts."""
+    car = CARS[story['car']]
+    layout = car['engine_layout']
+    induction = {2: 'Twin-turbo', 4: 'Quad-turbo'}.get(
+        car['turbo_count'], car['induction'].replace('-', ' ').capitalize())
+    return {
+        'car': f"{BRANDS[car['brand']]['name']} {car['name']}",
+        'name': ENGINES[layout]['short_name'],
+        'induction': induction,
+        'guide': ENGINES[slug]['short_name'],
+        'cylinders': CYLINDERS[layout],
+        'rpm': story['rpm'],
+        'pitch': story['pitch'],
+    }
+
+
+ENGINE_CHOICES = {slug: _engine_choice(slug, story) for slug, story in ENGINE_STORIES.items()}
 
 
 class GarageStore:
@@ -185,6 +205,22 @@ def register_garage(app, login_required):
     @garage.get('/garage/compare-engines')
     @login_required
     def compare_engines():
-        return render_template('garage/compare_engines.html', title='Compare engines')
+        for side in ('left', 'right'):
+            values = request.args.getlist(side)
+            if len(values) > 1 or (values and values[0] not in ENGINE_CHOICES):
+                abort(400, description='Choose one available engine guide per side.')
+
+        # A link from one guide preselects that engine. Keep the other side distinct.
+        left = request.args.get('left')
+        right = request.args.get('right')
+        if left is None:
+            left = 'flat-six' if right == 'w16' else 'w16'
+        if right is None:
+            right = 'w16' if left == 'flat-six' else 'flat-six'
+        if left == right:
+            abort(400, description='Choose two different engine guides.')
+
+        return render_template('garage/compare_engines.html', title='Compare engines',
+                               pair=(left, right), choices=ENGINE_CHOICES)
 
     app.register_blueprint(garage)

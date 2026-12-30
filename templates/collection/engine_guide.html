@@ -150,13 +150,11 @@
 <div class="eg-compare">
   <div><p class="nv-kicker">{{ engine.group }}</p><h2>{{ engine.short_name }}</h2></div>
   <div><p>{{ engine.description }} {{ engine.note }}</p>
-    {% if engine.slug in ('w16', 'flat-six') %}
-      {% set comparison = url_for('garage.compare_engines') %}
-      {% if session.get('username') %}
-      <a class="nv-text-link" href="{{ comparison }}">Compare the W16 and flat-six <span aria-hidden="true">→</span></a>
-      {% else %}
-      <a class="nv-text-link" href="{{ url_for('login', next=comparison) }}">Log in to compare the W16 and flat-six <span aria-hidden="true">→</span></a>
-      {% endif %}
+    {% set comparison = url_for('garage.compare_engines', left=engine.slug) %}
+    {% if session.get('username') %}
+    <a class="nv-text-link" href="{{ comparison }}">Compare this engine <span aria-hidden="true">→</span></a>
+    {% else %}
+    <a class="nv-text-link" href="{{ url_for('login', next=comparison) }}">Log in to compare this engine <span aria-hidden="true">→</span></a>
     {% endif %}
     {% if engine.source and engine.source not in [story.source, reference.source] %}<a class="eg-source" href="{{ engine.source }}">{{ engine.source_name }} {{ arrow() }}</a>{% endif %}
   </div>

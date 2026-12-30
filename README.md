@@ -20,13 +20,15 @@ Reference cars, captions, photography keys and sources are in `catalogue/engine_
 
 ### Comparing engines in My Garage
 
-Members can open **Compare engines** from My Garage or either featured guide. The first pair at `/garage/compare-engines` is the Bugatti Chiron W16 and Porsche 911 GT3 flat-six. No saved cars are required. The comparison is read-only and uses the existing guide models. Each individual guide remains public.
+Members can compare any two of the 14 guides, giving 91 distinct pairings. No saved cars are required. Open **Compare engines** from My Garage to start with the Bugatti Chiron W16 and Porsche 911 GT3 flat-six, or start from any public guide to put its engine on the left. Signing in or creating an account preserves the selection.
 
-Choose Assembled, Cutaway or Exploded. Drag either engine, use the arrow keys, or unlink rotation to turn them independently. Both engines run at the same speed from 800 to 6,700 rpm, the lower of the two featured power settings. At 3,000 rpm the models average 400 and 150 power strokes per second respectively. The traces represent one revolution. Each peak represents one power stroke. They do not represent sound or measured cylinder pressure.
+Choose either car name to change engines. Use **Swap engines** to switch sides. The URL records both choices, so you can bookmark a pair such as `/garage/compare-engines?left=na-v12&right=twin-turbo-v12` for the Ferrari 812 Superfast and Aston Martin Vanquish. Changing the view or speed only affects the current page.
 
-Scrubbing the 720° crankshaft control pauses both models and updates the colour of each cylinder in the diagrams. Reduced motion starts paused. Without WebGL 2, all three views use rendered images and the rate controls and cylinder diagrams still work. Without JavaScript the assembled views and the 3,000 rpm figures remain readable.
+Choose Assembled, Cutaway or Exploded. Drag either engine, use the arrow keys, or unlink rotation to turn them independently. The shared speed ranges from 800 rpm to the lower reference power setting of the two engines. At 3,000 rpm the W16 averages 400 power strokes per second and the flat-six averages 150. Each peak in the trace represents one power stroke during a single revolution.
 
-Run `python tests/engine_comparison_browser_review.py` with Playwright and Chromium for a local member-session check. Use `python tests/render_engine_posters.py --comparison` to regenerate the four additional WebP views.
+Scrubbing the 720° crankshaft control pauses both models and updates the colour of each cylinder in the diagrams. Reduced motion starts paused. Without WebGL 2, all three views use rendered images and the rate controls and cylinder diagrams still work. Without JavaScript, choose two different engines from the menus and select **Compare** to see the assembled models and figures at 3,000 rpm.
+
+Run `python tests/engine_comparison_browser_review.py` with Playwright and Chromium for a local member-session check. Use `python tests/render_engine_posters.py --comparison` to regenerate the 28 Cutaway and Exploded WebP images.
 
 ## Exploring the catalogue
 

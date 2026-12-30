@@ -5,7 +5,18 @@
 {% endblock %}
 {% block gallery_content %}
 <header class="nv-engine-intro">
-  <div><p class="nv-kicker"><span class="nv-red-dot"></span> The engine guide</p><h1>The heart of<br>every drive.</h1><p>Rotate an engine, take it apart and follow a single piston through all four strokes. {{ stories|length }} interactive guides, from the inline-four to the W16.</p></div>
+  <div>
+    <p class="nv-kicker"><span class="nv-red-dot"></span> The engine guide</p>
+    <h1>The heart of<br>every drive.</h1>
+    <p>Rotate an engine, take it apart and follow a single piston through all four strokes. {{ stories|length }} interactive guides, from the inline-four to the W16.<br>
+      {% set comparison = url_for('garage.compare_engines') %}
+      {% if session.get('username') %}
+      <a class="nv-text-link" href="{{ comparison }}">Compare engines <span aria-hidden="true">→</span></a>
+      {% else %}
+      <a class="nv-text-link" href="{{ url_for('login', next=comparison) }}">Log in to compare engines <span aria-hidden="true">→</span></a>
+      {% endif %}
+    </p>
+  </div>
   <a class="eg-feature" href="{{ url_for('collection.engine', engine_slug='w16') }}">
     <img src="{{ url_for('static', filename='engine/posters/w16.webp') }}" fetchpriority="high" width="1024" height="768" alt="Quad-turbo W16">
     <span>Inside the Bugatti Chiron {{ arrow() }}</span>
