@@ -18,6 +18,16 @@ The cylinder lesson has its own slower clock. Pause it, scrub through two turns,
 
 Reference cars, captions, photography keys and sources are in `catalogue/engine_stories.json`. The model geometry starts in `static/engine/guide-spec.js`. For a new story, select a car that matches the guide filters, use one of its credited photos, and check the crankshaft and cylinder motion. To regenerate local WebP previews from the models, run `python tests/render_engine_posters.py` with Playwright and WebGL 2. Append a space-separated list of guide slugs to update a subset. Render still runs the app without a frontend build step.
 
+### Comparing engines in My Garage
+
+Members can open **Compare engines** from My Garage or either featured guide. The first pair at `/garage/compare-engines` is the Bugatti Chiron W16 and Porsche 911 GT3 flat-six. No saved cars are required. The comparison is read-only and uses the existing guide models. Each individual guide remains public.
+
+Choose Assembled, Cutaway or Exploded. Drag either engine, use the arrow keys, or unlink rotation to turn them independently. Both engines run at the same speed from 800 to 6,700 rpm, the lower of the two featured power settings. At 3,000 rpm the models average 400 and 150 power strokes per second respectively. The traces represent one revolution. Each peak represents one power stroke. They do not represent sound or measured cylinder pressure.
+
+Scrubbing the 720° crankshaft control pauses both models and updates the colour of each cylinder in the diagrams. Reduced motion starts paused. Without WebGL 2, all three views use rendered images and the rate controls and cylinder diagrams still work. Without JavaScript the assembled views and the 3,000 rpm figures remain readable.
+
+Run `python tests/engine_comparison_browser_review.py` with Playwright and Chromium for a local member-session check. Use `python tests/render_engine_posters.py --comparison` to regenerate the four additional WebP views.
+
 ## Exploring the catalogue
 
 For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.

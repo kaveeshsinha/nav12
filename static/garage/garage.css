@@ -67,6 +67,11 @@
   color: var(--nv-muted, #a1abb1);
   font-size: 14px;
 }
+.nv-garage-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(12px, 3vw, 32px);
+}
 .nv-garage-browse {
   display: inline-flex;
   align-items: center;

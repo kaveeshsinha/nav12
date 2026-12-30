@@ -7,7 +7,10 @@
       <h1 id="garage-title">My Garage<span>.</span></h1>
       <p>The cars you love. In the order you dream about them.</p>
     </div>
-    <a class="nv-garage-browse" href="{{ url_for('collection.index') }}#catalogue">Find more cars <span aria-hidden="true">↗</span></a>
+    <nav class="nv-garage-links" aria-label="Explore from My Garage">
+      <a class="nv-garage-browse" href="{{ url_for('garage.compare_engines') }}">Compare engines <span aria-hidden="true">↗</span></a>
+      <a class="nv-garage-browse" href="{{ url_for('collection.index') }}#catalogue">Find more cars <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
 
   {% if garage_saved %}

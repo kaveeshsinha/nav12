@@ -182,4 +182,9 @@ def register_garage(app, login_required):
             abort(400, description='Choose between 2 and 4 different cars from your garage.')
         return render_template('garage/compare.html', title='Compare saved cars', compare_cars=[CARS[slug] for slug in slugs])
 
+    @garage.get('/garage/compare-engines')
+    @login_required
+    def compare_engines():
+        return render_template('garage/compare_engines.html', title='Compare engines')
+
     app.register_blueprint(garage)
