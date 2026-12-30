@@ -1,0 +1,183 @@
+{# Mid-intake at rest. The crank, rod and piston rotate about their own pins. #}
+<svg class="eg-section" data-eg-section viewBox="0 0 560 590" xmlns="http://www.w3.org/2000/svg"
+     role="img" aria-labelledby="eg-section-title eg-section-desc" fill="none" stroke-linejoin="round">
+  <title id="eg-section-title">One cylinder in section</title>
+  <desc id="eg-section-desc">The intake valve admits air on the left. The plug ignites the compressed charge
+    above the piston. The connecting rod turns the crankshaft and the exhaust valve lets gases out on the right.</desc>
+  <defs>
+    <linearGradient id="vs-metal">
+      <stop stop-color="#41434a"/><stop offset=".07" stop-color="#9b9da0"/>
+      <stop offset=".24" stop-color="#f5f1eb"/><stop offset=".32" stop-color="#dbd9d3"/>
+      <stop offset=".53" stop-color="#999994"/><stop offset=".79" stop-color="#52535a"/>
+      <stop offset=".93" stop-color="#797b80"/><stop offset="1" stop-color="#b7b8b6"/>
+    </linearGradient>
+    <linearGradient id="vs-face" x2=".65" y2="1">
+      <stop stop-color="#edece4"/><stop offset=".25" stop-color="#8f9194"/>
+      <stop offset=".55" stop-color="#53555c"/><stop offset=".88" stop-color="#303137"/>
+      <stop offset="1" stop-color="#707276"/>
+    </linearGradient>
+    <linearGradient id="vs-inset" x2=".28" y2="1">
+      <stop stop-color="#08090b"/><stop offset=".62" stop-color="#393b40"/>
+      <stop offset="1" stop-color="#17181c"/>
+    </linearGradient>
+    <linearGradient id="vs-brass" x2="1" y2=".6">
+      <stop stop-color="#b39a72"/><stop offset=".25" stop-color="#ffe6b4"/>
+      <stop offset=".61" stop-color="#886746"/><stop offset=".9" stop-color="#ae8964"/>
+      <stop offset="1" stop-color="#ead7ad"/>
+    </linearGradient>
+    <linearGradient id="vs-bore">
+      <stop stop-color="#4b5055"/><stop offset=".15" stop-color="#202227"/>
+      <stop offset=".72" stop-color="#101114"/><stop offset="1" stop-color="#2e3036"/>
+    </linearGradient>
+    <radialGradient color="#41baff" id="vs-charge" cx=".5" cy=".05" r=".94">
+      <stop stop-color="currentColor" stop-opacity=".94"/>
+      <stop offset=".56" stop-color="currentColor" stop-opacity=".57"/>
+      <stop offset="1" stop-color="currentColor" stop-opacity=".14"/>
+    </radialGradient>
+    <radialGradient id="vs-flame">
+      <stop stop-color="#fffae5"/><stop offset=".33" stop-color="#ffca62" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#ff541a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="vs-hatch" patternUnits="userSpaceOnUse" width="7" height="7">
+      <path d="M0 7 7 0" stroke="#cbc8c1" stroke-opacity=".26"/>
+    </pattern>
+    <clipPath id="vs-chamber">
+      <path d="M184 106H210L260 94H300L350 106H376V290H184Z"/>
+    </clipPath>
+    <g id="vs-liner">
+      <path d="M148 110H183V350H157L148 341Z" fill="#35373c" stroke="#818489"/>
+      <path d="M148 110H183V350H157L148 341Z" fill="url(#vs-hatch)"/>
+      <path d="M164 125V333" stroke="#141519" stroke-width="12" stroke-linecap="round"/>
+      <path d="M164 125V333" stroke="#292c31" stroke-width="6" stroke-linecap="round"/>
+      <rect x="174" y="110" width="10" height="240" fill="url(#vs-metal)"/>
+      <path d="M183 110V350" stroke="#e5e6e3"/>
+    </g>
+    <g id="vs-port">
+      <path d="M109 31H168Q200 31 220 46H242L261 63V95L251 101Q247 41 168 41H109Z
+               M109 73H163Q204 73 210 106H184V110H148V96L133 83H109Z" fill="url(#vs-face)" stroke="#979898"/>
+      <path d="M109 41H168Q247 41 251 101L210 106Q204 73 163 73H109Z" fill="url(#vs-bore)"/>
+      <path d="M109 41H168Q247 41 251 101M109 73H163Q204 73 210 106" stroke="#b5b6b9"/>
+      <path d="M109 27V87M117 29V84" stroke="#8c9095" stroke-width="5"/>
+      <path d="M110 27V87M118 29V84" stroke="#d3d6d4"/>
+      <path d="M148 105H184" stroke="#26272c" stroke-width="3"/>
+      <rect x="220" y="44" width="24" height="10" rx="1.5" fill="url(#vs-metal)"/>
+      <rect x="225" y="39" width="14" height="23" rx="2" fill="url(#vs-brass)"/>
+    </g>
+    <g id="vs-valve">
+      <path d="M228 4H236V86Q236 95 253 99L258 104V107H206V104L211 99Q228 95 228 86Z"
+            fill="url(#vs-metal)" stroke="#202226"/>
+      <rect x="214" y="9" width="36" height="6" rx="2" fill="url(#vs-metal)" stroke="#36373c"/>
+      <path d="M207 106H257" stroke="#d9d6ce" stroke-width="2"/>
+    </g>
+    <path id="vs-spring" d="M219 15 245 21 219 26 245 31 219 36 245 42" stroke-linecap="round"/>
+    <g id="vs-fastener">
+      <circle r="8" fill="#16171a" stroke="#a6a8a5"/>
+      <path d="M-6 0 -3 -5H3L6 0 3 5H-3Z" fill="url(#vs-face)" stroke="#bbbcb9"/>
+      <circle r="2.5" fill="#222428"/>
+    </g>
+  </defs>
+
+  {# A fixed reference circle for the path of the crankpin. #}
+  <g transform="translate(280 474)">
+    <circle r="102" fill="#17181c" stroke="#4a4c50"/>
+    <circle r="96" stroke="#8e9095" stroke-width="5" stroke-dasharray="1 5.28"/>
+    <circle r="79" stroke="#70747a" stroke-dasharray="3 5"/>
+    <path d="M-110 0H110M0 -130V108" stroke="#73777e" stroke-dasharray="8 5 2 5"/>
+  </g>
+  <rect x="184" y="91" width="192" height="259" fill="url(#vs-bore)"/>
+  <use href="#vs-liner"/>
+  <use href="#vs-liner" transform="translate(560 0) scale(-1 1)"/>
+  <g clip-path="url(#vs-chamber)">
+    <rect data-charge x="184" y="94" width="192" height="119" fill="url(#vs-charge)" opacity=".68"/>
+    <ellipse data-flame cx="280" cy="104" rx="92" ry="43" fill="url(#vs-flame)" opacity="0"/>
+    <path data-spark d="M279 99 273 106 281 105 277 114 287 102 281 102 284 99" fill="#fff" opacity="0"/>
+  </g>
+
+  {# Two representative valves, with the plug between them. #}
+  <use href="#vs-port"/>
+  <use href="#vs-port" transform="translate(560 0) scale(-1 1)"/>
+  <g data-inlet-flow stroke="#82ceff">
+    <path d="M122 57H169Q224 57 230 104" stroke-width="30" opacity=".15"/>
+    <path d="M145 51 151 57 145 63M155 51 161 57 155 63" stroke-width="2.5"/>
+    <path d="M121 49H169Q231 49 239 98L266 128M121 63H169Q211 63 219 102L198 135"
+          stroke-width="2.4" stroke-linecap="round" stroke-dasharray="12 12"/>
+  </g>
+  <g data-outlet-flow stroke="#d6dde6" opacity="0">
+    <path d="M330 104Q336 57 391 57H438" stroke-width="30" opacity=".15"/>
+    <path d="M399 51 405 57 399 63M409 51 415 57 409 63" stroke-width="2.5"/>
+    <path d="M294 128 321 98Q329 49 391 49H439M362 135 341 102Q349 63 391 63H439"
+          stroke-width="2.4" stroke-linecap="round" stroke-dasharray="12 12"/>
+  </g>
+  {% for valve in ['inlet', 'outlet'] %}
+  <g{% if valve == 'outlet' %} transform="translate(96 0)"{% endif %}>
+    <use data-{{ valve }} href="#vs-valve"{% if valve == 'inlet' %} y="18"{% endif %}/>
+    <g data-{{ valve }}-spring{% if valve == 'inlet' %} transform="translate(0 41) scale(1 .31) translate(0 -41)"{% endif %}>
+      <use href="#vs-spring" stroke="#191b1f" stroke-width="5"/>
+      <use href="#vs-spring" stroke="#b7b7b4" stroke-width="2.5"/>
+    </g>
+  </g>
+  {% endfor %}
+  <path d="M260 63H300V94H260Z" fill="url(#vs-face)"/>
+  <rect x="274" y="12" width="12" height="29" rx="3" fill="url(#vs-metal)"/>
+  <rect x="271" y="26" width="18" height="38" rx="3" fill="#deddd9"/>
+  <path d="M271 32H289M271 38H289M271 44H289M271 50H289" stroke="#8d8c8c" stroke-width="2"/>
+  <rect x="266" y="54" width="28" height="14" rx="2" fill="url(#vs-metal)" stroke="#24262b"/>
+  <rect x="270" y="68" width="20" height="26" fill="url(#vs-brass)"/>
+  <path d="M270 72H290M270 77H290M270 82H290M270 87H290M270 92H290" stroke="#593d2c" stroke-width="2"/>
+  <path d="M280 94V99M288 94V103H282" stroke="#e5e2d9" stroke-width="3"/>
+
+  <g data-crank transform="translate(280 474) rotate(90)">
+    <path d="M-20 -79A20 20 0 0 1 20 -79L33 1 64 42Q68 49 61 55Q0 106 -61 55Q-68 49 -64 42L-33 1Z"
+          fill="url(#vs-face)" stroke="#d3d2ce" stroke-width="1.5"/>
+    <path d="M-23 28Q0 42 23 28L52 50Q0 93 -52 50Z" fill="url(#vs-inset)" stroke="#292b30"/>
+    <path d="M-55 54Q0 99 55 54" stroke="#b1b0ad" stroke-width="2"/>
+    <use href="#vs-fastener" x="-30" y="50"/><use href="#vs-fastener" x="30" y="50"/>
+  </g>
+  <g data-rod transform="translate(280 258) rotate(-20.09)">
+    <path d="M-17 0H17Q10 22 10 52L14 185Q15 201 23 213H-23Q-15 201 -14 185L-10 52Q-10 22 -17 0Z"
+          fill="url(#vs-metal)" stroke="#d3d3ce"/>
+    <path d="M-4 39H4L8 196H-8Z" fill="url(#vs-inset)" stroke="#86888b"/>
+    <circle cy="230" r="23" fill="url(#vs-face)" stroke="#d4d4d2" stroke-width="2"/>
+    <path d="M-23 230H23" stroke="#181a1d" stroke-width="2"/>
+    <circle cy="230" r="16" fill="#0d0f12" stroke="url(#vs-brass)" stroke-width="3"/>
+    <circle cy="230" r="12" fill="url(#vs-metal)"/>
+    <circle cy="230" r="4" fill="#27282b"/>
+  </g>
+  <g data-piston transform="translate(280 258)">
+    <path d="M-95 -45H95V22L91 25H53L39 9H-39L-53 25H-91L-95 22Z" fill="url(#vs-metal)" stroke="#d5d4d0"/>
+    <path d="M-95 -38H95M-95 -30H95M-95 -21H95" stroke="#262627" stroke-width="5"/>
+    <path d="M-95 -41H95M-95 -33H95M-95 -24H95" stroke="#dbdbd8"/>
+    <path d="M-83 17V-11H-32L-49 3 -62 17ZM83 17V-11H32L49 3 62 17Z" fill="url(#vs-face)" stroke="#5c5d5d"/>
+    <circle r="20" fill="url(#vs-face)" stroke="#e2dfd7"/>
+    <circle r="15" fill="#252529" stroke="#46474a" stroke-width="2"/>
+    <circle r="11" fill="url(#vs-brass)"/>
+    <circle r="7" fill="#18191c" stroke="#727174"/>
+  </g>
+  <g transform="translate(280 474)">
+    <circle r="28" fill="#17191c" stroke="url(#vs-metal)" stroke-width="3"/>
+    <circle r="22" fill="url(#vs-face)" stroke="#b0b0ab"/>
+    <circle r="13" fill="#1d1e22" stroke="url(#vs-brass)" stroke-width="3"/>
+    <circle r="6" fill="url(#vs-metal)"/>
+  </g>
+
+  <g fill="#dbdbdd" font-family="Inter, system-ui, sans-serif" font-size="19" font-weight="500">
+    <text x="17" y="64" fill="#89cefc">Intake</text>
+    <text x="543" y="64" text-anchor="end">Exhaust</text>
+    <text x="17" y="220">Piston</text>
+    <text x="543" y="304" text-anchor="end">Connecting<tspan x="543" dy="22">rod</tspan></text>
+    <text x="17" y="481">Crankshaft</text>
+  </g>
+  <g stroke="#0c0d10" stroke-width="3.5">
+    <g id="vs-leaders">
+      <path d="M131 474H258"/>
+      <path data-piston-leader d="M89 213H120L148 258H209"/>
+      <path data-rod-leader d="M502 321H426L397 323H304"/>
+    </g>
+  </g>
+  <use href="#vs-leaders" stroke="#b8bdc3" stroke-width="1.4"/>
+  <g fill="#f3f2ed" stroke="#121316" stroke-width="2">
+    <circle cx="258" cy="474" r="4"/>
+    <circle data-piston-dot cx="209" cy="258" r="4"/>
+    <circle data-rod-dot cx="304" cy="323" r="4"/>
+  </g>
+</svg>

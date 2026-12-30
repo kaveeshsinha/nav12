@@ -1,0 +1,55 @@
+/* Static scenes keep the directory lightweight even with all 14 engines. */
+@font-face {
+  font-family: Inter;
+  src: url("../collection/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body.collection-page {--nv-bg: #090a0b; --nv-line: #ffffff26}
+.nv-engine-intro {grid-template-columns: 1fr 1.1fr; gap: 3%; padding: 24px 0 40px}
+.eg-feature {
+  position: relative; display: grid; place-items: center; isolation: isolate;
+  background: radial-gradient(ellipse at center, #18465c99, transparent 65%);
+}
+.eg-feature::before {
+  position: absolute; content: ''; width: 63%; aspect-ratio: 1; z-index: -1;
+  border-radius: 50%; border: 1px solid #7cdfff52; outline: 1px dashed #7cdfff33; outline-offset: 9px;
+  mask-image: linear-gradient(#000 20%, transparent 85%);
+}
+.eg-feature img {width: 93%; height: auto}
+.eg-feature span {display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 550}
+.eg-feature svg {color: #45dcff}
+.eg-feature:hover span {color: #7cdfff}
+.nv-engine-grid .nv-engine-card {overflow: hidden; background: #121316; border-color: #ffffff21}
+.nv-engine-grid .nv-engine-card:hover {background: #17181c; border-color: #ffffff57}
+.nv-engine-card .eg-example {
+  margin-bottom: 9px; color: #b9bbc0; font-size: 10px; font-weight: 620;
+  line-height: 1.5; text-transform: uppercase; letter-spacing: .14em;
+}
+.eg-display {
+  position: relative; display: grid; place-items: center; isolation: isolate;
+  margin: -26px -26px 22px; aspect-ratio: 1.7; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 46%, #293039, #0e0f12 74%); container-type: inline-size;
+}
+.eg-display span {
+  position: absolute; left: 4%; top: 9%; font-size: 24cqw; letter-spacing: -.08em; line-height: 1;
+  font-weight: 760; color: #ffffff12; z-index: -1;
+}
+.eg-display img {
+  display: block; position: absolute; width: 100%; height: 100%; object-fit: contain;
+  transition: transform .7s cubic-bezier(.2,.8,.15,1);
+}
+.nv-engine-card .nv-engine-card-bottom svg {color: white}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .eg-feature img {transition: transform .8s cubic-bezier(.2,.8,.15,1)}
+  .eg-feature:is(:hover,:focus-visible) img {transform: translateY(-2%) scale(1.03)}
+  .nv-engine-card:is(:hover,:focus-visible) img {transform: scale(1.09) translateY(-1%)}
+}
+@media (max-width: 850px) {
+  .nv-engine-intro {grid-template-columns: 1fr; gap: 10px}
+  .eg-feature {max-width: 510px; margin: auto}
+}
+@media (max-width: 520px) {
+  .nv-engine-grid .nv-engine-card {padding: 20px}
+  .eg-display {margin: -20px -20px 20px}
+}

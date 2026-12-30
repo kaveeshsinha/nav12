@@ -8,6 +8,18 @@ Anyone can search and filter the car collection (`/collection`), browse brand an
 
 The collection covers 24 cars from 12 marques. Each model links to its matching engine guides and offers three recommendations with a reason for each choice. The suggestions use engine layout, marque, driving character, body style and induction. The 14 guides use the same selectors as the catalogue filters, and link to other guides that share cars.
 
+## Interactive engine guides
+
+All 14 guides at `/engines` have their own reference car and 3D model. Try the Ferrari 812 Superfast at `/engines/na-v12`, the Porsche 911 GT3 at `/engines/flat-six` and the Bugatti Chiron at `/engines/w16`. The three air and boost guides illustrate one specific engine each. Their matching car lists cover all the layouts that use that intake system.
+
+Choose Assembled, Cutaway or Exploded. Drag the model or use the arrow keys and press Home to reset. The motion is slowed to 1/120 speed. A four-stroke engine with all cylinders active averages `rpm × cylinders / 120` power strokes per second. The illustrated range ends at a reference power setting for each car. It does not indicate a rev limiter. The component dimensions, turbine speeds and firing sequences are illustrative.
+
+The cylinder lesson has its own slower clock. Pause it, scrub through two turns, or choose another piston to see its stroke at the same crankshaft position. Row and piston numbers refer to the illustration. Reduced motion starts both animations paused. Without WebGL 2, the guide displays a local render and keeps the interactive cylinder lesson. With JavaScript disabled the illustration, labelled section, explanations, sources and matching cars remain available. The standalone V12 study at `/engine` is separate.
+
+Reference cars, captions, photography keys and sources are in `catalogue/engine_stories.json`. The model geometry starts in `static/engine/guide-spec.js`. For a new story, select a car that matches the guide filters, use one of its credited photos, and check the crankshaft and cylinder motion. To regenerate local WebP previews from the models, run `python tests/render_engine_posters.py` with Playwright and WebGL 2. Append a space-separated list of guide slugs to update a subset. Render still runs the app without a frontend build step.
+
+## Exploring the catalogue
+
 For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.
 
 All 24 cars have their own cover, chapter navigation, animated figures and a full-screen photo viewer. Swipe, use the arrow keys or zoom in to explore. The Ferrari 812 Superfast and Lamborghini Revuelto each have six photos. Each of the other 22 has four. Reduced motion is supported, and gallery links still open JPEGs without JavaScript.
@@ -121,8 +133,11 @@ The tool asks for the username and a hidden, confirmed new password. It changes 
 
 ```bash
 python -m unittest discover -s tests -v
-node --check static/collection/collection.js
+find static -type f -name '*.js' -print0 | xargs -0 -n1 node --check
+node tests/engine_mechanism.mjs
 ```
+
+For the mechanism checks, use Node 22.7 or newer. To check the interactive guides, install Playwright and Chromium in a development environment. With the local server running, use `NAV12_TEST_URL=http://127.0.0.1:5000 python tests/engine_guides_browser_review.py`. Set `CHROMIUM_PATH` to use a local Chromium executable. This review exercises the desktop and phone layouts, reduced motion, the RPM slider, stroke selection and both fallback views.
 
 Tests use disposable development databases and synthetic credentials. They never use DATABASE_URL from your normal environment. NAV12_TEST_DATABASE_URL is an optional explicit override for a disposable PostgreSQL test database only.
 
