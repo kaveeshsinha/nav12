@@ -91,6 +91,30 @@ class NavigationTests(unittest.TestCase):
                                   "frame-ancestors 'none'", "form-action 'self'"):
                     self.assertIn(directive, directives)
 
+    def test_only_the_na_v12_guide_loads_the_interactive_study(self):
+        for slug in ENGINES:
+            with self.subTest(slug=slug):
+                response, markup = self.markup(f'/engines/{slug}')
+                sources = [a.get('src') for tag, a in markup.tags if tag == 'script']
+                self.assertTrue(all(src and src.startswith('/static/') for src in sources))
+                self.assertEqual('/static/engine/v12-guide.js' in sources, slug == 'na-v12')
+                self.assertEqual(b'/static/engine/v12-guide.css' in response.data, slug == 'na-v12')
+                self.assertEqual(markup.card_slugs(), EXPECTED[slug])
+
+    def test_na_v12_lesson_is_readable_without_graphics_or_scripts(self):
+        response, markup = self.markup('/engines/na-v12')
+        views = [a['data-view'] for tag, a in markup.tags if 'data-view' in a]
+        strokes = [a['data-name'] for tag, a in markup.tags if 'data-stroke' in a]
+        self.assertEqual(views, ['assembled', 'cutaway', 'exploded'])
+        self.assertEqual(strokes, ['Intake', 'Compression', 'Power', 'Exhaust'])
+        self.assertTrue(markup.with_class('v12-section'))
+        self.assertIn('hidden', markup.with_class('v12-controls')[0][1])
+        self.assertNotIn('hidden', markup.with_class('v12-poster')[0][1])
+        for fragment in [b'Ferrari 812 Superfast', b'8,500 rpm', b'800 PS',
+                         b'href="#cycle"', b'href="/cars/ferrari-812-superfast"',
+                         b'Each cylinder fires once every two turns', b'CC BY-SA 4.0']:
+            self.assertIn(fragment, response.data)
+
     def test_taxonomy_and_vehicle_engine_fields_are_complete(self):
         self.assertEqual(set(ENGINES), set(EXPECTED))
         for slug, engine in ENGINES.items():

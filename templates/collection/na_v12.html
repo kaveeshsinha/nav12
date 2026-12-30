@@ -1,0 +1,142 @@
+{% extends 'collection/engine.html' %}
+{% set reference = gallery_cars['ferrari-812-superfast'] %}
+{% set engine_photo = gallery_assets['ferrari-812-superfast-engine'] %}
+{% block body_class %}collection-page sf v12{% endblock %}
+{% block meta_description %}Take apart a naturally aspirated V12 in 3D, follow a piston through four strokes and explore the Ferrari 812 Superfast’s 6.5-litre engine.{% endblock %}
+{% block head_extra %}
+{{ super() }}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/model_story.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='engine/v12-guide.css') }}">
+{% endblock %}
+
+{% macro play_button(subject) %}
+<button type="button" class="v12-round v12-play" aria-label="Play {{ subject }}" data-play="{{ subject }}">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+    <path class="v12-run" d="M6 4a1 1 0 0 1 1.5-.9l13 8a1 1 0 0 1 0 1.8l-13 8A1 1 0 0 1 6 20Z"/>
+    <path class="v12-hold" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+  </svg>
+</button>
+{% endmacro %}
+
+{% block content %}
+<a class="nv-skip" href="#gallery-content">Skip to the engine guide</a>
+<div id="gallery-content">
+  {{ self.gallery_content() }}
+</div>
+{% endblock %}
+
+{% block engine_intro %}
+<section class="v12-studio" aria-labelledby="v12-title">
+  <nav class="nv-path-line" aria-label="Breadcrumb">
+    {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
+    <span aria-hidden="true">/</span><a href="{{ url_for('collection.index') }}">Collection</a>
+    <span aria-hidden="true">/</span><a href="{{ url_for('collection.engines') }}">Engine types</a>
+  </nav>
+  <div class="v12-show">
+    <header class="v12-title">
+      <a class="v12-tag" href="#reference">Ferrari {{ reference.name }} {{ arrow() }}</a>
+      <h1 id="v12-title">Naturally aspirated <strong>V12</strong></h1>
+    </header>
+    <div class="v12-object">
+      <svg class="v12-dial" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+        <g transform="rotate(155 300 300)">
+          <circle cx="300" cy="300" r="279" stroke="#fff" opacity=".14" stroke-dasharray="1120 700"/>
+          <circle cx="300" cy="300" r="268" stroke="#fff" opacity=".32" stroke-width="6" stroke-dasharray="1 8.1"/>
+          <circle cx="300" cy="300" r="263" stroke="#fff" opacity=".6" stroke-width="16" stroke-dasharray="1 43.66"/>
+          <circle class="v12-sweep" cx="300" cy="300" r="279" stroke="#ff4348" stroke-width="2" pathLength="360" stroke-dasharray="230 360" stroke-dashoffset="135"/>
+        </g>
+      </svg>
+      <img class="v12-poster" src="{{ url_for('static', filename='engine/engine-teaser.webp') }}" width="1200" height="900" alt="NaV12 illustration of twin red intake plenums above a 65° V12">
+      <canvas hidden id="v12-model" tabindex="0" role="img" aria-label="3D V12 engine. Drag or use arrow keys to rotate. Press Home to reset."></canvas>
+      <div class="v12-key" hidden aria-label="Cylinder colours">
+        {% for phase in ['Intake', 'Compression', 'Power', 'Exhaust'] %}
+        <span>{{ phase }}</span>
+        {% endfor %}
+      </div>
+      <div hidden class="v12-tools">
+        <span>Drag to rotate</span>
+        <button class="v12-round" type="button" data-reset aria-label="Reset engine view" title="Reset engine view">
+          <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.65" fill="none" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="v12-intro">
+      <div class="v12-modes" role="group" aria-label="Engine view" hidden>
+        <button type="button" data-view="assembled" aria-pressed="true">Assembled</button>
+        <button type="button" data-view="cutaway" aria-pressed="false">Cutaway</button>
+        <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
+      </div>
+      <div class="v12-caption" aria-live="polite">
+        <p data-caption="assembled">Two banks of six cylinders sit 65° apart. On intake, each piston draws in air without a turbocharger or supercharger.</p>
+        <p data-caption="cutaway" hidden>Follow the connecting rods down to the shared crankshaft. Each power stroke turns the shaft a little further.</p>
+        <p data-caption="exploded" hidden>The red intake lifts clear of the cylinder banks. Curved exhaust pipes carry spent gases away on either side.</p>
+      </div>
+      <a class="v12-fallback" href="#cycle">See the four strokes ↓</a>
+    </div>
+  </div>
+  <div class="v12-controls" hidden>
+    {{ play_button('engine') }}
+    <label class="v12-readout" for="v12-rpm"><span data-revs>3,500</span> <small>rpm</small></label>
+    <div class="v12-scale">
+      <input id="v12-rpm" type="range" min="800" max="8500" step="100" value="3500" aria-label="Engine speed in rpm" aria-describedby="v12-speed">
+      <div aria-hidden="true"><span>800</span><span>8,500</span></div>
+    </div>
+    <p class="v12-rate"><strong data-rate>350</strong> power strokes<span> per second</span></p>
+    <a href="#cycle" class="v12-next">The four strokes <span aria-hidden="true">↓</span></a>
+  </div>
+  <p id="v12-speed" hidden>1/120 speed · NaV12 illustration · Simplified firing sequence</p>
+</section>
+<section id="cycle" class="v12-cycle" aria-labelledby="v12-cycle-title">
+  <div class="v12-heading">
+    <p class="v12-tag">Inside the cylinder</p>
+    <h2 id="v12-cycle-title">One piston.<br>Four strokes.</h2>
+    <p>Each cylinder fires once every two turns of the crankshaft. Across twelve cylinders, that averages six power strokes per turn.</p>
+  </div>
+  <div class="v12-cut">
+    {% include 'collection/v12_section.svg.html' %}
+    <div class="v12-time" hidden>
+      {{ play_button('cycle') }}
+      <input type="range" min="0" max="719" value="90" aria-label="Crankshaft angle through the four strokes">
+      <span data-angle>90°</span>
+    </div>
+  </div>
+  <ol class="v12-steps">
+    {% for label, explanation in [
+      ('Intake', 'The intake valve opens. The piston moves down, drawing fresh air into the cylinder.'),
+      ('Compression', 'Both valves close. The rising piston squeezes the charge into a small space.'),
+      ('Power', 'A spark ignites the mixture. Expanding gases push the piston down and turn the crankshaft.'),
+      ('Exhaust', 'The exhaust valve opens. The piston rises again and pushes the burnt gases out.')
+    ] %}
+    <li>
+      <button type="button" disabled data-stroke="{{ loop.index0 }}" data-name="{{ label }}">
+        <span>0{{ loop.index }}</span>{{ label }}
+      </button>
+      <p>{{ explanation }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+<section id="reference" class="v12-reference" aria-labelledby="v12-reference-title">
+  <figure>
+    {{ photo(reference, gallery_assets, asset_id='ferrari-812-superfast-engine', sizes='(max-width: 800px) 100vw, 50vw') }}
+    <figcaption><a href="{{ engine_photo.source }}">{{ engine_photo.creator }}</a> · <a href="{{ engine_photo.license_url }}">{{ engine_photo.license }}</a> · Cropped</figcaption>
+  </figure>
+  <div>
+    <p class="v12-tag">Ferrari {{ reference.name }}</p>
+    <h2 id="v12-reference-title">850 power strokes every second.</h2>
+    <p>At 8,500 rpm, the 812 Superfast reaches its peak of {{ reference.power }} PS. Each piston travels up and down more than 140 times a second. The intake runners change length to help fill the cylinders as the revs climb.</p>
+    <dl>
+      <div><dt>Displacement</dt><dd>{{ reference.displacement }}</dd></div>
+      <div><dt>Peak torque</dt><dd>{{ reference.torque }}</dd></div>
+    </dl>
+    <a class="v12-more" href="{{ url_for('collection.car', car_slug=reference.slug) }}">Explore the {{ reference.name }} →</a>
+    <a class="v12-source" href="https://www.ferrari.com/content/dam/ferrari-fcom/old/pdf/cs_ferrari_812_superfast_gbr.pdf">Ferrari technical notes (PDF) {{ arrow() }}</a>
+  </div>
+</section>
+<div class="v12-explore">{{ explore_nav('nav') }}</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script type="module" src="{{ url_for('static', filename='engine/v12-guide.js') }}"></script>
+{% endblock %}

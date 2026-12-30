@@ -8,6 +8,10 @@ Anyone can search and filter the car collection (`/collection`), browse brand an
 
 The collection covers 24 cars from 12 marques. Each model links to its matching engine guides and offers three recommendations with a reason for each choice. The suggestions use engine layout, marque, driving character, body style and induction. The 14 guides use the same selectors as the catalogue filters, and link to other guides that share cars.
 
+The naturally aspirated V12 guide at `/engines/na-v12` uses the Ferrari 812 Superfast as its reference. Choose Assembled, Cutaway or Exploded. Drag the model or use the arrow keys and press Home to reset. The slider shows engine motion at 1/120 speed. A four-stroke V12 has six power strokes per revolution, so the average number per second is rpm divided by ten. The 8,500 rpm setting marks peak power for the 812. The 3D assembly and firing sequence are illustrative.
+
+The single-cylinder animation has its own slower clock. Pause it, select a stroke or scrub through the two crankshaft turns. Reduced motion starts both animations paused. If WebGL 2 is unavailable, the illustrated cycle still works. With JavaScript disabled, the poster, labelled section, explanations, sources and related cars remain available. The standalone study at `/engine` is separate.
+
 For guests, **Save to garage** opens **Log in**. Both **Log in** and **Sign up** return you to the same car or filtered page so you can save the car there.
 
 All 24 cars have their own cover, chapter navigation, animated figures and a full-screen photo viewer. Swipe, use the arrow keys or zoom in to explore. The Ferrari 812 Superfast and Lamborghini Revuelto each have six photos. Each of the other 22 has four. Reduced motion is supported, and gallery links still open JPEGs without JavaScript.
@@ -121,8 +125,10 @@ The tool asks for the username and a hidden, confirmed new password. It changes 
 
 ```bash
 python -m unittest discover -s tests -v
-node --check static/collection/collection.js
+find static -type f -name '*.js' -exec node --check {} \;
 ```
+
+To check the interactive guide, install Playwright and Chromium in a development environment. With the local server running, use `NAV12_TEST_URL=http://127.0.0.1:5000 python tests/v12_browser_review.py`. Set `CHROMIUM_PATH` to use a local Chromium executable. This review exercises the desktop and phone layouts, reduced motion, the RPM slider, stroke selection and both fallback views.
 
 Tests use disposable development databases and synthetic credentials. They never use DATABASE_URL from your normal environment. NAV12_TEST_DATABASE_URL is an optional explicit override for a disposable PostgreSQL test database only.
 

@@ -135,7 +135,8 @@ def register_collection(app, login_required=None):
         engine = ENGINES.get(engine_slug)
         if engine is None:
             abort(404)
-        return render_template('collection/engine.html', title=engine['name'], engine=engine,
+        template = 'collection/na_v12.html' if engine_slug == 'na-v12' else 'collection/engine.html'
+        return render_template(template, title=engine['name'], engine=engine,
                                cars=BY_ENGINE[engine_slug], related_engines=related_guides(engine_slug))
 
     @catalogue.get('/brands/<brand_slug>')

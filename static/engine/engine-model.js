@@ -202,6 +202,8 @@ export function createEngine(THREE) {
   // Twelve unequal visual routing curves form two six-branch exhaust assemblies.
   // They represent packaging, not a claim about a production engine's tuned lengths.
   for (const sign of [-1, 1]) {
+    const header = new THREE.Group();
+    parts.headers.add(header);
     for (let i = 0; i < 6; i++) {
       const z = -2.12 + i * .85;
       const lane = i % 3;
@@ -215,16 +217,16 @@ export function createEngine(THREE) {
         [sign * (1.93 + lane * .08), -1.1 - lane * .09, Math.min(z - .9, -1.85)],
         [sign * 1.83, -1.18, endZ],
       ];
-      exhaustPaths.push(pipe(parts.headers, points, .115, materials.titanium, 32));
-      instance(parts.headers, bevelBox(.11, .36, .38, .055), materials.cast, [sign * 1.36, .46, z]);
-      bolt(parts.headers, [sign * 1.43, .6, z - .13], [0, 0, Math.PI / 2], .04);
-      bolt(parts.headers, [sign * 1.43, .32, z + .13], [0, 0, Math.PI / 2], .04);
+      exhaustPaths.push(pipe(header, points, .115, materials.titanium, 32));
+      instance(header, bevelBox(.11, .36, .38, .055), materials.cast, [sign * 1.36, .46, z]);
+      bolt(header, [sign * 1.43, .6, z - .13], [0, 0, Math.PI / 2], .04);
+      bolt(header, [sign * 1.43, .32, z + .13], [0, 0, Math.PI / 2], .04);
       // Small machined collars distinguish each branch at the head.
-      instance(parts.headers, cylinder(.145, .145, .08, 18), materials.polished, [sign * 1.55, .46, z], [0, 0, Math.PI / 2]);
+      instance(header, cylinder(.145, .145, .08, 18), materials.polished, [sign * 1.55, .46, z], [0, 0, Math.PI / 2]);
     }
-    mesh(parts.headers, cylinder(.29, .22, .57, 24), materials.titanium, [sign * 1.83, -1.18, -3.02], [Math.PI / 2, 0, 0]);
-    mesh(parts.headers, torus(.225, .035), materials.polished, [sign * 1.83, -1.18, -3.34]);
-    mesh(parts.headers, cylinder(.19, .19, .03, 24), materials.dark, [sign * 1.83, -1.18, -3.34], [Math.PI / 2, 0, 0]);
+    mesh(header, cylinder(.29, .22, .57, 24), materials.titanium, [sign * 1.83, -1.18, -3.02], [Math.PI / 2, 0, 0]);
+    mesh(header, torus(.225, .035), materials.polished, [sign * 1.83, -1.18, -3.34]);
+    mesh(header, cylinder(.19, .19, .03, 24), materials.dark, [sign * 1.83, -1.18, -3.34], [Math.PI / 2, 0, 0]);
   }
 
   // Timing face: cast housing, actual belt loop, stepped pulley wheels and fasteners.
