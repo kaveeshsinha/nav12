@@ -8,6 +8,17 @@ Anyone can search and filter the car collection (`/collection`), browse brand an
 
 The collection covers 24 cars from 12 marques. Each model links to its matching engine guides and offers three recommendations with a reason for each choice. The suggestions use engine layout, marque, driving character, body style and induction. The 14 guides use the same selectors as the catalogue filters, and link to other guides that share cars.
 
+## Time Machine and engineering views
+
+Open `/time-machine` to start with Ferrari, or choose a brand at `/time-machine/<brand_slug>`. Each of the 12 timelines draws five dated stories and credited photographs from the existing brand archive. Scroll on larger screens, choose a year, use the left and right arrow keys or press Play. **Compare eras** places any two milestones from the same brand side by side. Links such as `/time-machine/bugatti#year-2016` open a specific story.
+
+All 24 catalogue cars link to two public views. Choose **Change car** to keep the current view while switching models.
+
+- **Wind Tunnel** at `/cars/<car_slug>/wind-tunnel` animates airflow from the side, overhead and rear. Adjust the speed from 0 to 320 km/h and try a 10° or 20° experimental wing. These sketches illustrate airflow and force directions. They provide no measured drag or downforce figures.
+- **X-Ray Mode** at `/cars/<car_slug>/x-ray` illustrates the engine, gearbox, drive, suspension and brakes. Adjust the body opacity, follow power to the driven wheels or separate the components in Exploded view. The drawings simplify component shapes and spacing.
+
+The studio uses local images, SVG profiles and browser animation. Guest requests use no account database connections. With reduced motion enabled the engineering animations start paused and year selection stays manual. Run `python tests/studio_browser_review.py` with Playwright and Chromium to exercise the interactions. Set `CHROMIUM_PATH` to use an existing Chromium executable.
+
 ## Find your drive
 
 Start the public quiz at `/find-your-drive` from the homepage or collection. Pick a road, a priority, an engine preference, a style and a dream drive. The result shows one of six driver identities and three ranked matches with reasons, model links and a guide to the winning engine. **Edit answers** keeps your choices. **Retake** starts fresh.

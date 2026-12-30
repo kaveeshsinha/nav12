@@ -1,0 +1,245 @@
+{% from 'studio/vehicle.svg.html' import side with context %}
+{% set front, rear, engine = layout.front, layout.rear, layout.engine %}
+{# Offset parts that sit side by side so both remain visible in profile. #}
+{% set box = rear + 94 if layout.gearbox >= rear else rear - 96 if rear - layout.gearbox < 96 else layout.gearbox %}
+{% set awd = car.drive == 'All-wheel drive' %}
+{% set revuelto = car.slug == 'lamborghini-revuelto' %}
+{% set hybrid = car.powertrain == 'Plug-in hybrid' %}
+{% set mild = car.powertrain == 'Mild hybrid' %}
+{% set flat = car.engine_layout == 'flat-six' %}
+{% set rows = 4 if car.engine_layout.startswith('w') else 1 if car.engine_layout.startswith('inline') else 2 %}
+{% set cols = cylinders // rows %}
+{% set width = 9 * cols %}
+{% set engine_y = 219 if flat else 205 if layout.transverse else 209 %}
+{% set shaft = 283 %}
+{% set motor = box if revuelto else (box + engine) // 2 %}
+{% set rear_box = engine < 500 and box > 500 %}
+{% set drive_x = 500 if awd or engine < 500 else (box + rear) // 2 %}
+{# Store the offsets once for the exploded components, leaders and mounting lines. #}
+{% set ex = (172 if engine < 500 else 460 if engine < box else 824) - engine %}
+{% set ey = 90 - engine_y %}
+{% set gx = (815 if box > engine and box > 500 else 516 if box > engine else 420) - box %}
+{% set gy = 92 - 251 %}
+{% set parts = [
+  ('engine', 'Engine', 25 if engine < box else 75, engine, engine_y - 27, ex, ey),
+  ('transmission', 'Gearbox', 75 if engine < box else 25, box, 235, gx, gy),
+  ('drive', 'Drive', 50, drive_x, 255 if rear_box else shaft, 0, 0),
+  ('suspension', 'Suspension', 19, front - 30, 212, 0, 0),
+  ('brakes', 'Brakes', 82, rear + 31, 271, 80, 0)
+] %}
+<section class="xr" data-xray data-selected="engine" aria-label="X-Ray Mode">
+  <div class="xr-stage">
+    <div class="xr-controls" hidden>
+      <div class="xr-modes" role="group" aria-label="Assembly view">
+        {% for view, label, path in [
+          ('assembled', 'Assembled', 'M2 8 12 3 22 8 12 13ZM2 12l10 5 10-5M2 16l10 5 10-5'),
+          ('exploded', 'Exploded', 'M2 5 12 1 22 5 12 9ZM2 12l10 4 10-4M2 19l10 4 10-4')
+        ] %}
+        <button type="button" data-xr-view="{{ view }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ path }}"/></svg>{{ label }}
+        </button>
+        {% endfor %}
+      </div>
+      <div class="xr-shell">
+        <label for="xr-opacity">Body opacity</label>
+        <input id="xr-opacity" data-xr-shell type="range" min="0" max="100" value="43">
+        <output for="xr-opacity">43%</output>
+      </div>
+      <button type="button" data-xr-motion aria-label="Play power flow">
+        <svg viewBox="0 0 24 24" aria-hidden="true" stroke="none" fill="currentColor">
+          <path class="xr-pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/>
+          <path class="xr-play" d="M6 3l14 9-14 9z"/>
+        </svg>Power flow
+      </button>
+    </div>
+
+    <div class="xr-diagram">
+      <svg class="xr-cutaway" viewBox="0 0 1000 400" role="img" aria-label="{{ car.name }} side schematic. {{ engineering.position|capitalize }} engine, {{ car.transmission }}, {{ car.drive|lower }}." xmlns="http://www.w3.org/2000/svg" stroke-linejoin="round" stroke-linecap="round" fill="none">
+        <defs>
+          <radialGradient id="xr-halo">
+            <stop stop-color="var(--tone)" stop-opacity=".52"/>
+            <stop offset="1" stop-color="var(--tone)" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="xr-steel" x2="0" y2="1">
+            <stop stop-color="#f9ffff"/><stop offset=".27" stop-color="#aec9de"/>
+            <stop offset=".41" stop-color="#305270"/><stop offset=".85" stop-color="#132331"/><stop offset="1" stop-color="#8facbd"/>
+          </linearGradient>
+          <linearGradient id="xr-head" x2=".3" y2="1">
+            <stop stop-color="white"/><stop offset=".24" stop-color="var(--tone)"/>
+            <stop offset=".72" stop-color="var(--hue)"/><stop offset="1" stop-color="#111a21"/>
+          </linearGradient>
+          <g id="xr-damper">
+            <path d="M0 -5H69L41 9H6Z M2 68L64 91H32L-4 79Z" stroke="#b0cee2" stroke-width="2" fill="url(#xr-steel)"/>
+            <g transform="rotate(-16)">
+              <rect x="-5" y="0" width="10" height="79" fill="url(#xr-steel)" stroke="#bef0ff"/>
+              <path d="M0 8V72" stroke="white" stroke-width="2"/>
+              <path d="M-14 2H14M-14 52H14" stroke="#55748c" stroke-width="7"/>
+              {% for n in range(6) %}
+              <path d="M-14 {{ n * 8 + 5 }}l28 6" stroke="#0b2331" stroke-width="6"/>
+              <path d="M-14 {{ n * 8 + 5 }}l28 6" stroke="#a2eeff" stroke-width="3"/>
+              {% endfor %}
+              <rect x="-9" y="58" width="18" height="19" rx="3" stroke="#e4f8ff" fill="url(#xr-steel)"/>
+            </g>
+          </g>
+          <g id="xr-disc">
+            <circle r="39" fill="url(#xr-steel)" stroke="#e3f2ff" stroke-width="1.8"/>
+            <circle r="33" stroke="#101b29" stroke-width="9" opacity=".37"/>
+            {% for r in [27, 31, 35] %}<circle r="{{ r }}" stroke="#071625" stroke-width="2.4" stroke-dasharray=".1 6"/>{% endfor %}
+            <circle r="22" fill="#0b1f2b" stroke="#cbecff" stroke-width="1.6"/>
+            <circle r="16" stroke="#89c4e0" stroke-width="4" stroke-dasharray="1 11.56"/>
+            <path d="M26 -20L36 -22Q52 0 36 22L26 20Q37 0 26 -20Z" class="xr-caliper" stroke="white" stroke-width="1.7" fill="url(#xr-head)"/>
+            <path d="M38 -10Q42 0 38 10" stroke="white" stroke-width="2"/>
+          </g>
+          <g id="xr-rotor" fill="#102439" stroke="#cfeaff">
+            <circle r="16" stroke-width="3" stroke-dasharray="3.6 4.78"/>
+            <circle r="13.5" stroke-width="2"/>
+            <circle r="8" stroke-width="4" stroke-dasharray="1 7.38"/>
+            <circle r="3.5" fill="white"/>
+          </g>
+          {% if hybrid or mild %}
+          <g id="xr-electric" stroke="#bafff6" fill="#07756c">
+            <rect x="-21" y="-12" width="42" height="24" rx="7" stroke-width="1.8"/>
+            <path d="M-15 -6V6M-10 -6V6M10 -6V6M15 -6V6" stroke-width="2"/>
+            <path d="M2 -9L-6 1H0L-2 9L6 -1H0Z" fill="white"/>
+          </g>
+          {% endif %}
+        </defs>
+
+        <path d="M10 341H990" stroke="#bbb" opacity=".22"/>
+        <path d="M10 346H990" stroke="#adc9db" stroke-dasharray=".6 9.4" stroke-width="4" stroke-linecap="butt" opacity=".4"/>
+        {{ side(car, layout, art) }}
+
+        {# The two tracks separate gearbox input from output. The Revuelto's
+           front axle is electrically driven, independent of its rear gearbox. #}
+        <g data-xr-part="drive">
+          {% set path_in %}M{{ engine }} {{ engine_y }} V247 Q{{ engine }} 255 {{ engine + (8 if box > engine else -8) }} 255 H{{ box }}{% endset %}
+          {% set path_out %}M{{ box }} 255 V{{ shaft }} H{{ rear }} V267{% if awd and not revuelto %} M{{ box }} {{ shaft }} H{{ front }} V267{% endif %}{% endset %}
+          {% for route in (path_in, path_out) %}
+          <path d="{{ route }}" stroke="#05151d" stroke-width="16"/>
+          <path d="{{ route }}" stroke="{{ 'var(--tone)' if loop.first else '#8ce2ff' }}" stroke-width="10" stroke-opacity=".33"/>
+          <path d="{{ route }}" stroke="{{ 'var(--tone)' if loop.first else '#8ce2ff' }}" stroke-width="3.8"/>
+          <path d="{{ route }}" class="xr-flux"/>
+          {% endfor %}
+          {% if hybrid %}
+            {% set wire %}M498 283 H{{ motor }} V{{ 208 if revuelto else 245 }}{% if revuelto %} M498 283 H{{ front }} V214 M{{ front }} 214 V267{% endif %}{% endset %}
+            <path d="{{ wire }}" stroke="#50f7ce" stroke-width="6"/>
+            <path d="{{ wire }}" class="xr-flux"/>
+            <rect x="403" y="269" width="157" height="28" rx="6" fill="#0c3433" stroke="#8ff3e4" stroke-width="2"/>
+            <path d="M410 283H555" stroke="#64e8cb" stroke-width="17" stroke-linecap="butt" stroke-dasharray="7 4"/>
+            <use href="#xr-electric" x="{{ motor }}" y="{{ 208 if revuelto else 245 }}"/>
+            {% if revuelto %}{% for shift in (-21, 21) %}
+              <use href="#xr-electric" x="{{ front + shift }}" y="214"/>
+            {% endfor %}{% endif %}
+          {% elif mild %}
+            <path d="M{{ engine }} 226l-44 19" stroke="#7ffff6" stroke-width="4"/>
+            <use href="#xr-electric" x="{{ engine - 44 }}" y="245"/>
+          {% endif %}
+        </g>
+
+        <g data-xr-part="suspension">
+          <use href="#xr-damper" transform="translate({{ front - 33 }} 190)"/>
+          <use href="#xr-damper" transform="translate({{ rear + 33 }} 190) scale(-1 1)"/>
+        </g>
+        {% for axis in [front, rear] %}
+        <g transform="translate({{ axis }} 267)">
+          <g class="xr-hub xr-{{ 'front' if loop.first else 'rear' }}">
+            <g data-xr-part="brakes">
+              <use href="#xr-disc" transform="scale({{ -1 if loop.first else 1 }} 1)"/>
+              <circle r="31" stroke="#ff7733" stroke-width="14" class="xr-heat"/>
+            </g>
+            {% if awd or axis == rear %}
+            <g data-xr-part="drive" data-driven="{{ 'front' if loop.first else 'rear' }}">
+              <circle r="49" stroke="#4ecaff" stroke-width="9" opacity=".28"/>
+              <circle r="49" stroke="#88e6ff" stroke-width="2.3"/>
+              <circle r="49" class="xr-flux xr-orbit"/>
+              <circle r="8" stroke="#d9fbff" stroke-width="2.5" fill="#45c8ff"/>
+            </g>
+            {% endif %}
+          </g>
+        </g>
+        {% endfor %}
+        <g class="xr-guides" stroke="#bcd9eb" stroke-dasharray="2 5" stroke-width="1.6">
+          <path d="M{{ engine }} {{ engine_y }}l{{ ex }} {{ ey }} M{{ box }} 251l{{ gx }} {{ gy }} M{{ front }} 267h-80 M{{ rear }} 267h80"/>
+        </g>
+
+        <g transform="translate({{ box }} 251) scale({{ -1 if box < engine else 1 }} 1)">
+          <g data-xr-part="transmission" style="--offset:translate({{ -gx if box < engine else gx }}px, {{ gy }}px)">
+            <path d="M-48 -25H-25L-17 -20H18L29 -12H43V12H29L18 20H-17L-25 25H-48Z" fill="url(#xr-steel)" stroke="#d5f3ff" stroke-width="2"/>
+            <path d="M-41 -24V24M-34 -24V24M34 -10V10M39 -10V10" stroke="#142734" stroke-width="4"/>
+            <use href="#xr-rotor" x="-13"/>
+            <use href="#xr-rotor" transform="translate(15 0) scale(.75)"/>
+          </g>
+        </g>
+        <g transform="translate({{ engine }} {{ engine_y }})">
+          <g data-xr-part="engine" style="--offset:translate({{ ex }}px, {{ ey }}px)">
+            <ellipse rx="114" ry="83" fill="url(#xr-halo)" pointer-events="none"/>
+            <g transform="scale({{ 0.8 if layout.transverse else 1 }} {{ 0.63 if flat else 1 }})">
+              <path d="M{{ -width }} -13h{{ width * 2 }}v32l-14 14H{{ 14 - width }}l-14 -14Z" fill="url(#xr-steel)" stroke="#edf8ff" stroke-width="1.8"/>
+              <path d="M{{ 9 - width }} 18H{{ width - 9 }}" stroke="#1b2734" stroke-width="12"/>
+              <path d="M{{ 9 - width }} 18H{{ width - 9 }}" stroke="var(--tone)" stroke-width="5" stroke-dasharray="4 6"/>
+              {% for n in range(cols) %}
+              <path d="M{{ 7 - width + n * 18 }} -8l3 17" stroke="#071826" stroke-width="11"/>
+              <path d="M{{ 7 - width + n * 18 }} -8l3 17" stroke="#e7f3fa" stroke-width="6"/>
+              {% endfor %}
+              {% for row in range(rows) %}
+              <g transform="translate({{ (row - (rows-1)/2) * 6 }} {{ -8 - (rows - row - 1) * 11 }}) skewX(-16)">
+                <rect x="{{ -width - 4 }}" y="-19" width="{{ width*2 + 8 }}" height="20" rx="5" fill="url(#xr-head)" stroke="#fff" stroke-width="1.5"/>
+                {% for n in range(cols) %}
+                <g data-cylinder transform="translate({{ 9 - width + n * 18 }} -11)">
+                  <ellipse rx="7" ry="5.5" fill="#131826" stroke="#fff" stroke-width="1.5"/>
+                  <ellipse rx="3.5" ry="2.5" fill="var(--tone)"/>
+                </g>
+                {% endfor %}
+              </g>
+              {% endfor %}
+            </g>
+          </g>
+        </g>
+
+        {# Leaders use the same coordinates as the HTML buttons, preserving
+           comfortable text and touch targets as the drawing scales down. #}
+        {% for key, label, x, px, py, dx, dy in parts %}
+        {% set top = loop.index <= 2 %}
+        <g class="xr-leader" data-xr-line="{{ key }}" data-dx="{{ dx }}" data-dy="{{ dy }}">
+          <path d="M{{ x * 10 }} {{ 0 if top else 400 }}V{{ 38 if top else 360 }}L{{ px }} {{ (py-17) if top else (py+19) }}V{{ py }}"/>
+          <circle cx="{{ px }}" cy="{{ py }}" r="5"/>
+        </g>
+        {% endfor %}
+      </svg>
+      {% for key, label, x, px, py, dx, dy in parts %}
+      <button type="button" hidden class="xr-point {{ 'xr-top' if loop.index <= 2 else 'xr-bottom' }}" data-xr-select="{{ key }}" style="left:{{ x }}%" aria-controls="xr-{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ label }}</button>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="xr-notes" aria-live="polite" aria-atomic="true">
+    {% for key, label, x, px, py, dx, dy in parts %}
+      <div data-xr-info="{{ key }}" id="xr-{{ key }}">
+        <div>
+          <small>{{ label }}<span> / </span>{{ '%02d'|format(loop.index) }}</small>
+          <h2>
+            {% if key == 'engine' %}{{ car.engine.split(' + ')[0].split(' with ')[0] }}
+            {% elif key == 'transmission' %}{{ car.transmission }}
+            {% elif key == 'drive' %}{{ car.drive }}
+            {% elif key == 'suspension' %}Springs and dampers
+            {% else %}From speed to heat
+            {% endif %}
+          </h2>
+        </div>
+        <p>
+          {% if key == 'engine' %}{{ car.engineering if mild else engineering.text }}
+          {% elif key in ['transmission', 'drive'] and story %}<strong>{{ story[key][0] }}</strong> {{ story[key][1] }}
+          {% elif key == 'transmission' %}
+            {% if revuelto %}The gearbox sits across the car behind the V12. That frees up the central tunnel for a 3.8 kWh battery.
+            {% else %}A shaft runs beneath the seats to the rear transaxle. By putting the gearbox beside the rear differential, Ferrari moves a share of the drivetrain’s mass away from the nose.{% endif %}
+          {% elif key == 'drive' %}
+            {% if revuelto %}The battery feeds two independent front motors. Each drives one wheel, while the V12 and a third electric motor work at the rear.
+            {% else %}The rear tyres put the V12’s 800 PS to work. The front wheels steer, and the rear wheels can also turn slightly to help the 812 change direction.{% endif %}
+          {% elif key == 'suspension' %}Over a bump, a spring stores energy as the wheel rises. A damper slows the rebound so the tyre can follow the road without bouncing repeatedly.
+          {% else %}The caliper squeezes two pads against a spinning disc. Friction slows the wheel and heats the disc. Double the speed and the brakes face four times the kinetic energy for the same mass.
+          {% endif %}
+        </p>
+      </div>
+    {% endfor %}
+  </div>
+  <p class="xr-disclaimer">Illustrative cutaway. Parts and power paths are simplified for visibility.</p>
+</section>

@@ -41,3 +41,11 @@ LAYOUTS = {
     'jaguar-f-type-r':           Plan(193, 766, 357, 244, 382, 1.02),
     'jaguar-e-type':             Plan(194, 745, 407, 291, 446, .85),
 }
+
+# These two feature stories have bespoke drawings on the model page.
+# The studio needs a shared set of coordinates for all cars.
+STUDIO_LAYOUTS = {
+    **LAYOUTS,
+    'ferrari-812-superfast': Plan(202, 770, 392, 297, 707),
+    'lamborghini-revuelto': Plan(236, 800, 221, 661, 817),
+}

@@ -1,0 +1,97 @@
+{% extends 'studio/base.html' %}
+{% block meta_description %}Travel through {{ brand.name }} history from {{ story.milestones[0].year }} to {{ story.milestones[-1].year }}. Compare two eras and inspect the engineering of the {{ cars[0].name }} and {{ cars[1].name }}.{% endblock %}
+{% block studio %}
+{% set entries = story.milestones %}
+<div class="tm-run">
+  <div class="tm-deck">
+    <header class="tm-top">
+      <h1>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v6h6M2 10a10 10 0 1 1 2 8m8-11v5l4 2"/></svg>
+        Time Machine
+      </h1>
+      <button class="tm-compare" type="button" aria-label="Compare eras" title="Compare eras" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M8 5H4v14h4m8-14h4v14h-4"/></svg>
+        <span>Compare eras</span>
+      </button>
+      {{ chooser() }}
+    </header>
+    <div class="tm-screen">
+      {% for item in entries %}
+      {% set asset = gallery_assets[item.image] %}
+      {% set model = models.get(item.model) %}
+      <article class="tm-era" data-title="{{ item.title }}" id="year-{{ item.year }}" aria-labelledby="name-{{ item.year }}">
+        <figure>
+          <img src="{{ url_for('static', filename=asset.file ~ '-960.webp') }}"
+            srcset="{% for size in [480,960,1600] %}{{ url_for('static', filename=asset.file ~ '-' ~ size ~ '.webp') }} {{ size }}w{% if not loop.last %}, {% endif %}{% endfor %}"
+            sizes="(max-width:760px) 100vw, 66vw" width="{{ asset.width }}" height="{{ asset.height }}"
+            fetchpriority="{{ 'high' if loop.first else 'low' }}" alt="{{ asset.alt }}">
+          <figcaption><a href="{{ url_for('collection.credits') }}#{{ item.image }}">{{ item.caption }} <span>↗</span></a></figcaption>
+        </figure>
+        <div class="tm-copy">
+          <p class="tm-index">{{ brand.name }} <span></span> {{ '%02d'|format(loop.index) }} / {{ '%02d'|format(entries|length) }}</p>
+          <h2 id="name-{{ item.year }}"><time>{{ item.year }}</time>{{ item.model }}</h2>
+          <p class="tm-text">{{ item.text }}</p>
+          <div class="tm-actions">
+            {% if model %}
+            <a href="{{ url_for('collection.wind_tunnel', car_slug=model.slug) }}">Wind Tunnel <span>→</span></a>
+            <a href="{{ url_for('collection.xray', car_slug=model.slug) }}">X-Ray Mode <span>→</span></a>
+            {% else %}
+            <a href="#year-{{ jump_year }}" class="tm-jump">Jump to {{ cars[0].name }} <span>→</span></a>
+            {% endif %}
+            <a href="{{ item.source }}" target="_blank" rel="noopener noreferrer" class="tm-source" aria-label="Source for {{ item.model }}">Source ↗</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="tm-console">
+      <nav class="tm-track" aria-label="{{ brand.name }} milestones">
+        {% for item in entries %}
+        <a href="#year-{{ item.year }}" aria-label="{{ item.year }} {{ item.model }}">
+          <img src="{{ url_for('static', filename=gallery_assets[item.image].file ~ '-480.webp') }}" width="66" height="46" alt="">
+          <span><b>{{ item.year }}</b><small>{{ item.model }}</small></span>
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="tm-transport" hidden>
+        <button type="button" aria-label="Previous milestone" data-move="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+        <button type="button" aria-label="Play timeline" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8Z"/><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+        <button type="button" aria-label="Next milestone" data-move="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+      </div>
+      <span class="tm-hint" hidden>Scroll through time ↓</span>
+    </div>
+    <div class="sr-only" aria-live="polite" data-tm-status></div>
+  </div>
+</div>
+<section class="tm-today" aria-labelledby="tm-today-title">
+  <h2 id="tm-today-title">Inside {{ brand.name }}</h2>
+  {% for car in cars %}
+  <div>
+    <h3>{{ car.name }}</h3>
+    <a href="{{ url_for('collection.wind_tunnel', car_slug=car.slug) }}">Wind Tunnel <span>↗</span></a>
+    <a href="{{ url_for('collection.xray', car_slug=car.slug) }}">X-Ray Mode <span>↗</span></a>
+  </div>
+  {% endfor %}
+  <a href="{{ url_for('collection.brand', brand_slug=brand.slug) }}">Full {{ brand.name }} story →</a>
+</section>
+<dialog class="tm-dialog" aria-labelledby="tm-dialog-title">
+  <header>
+    <h2 id="tm-dialog-title">{{ brand.name }} <span>·</span> Compare eras</h2>
+    <form method="dialog"><button aria-label="Close comparison">×</button></form>
+  </header>
+  <div class="tm-pair">
+    {% for side in ['First', 'Second'] %}
+    <section>
+      <select aria-label="{{ side }} era">
+        {% for item in entries %}<option value="{{ loop.index0 }}">{{ item.year }} · {{ item.model }}</option>{% endfor %}
+      </select>
+      <img alt="">
+      <h3></h3>
+      <p></p>
+      <a></a>
+    </section>
+    {% endfor %}
+  </div>
+  <p class="tm-years" aria-live="polite"></p>
+</dialog>
+{% endblock %}

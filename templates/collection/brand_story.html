@@ -72,6 +72,7 @@
           <p class="ms-eyebrow">{{ entry.year }} &nbsp; / &nbsp; {{ entry.title }}</p>
           <h3>{{ entry.model }}</h3>
           <p class="ms-copy">{{ entry.text }}</p>
+          <a class="ms-link ms-time" href="{{ url_for('collection.time_machine', brand_slug=brand.slug, _anchor='year-' ~ entry.year) }}">Time Machine {{ arrow() }}</a>
           <a class="ms-link" href="{{ entry.source }}" target="_blank" rel="noopener noreferrer">Read the source {{ arrow() }}</a>
         </div>
       </div>
