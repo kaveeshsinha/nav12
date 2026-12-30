@@ -1,47 +1,168 @@
-{% extends 'collection/base.html' %}
-{% block gallery_content %}
-<section class="nv-garage nv-garage-comparison" aria-labelledby="compare-title">
-  <header class="nv-garage-heading">
-    <div>
-      <p class="nv-kicker">From your favourites</p>
-      <h1 id="compare-title">Side by side<span>.</span></h1>
-      <p>Different characters. The details that set them apart.</p>
-    </div>
-    <a class="nv-garage-browse" href="{{ url_for('garage.index') }}"><span aria-hidden="true">←</span> Back to My Garage</a>
+{% extends 'base.html' %}
+{% from 'garage/studio.html' import studio_defs, model_style, studio_light, render_car with context %}
+{% from 'garage/icons.html' import icon %}
+{% block body_class %}showroom duel-page{% endblock %}
+{% block meta_description %}Compare your saved cars by performance, acceleration, engine layout and manufacturer specifications.{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static',filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='garage/showroom.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='garage/duel.css') }}">
+{% endblock %}
+
+{% macro mark(name) -%}
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if name == 'edit' %}<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>
+  {% elif name == 'performance' %}<path d="M3.5 18a10 10 0 1 1 17 0h-17ZM12 14l5-6M5 12h1m6-7v1"/><circle cx="12" cy="14" r="1"/>
+  {% elif name == 'sprint' %}<circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-4"/>
+  {% elif name == 'specs' %}<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M10 4v16"/>
+  {% elif name == 'reset' %}<path d="M4 10a8.4 8.4 0 1 1 1.7 7M4 4v6h6"/>
+  {% elif name == 'close' %}<path d="M6 6l12 12M6 18 18 6"/>
+  {% elif name == 'play' %}<path class="du-play" fill="currentColor" d="M7 4v16l13-8z"/><path class="du-pause" stroke-width="4" d="M8 6v12m8-12v12"/>
+  {% endif %}
+</svg>
+{%- endmacro %}
+
+{% block content %}
+{% set count = compare_cars|length %}
+{% set views = [('performance','Performance'), ('sprint','0–100 km/h'), ('engineering','Engineering'), ('specs','Full specs')] %}
+{{ studio_defs(compare_cars|map(attribute='slug'), all_visible=true) }}
+<div class="duel" data-duel data-count="{{ count }}" style="--cars:{{ count }}">
+  <header class="du-toolbar">
+    <a href="{{ url_for('garage.index', _anchor='my-cars') }}">{{ icon('prev') }} My Garage</a>
+    <h1 id="compare-title">The Duel</h1>
+    <button class="du-button" type="button" data-edit aria-haspopup="dialog" hidden>{{ mark('edit') }} Edit cars</button>
   </header>
-  <p class="nv-garage-compare-note" id="compare-note">Manufacturer figures for the listed reference variants. PS is metric horsepower. Plug-in hybrids show combined output. The mild hybrid shows engine output. Unverified figures stay marked. Scroll the table sideways on smaller screens.</p>
-  <div class="nv-garage-table-scroll" role="region" aria-label="Saved car specification comparison" aria-describedby="compare-note" tabindex="0">
-    <table class="nv-garage-table">
-      <caption class="nv-sr-only">Comparison of {{ compare_cars|length }} cars saved in your garage</caption>
-      <thead>
-        <tr>
-          <th scope="col">The details</th>
-          {% for car in compare_cars %}
-          <th scope="col">
-            <a href="{{ url_for('collection.car', car_slug=car.slug) }}">
-              {{ photo(car, gallery_assets) }}
-              <span class="nv-kicker">{{ gallery_brands[car.brand].name }}</span>
-              <strong>{{ car.name }}</strong>
-              <span class="nv-garage-table-variant">{{ car.variant }}</span>
-            </a>
-          </th>
-          {% endfor %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for label, key in [('Reference year', 'year'), ('Character', 'character'), ('Body style', 'body'), ('Powertrain', 'powertrain'), ('Engine', 'engine'), ('Displacement', 'displacement')] %}
-        <tr><th scope="row">{{ label }}</th>{% for car in compare_cars %}<td>{{ car[key] }}</td>{% endfor %}</tr>
-        {% endfor %}
-        <tr><th scope="row">Power</th>{% for car in compare_cars %}<td><strong>{{ '{:,}'.format(car.power) }} PS</strong><small>{{ car.power_note }}</small></td>{% endfor %}</tr>
-        <tr><th scope="row">Torque</th>{% for car in compare_cars %}<td>{{ car.torque }}</td>{% endfor %}</tr>
-        <tr><th scope="row">0–100 km/h</th>{% for car in compare_cars %}<td>{{ car.acceleration }}{% if car.acceleration != 'Not verified' %} s{% endif %}</td>{% endfor %}</tr>
-        <tr><th scope="row">Top speed</th>{% for car in compare_cars %}<td>{{ car.speed }} km/h</td>{% endfor %}</tr>
-        {% for label, key in [('Transmission', 'transmission'), ('Driven wheels', 'drive'), ('Market / reference', 'market')] %}
-        <tr><th scope="row">{{ label }}</th>{% for car in compare_cars %}<td>{{ car[key] }}</td>{% endfor %}</tr>
-        {% endfor %}
-        <tr><th scope="row">Specification source</th>{% for car in compare_cars %}<td><a class="nv-garage-source" href="{{ car.source }}" target="_blank" rel="noopener noreferrer">Specification source <span aria-hidden="true">↗</span><span class="nv-sr-only"> for {{ car.name }} (opens a new tab)</span></a><small>Checked {{ car.verified }}</small></td>{% endfor %}</tr>
-      </tbody>
-    </table>
+
+  <section class="du-lineup" aria-label="Selected cars">
+    {% for car in compare_cars %}
+    <article class="du-bay" data-contender="{{ car.slug }}" {{ model_style(car.slug) }}>
+      {{ studio_light(car.slug) }}
+      <a href="{{ url_for('collection.car', car_slug=car.slug) }}">
+        <span class="du-make">{{ gallery_brands[car.brand].name }}</span>
+        <h2{% if car.name|length > 13 %} class="du-long"{% endif %}>{{ car.name }}</h2>
+        <p>{{ car.year }} <span>·</span> {{ car.engine }}</p>
+        <div class="sr-scene">{{ render_car(car, eager=true) }}</div>
+      </a>
+    </article>
+    {% endfor %}
+    {% if count == 2 %}<span class="du-vs" aria-hidden="true">VS</span>{% endif %}
+  </section>
+
+  <div class="du-tabs" role="tablist" aria-label="Comparison view" hidden>
+    {% for key, label in views %}
+      <button type="button" role="tab" data-tab="{{ key }}" id="tab-{{ key }}" aria-controls="panel-{{ key }}">
+        {{ icon('engine') if key == 'engineering' else mark(key) }} {{ label }}
+      </button>
+    {% endfor %}
   </div>
-</section>
+
+  <div class="du-sections">
+    <section class="du-panel" id="panel-performance" data-panel="performance">
+      <h2 class="du-heading">Performance</h2>
+      {% for metric in metrics %}
+        <div class="du-metric" data-metric="{{ metric.key }}">
+          <h3>{{ metric.label }}</h3>
+          {% for reading in metric.readings %}
+          {% set car = reading.car %}
+          <div class="du-value" data-reading="{{ car.slug }}" data-value="{{ reading.value if reading.value is not none else '' }}" {{ model_style(car.slug) }}>
+            <span class="du-car-label">{{ car.name }}</span>
+            {% if reading.value is not none %}
+            <div class="du-figure">{{ reading.text }} <small>{{ metric.unit }}</small></div>
+            <div class="du-track" aria-hidden="true"><div class="du-bar" style="--fill:{{ (reading.value / metric.maximum)|round(4) }}"></div></div>
+            {% if metric.key == 'power' and car.powertrain != 'Petrol' %}<span class="du-note">{{ 'Combined output' if car.powertrain == 'Plug-in hybrid' else 'Engine only' }}</span>{% endif %}
+            {% if metric.key == 'torque' and 'only' in car.torque %}<span class="du-note">Engine only</span>{% endif %}
+            {% else %}
+            <div class="du-unavailable">Not verified</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+      <p class="du-footnote">Each bar shows the published figure relative to the largest in its row. Shorter times mean quicker acceleration.{% if has_speed_bound %} The &gt; symbol means the top speed exceeds the figure shown.{% endif %}</p>
+    </section>
+
+    <section class="du-panel" id="panel-sprint" data-panel="sprint">
+      <h2 class="du-heading">0–100 km/h</h2>
+      {% if sprint.maximum %}
+      <div class="du-controls" hidden data-controls>
+        <button class="du-button du-primary" type="button" data-play>{{ mark('play') }} <span>Start</span></button>
+        <button class="du-button du-round" type="button" data-reset aria-label="Reset timer">{{ mark('reset') }}</button>
+        <input type="range" min="0" max="{{ sprint.maximum }}" value="0" step="0.01" aria-label="Elapsed time in seconds" data-clock>
+        <span class="du-time" data-time>0.00 s</span>
+      </div>
+      {% endif %}
+      {% for reading in sprint.readings %}
+      {% set car = reading.car %}
+      <div class="du-lane" data-lane="{{ car.slug }}" data-seconds="{{ reading.text if reading.value else '' }}" {{ model_style(car.slug) }}>
+        <span>{{ car.name }}</span>
+        {% if reading.value %}
+        <div class="du-runway" aria-hidden="true"><div class="du-progress"></div><span class="du-finish"></span></div>
+        <strong>{{ reading.text }} s</strong>
+        {% else %}
+        <span class="du-unavailable">Not verified</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <p class="du-footnote" role="status" data-message>{% if sprint.maximum %}Each line shows the share of the published 0–100 km/h time that has elapsed.{% else %}None of these cars has a verified 0–100 km/h time in the collection. Choose another car to run the timer.{% endif %}</p>
+    </section>
+
+    <section class="du-panel" id="panel-engineering" data-panel="engineering">
+      <h2 class="du-heading">Engineering</h2>
+      <div class="du-plans">
+      {% for car in compare_cars %}
+        {% set layout = drivetrains[car.slug] %}
+        <article class="du-plan" {{ model_style(car.slug) }}>
+          <h3>{{ car.name }}</h3>
+          {% include 'collection/powertrain.svg.html' %}
+          <h4>{{ 'Transverse mid' if layout.transverse else layout.position|capitalize }} engine</h4>
+          <p>{{ car.engine }}</p>
+          <dl>
+            {% for label, value in [('Displacement', car.displacement), ('Transmission', car.transmission), ('Drive', car.drive)] %}
+              <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+            {% endfor %}
+          </dl>
+          <a href="{{ url_for('collection.engine', engine_slug=guides.get(car.slug, car.engine_layout)) }}">Engine guide {{ icon('arrow') }}</a>
+        </article>
+      {% endfor %}
+      </div>
+      <div class="du-plan-footer">
+        <p class="du-footnote">Illustrated layouts, front to the left. The engine is highlighted in red.</p>
+        {% if engine_pair %}
+        <a class="du-button" href="{{ url_for('garage.compare_engines', left=engine_pair[0], right=engine_pair[1]) }}">{{ icon('box') }} Compare these engines in 3D</a>
+        {% else %}
+        <a class="du-button" href="{{ url_for('garage.compare_engines') }}">{{ icon('box') }} Choose two 3D engines</a>
+        {% endif %}
+      </div>
+    </section>
+    <section class="du-panel" id="panel-specs" data-panel="specs">
+      <h2 class="du-heading">Full specifications</h2>
+      {% include 'garage/duel_specs.html' %}
+    </section>
+  </div>
+
+  <dialog class="du-picker" aria-labelledby="du-edit-title">
+    <form action="{{ url_for('garage.compare') }}" method="get">
+      <header><h2 id="du-edit-title">Edit cars</h2>
+        <button class="du-button du-round" type="button" aria-label="Cancel" data-close>{{ mark('close') }}</button>
+      </header>
+      <p id="du-hint">Choose 2–4 cars from My Garage.</p>
+      <div class="du-options">
+        {% for car in compare_cars + other_cars %}
+        <label {{ model_style(car.slug) }}>
+          <input type="checkbox" name="car" value="{{ car.slug }}" {% if loop.index <= count %}checked{% endif %}>
+          <span>{{ gallery_brands[car.brand].name }} <strong>{{ car.name }}</strong></span>
+          <small>{{ car.year }}</small>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="du-apply">
+        <span role="status" data-total></span>
+        <button type="submit" class="du-button du-primary" aria-describedby="du-hint">Compare cars {{ icon('arrow') }}</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+{% endblock %}
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='garage/duel.js') }}"></script>
 {% endblock %}

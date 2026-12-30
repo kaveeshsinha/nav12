@@ -38,10 +38,10 @@
     comparison.querySelector('[data-count]').textContent = count ? ' (' + count + ')' : '';
     if (slides.size === 1) return;
     if (count > 4) hint.textContent = 'Deselect ' + (count - 4) + ' to compare up to four cars.';
-    else if (pair) hint.textContent = 'Compare the specifications or see both engines in 3D.';
-    else if (count === 2) hint.textContent = 'Specifications available. These cars don’t both have dedicated 3D engine models.';
+    else if (pair) hint.textContent = 'Open The Duel with Compare cars, or see both engines in 3D.';
+    else if (count === 2) hint.textContent = 'Compare these cars in The Duel. Only pairs with two dedicated models can open a 3D engine comparison.';
     else if (count === 1) hint.textContent = 'Select one more car to compare specifications.';
-    else hint.textContent = 'Select 2–4 cars to compare their specifications.';
+    else hint.textContent = 'Select 2–4 cars and choose Compare cars to open The Duel.';
   }
   rail.addEventListener('change', event => {
     if (event.target.matches('[data-compare-car]')) compare();

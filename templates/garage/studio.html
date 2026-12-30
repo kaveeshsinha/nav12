@@ -1,5 +1,5 @@
-{# One source per saved car, in rank order. Only the initial slide needs a large photo. #}
-{% macro studio_defs(slugs) %}
+{# One source per saved car, in rank order. The comparison displays all selected cars at once. #}
+{% macro studio_defs(slugs, all_visible=false) %}
 <svg class="sr-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
     {% for slug in slugs if slug in showrooms %}
@@ -10,8 +10,8 @@
         <path clip-rule="evenodd" d="{{ studio.path }}"/>
       </clipPath>
       <g id="art-{{ slug }}">
-        <image href="{{ full if loop.first else url_for('static', filename=photo ~ '-480.webp') }}"
-               {% if not loop.first %}data-full="{{ full }}"{% endif %}
+        <image href="{{ full if all_visible or loop.first else url_for('static', filename=photo ~ '-480.webp') }}"
+               {% if not all_visible and not loop.first %}data-full="{{ full }}"{% endif %}
                x="{{ studio.get('x', 0) }}" y="{{ studio.get('y', 0) }}"
                width="{{ studio.width }}" height="{{ studio.height }}"
                preserveAspectRatio="none" clip-path="url(#cut-{{ slug }})"/>
