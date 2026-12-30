@@ -58,6 +58,14 @@ All 24 cars have individual showroom treatments. Each entry in `catalogue/showro
 
 The garage derives statistics from saved cars, preserves published top-speed bounds and only names a favourite brand when there is a single leader. If both cars in a pair have exact 3D reference models, **Compare engines** opens that pair.
 
+### Driver’s Lounge
+
+The member dashboard at `/dashboard` uses the first-ranked car for its lighting, performance figures and engine guide. Select the crown on another podium car to make it your number one. The engineering spotlight switches between assembled and exploded illustrations and names the reference model when it differs from your car.
+
+New members get a three-car shortlist. As you save cars, the dashboard shows garage statistics, suggests up to three unsaved cars with reasons and offers a duel between two saved cars. A complete garage gets a collection-complete message. The daily quotation favours the most represented marque, with ranking breaking ties. All selections use the existing garage and catalogue. The dashboard records no browsing history and needs no database migration.
+
+Run `python tests/dashboard_browser_review.py` with Playwright and Chromium to check all 24 cars, ranking, saving, engine views, duels and navigation without JavaScript. Set `CHROMIUM_PATH` to override the browser executable.
+
 ### The Duel
 
 Select 2–4 saved cars in My Garage and choose **Compare cars**. The Duel (`/garage/compare`) supports all 24 cars. **Edit cars** changes the lineup without changing favourites or rankings. Every request checks that the signed-in member has saved each distinct car.
