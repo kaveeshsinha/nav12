@@ -1,16 +1,61 @@
-/**
- * Open 65° V12, in the coordinate system of engine-model.js. All six throws
- * share one shaft. Stroke colours are illustrative, not a factory firing order.
- */
-export function createMechanism(THREE) {
+// Intake top dead centres in crank degrees, from the rear journal to the
+// timing nose. On shared pins these are the right bank's phases. These are
+// teaching diagrams, with illustrative timing rather than factory firing orders.
+const four = [360, 180, 540, 0];
+const six = [360, 120, 600, 240, 480, 0];
+const timing = {
+  'inline-four': four,
+  'inline-six': six,
+  // Adjacent boxer pins are 180° apart. Their pistons reach the heads
+  // together, one on intake and the other on power.
+  'flat-six': [600, 240, 120, 480, 360, 0],
+  v6: [240, 480, 0],
+  v8: four, // flat-plane
+  supercharged: [180, 270, 450, 0], // cross-plane
+  v10: [288, 576, 144, 432, 0],
+  v12: six,
+  w12: six,
+  w16: [180, 405, 495, 270, 90, 585, 675, 0],
+};
+
+export function crankpins({slug, layout, rows}) {
+  // Sorting along the shaft interleaves the staggered W rows. The flat-six
+  // and straight engines get one journal per rod. V and W rods share in pairs.
+  const bores = rows.flatMap(row => row.z.map(z => ({z, angle: row.angle})))
+    .sort((a, b) => a.z - b.z);
+  const phases = timing[slug] || timing[layout];
+  const perPin = bores.length / phases.length;
+  return phases.map((phase, i) => {
+    const pair = bores.slice(i * perPin, (i + 1) * perPin);
+    const right = pair[perPin - 1];
+    const centre = (right.z + pair[0].z) / 2;
+    const rotation = phase - right.angle;
+    // A rod can begin its intake stroke on either turn of the four-stroke
+    // cycle. Select the other turn on these left-bank pins to stagger firing.
+    const otherTurn = (slug === 'supercharged' && i === 1) ||
+                      (layout === 'w16' && phase % 360 >= 90);
+    for (const bore of pair) {
+      bore.start = (rotation + bore.angle) / 360 + (bore !== right && otherTurn ? 1 : 0);
+    }
+    return {centre, rotation, bores: pair};
+  });
+}
+
+export function createMechanism(THREE, spec) {
   const group = new THREE.Group();
-  group.name = 'V12 cutaway';
+  group.name = spec.slug + ' cutaway';
   group.position.y = -.82;
   const shaft = new THREE.Group();
   shaft.name = 'Crankshaft';
   group.add(shaft);
 
-  const tau = Math.PI * 2, bank = 32.5 * tau / 360;
+  const tau = Math.PI * 2;
+  const pins = crankpins(spec);
+  const boxer = spec.layout === 'flat-six';
+  const pitch = pins[1].centre - pins[0].centre;
+  const bearing = boxer ? .094 : .27;
+  const webDepth = boxer ? .08 : .12;
+  const webOffset = boxer ? .13 : .24;
   const radius = .325, rodLength = 1.32, crown = .235, deck = 1.95;
   const metal = (color, metalness, roughness) =>
     new THREE.MeshStandardMaterial({color, metalness, roughness});
@@ -67,7 +112,7 @@ export function createMechanism(THREE) {
     });
     return geometry.translate(0, 0, -depth / 2 + .012);
   }
-  // A counterweight opposite each paired crankpin, cut with a curved lower edge.
+  // A counterweight opposite each crankpin, cut with a curved lower edge.
   const web = new THREE.Shape();
   web.moveTo(-.17, radius);
   web.bezierCurveTo(-.17, .56, .17, .56, .17, radius);
@@ -76,7 +121,7 @@ export function createMechanism(THREE) {
   web.quadraticCurveTo(0, -.7, -.36, -.43);
   web.lineTo(-.21, -.065);
   web.closePath();
-  const cheek = plate(web, .12);
+  const cheek = plate(web, webDepth);
   const beam = new THREE.Shape();
   beam.moveTo(-.108, .095);
   beam.lineTo(-.055, rodLength);
@@ -85,56 +130,51 @@ export function createMechanism(THREE) {
   beam.closePath();
   const fork = plate(beam, .093);
 
-  // Seven main journals, plus a stepped timing nose and rear drive flange.
-  for (let i = 0; i < 7; i++) {
-    const z = (i - 3) * .852;
-    add(shaft, null, round, chrome, 0, 0, z, .17, .27, .17, axial);
+  // One main bearing between throws, plus a bearing at each end.
+  const halfSpan = pins.length * pitch / 2;
+  for (let i = 0; i <= pins.length; i++) {
+    const z = i * pitch - halfSpan;
+    add(shaft, null, round, chrome, 0, 0, z, .17, bearing, .17, axial);
     add(shaft, null, round, graphite, 0, 0, z, .171, .025, .171, axial);
   }
+  const flange = halfSpan + bearing / 2 + .016;
   for (const end of [-1, 1]) {
-    add(shaft, null, round, cast, 0, 0, end * 2.707, .315, .115, .315, axial);
-    add(shaft, null, round, alloy, 0, 0, end * 2.77, .288, .027, .288, axial);
+    add(shaft, null, round, cast, 0, 0, end * flange, .315, .115, .315, axial);
+    add(shaft, null, round, alloy, 0, 0, end * (flange + .063), .288, .027, .288, axial);
     for (let i = 0; i < 8; i++) {
       const a = i * tau / 8;
-      add(shaft, null, hex, graphite, .23 * Math.cos(a), .23 * Math.sin(a), end * 2.796,
+      add(shaft, null, hex, graphite, .23 * Math.cos(a), .23 * Math.sin(a), end * (flange + .089),
         .037, .038, .037, axial);
     }
   }
-  add(shaft, null, round, chrome, 0, 0, 2.85, .143, .14, .143, axial);
-  add(shaft, null, hex, cast, 0, 0, 2.93, .105, .06, .105, axial);
+  add(shaft, null, round, chrome, 0, 0, flange + .143, .143, .14, .143, axial);
+  add(shaft, null, hex, cast, 0, 0, flange + .223, .105, .06, .105, axial);
 
   const cylinders = [];
-  // Equal 120° spacing in each bank. Mirrored throws reach the top together
-  // but run different halves of the 720° cycle.
-  const sequence = [3, 1, 5, 2, 4, 0];
-  for (let i = 0; i < 6; i++) {
-    const center = (i - 2.5) * .852;
-    const phase = sequence[i] / 3;
+  for (const {centre, rotation, bores} of pins) {
     const crank = new THREE.Object3D();
-    crank.rotation.z = phase * tau - bank;
-    crank.position.z = center;
+    crank.rotation.z = rotation * tau / 360;
+    crank.position.z = centre;
     crank.updateMatrix();
-    add(shaft, crank, round, chrome, 0, radius, 0, .124, .37, .124, axial);
+    const face = webOffset + webDepth / 2;
+    add(shaft, crank, round, chrome, 0, radius, 0, .124, 2 * webOffset - webDepth + .01, .124, axial);
     for (const side of [-1, 1]) {
-      add(shaft, crank, cheek, cast, 0, 0, side * .24);
-      add(shaft, crank, round, alloy, 0, radius, side * .302, .126, .019, .126, axial);
-      add(shaft, crank, round, graphite, 0, radius, side * .315, .055, .012, .055, axial);
+      add(shaft, crank, cheek, cast, 0, 0, side * webOffset);
+      add(shaft, crank, round, alloy, 0, radius, side * (face + .002), .126, .019, .126, axial);
+      add(shaft, crank, round, graphite, 0, radius, side * (face + .015), .055, .012, .055, axial);
       for (const x of [-.17, .17]) {
-        add(shaft, crank, round, graphite, x, -.395, side * .3, .048, .012, .048, axial);
+        add(shaft, crank, round, graphite, x, -.395, side * face, .048, .012, .048, axial);
       }
+    }
 
-      const z = center + side * .082;
-      const axis = side * bank;
+    for (const {z, angle, start} of bores) {
+      const axis = angle * tau / 360;
       const piston = new THREE.Object3D();
       const rod = new THREE.Object3D();
       const gas = new THREE.Object3D();
       for (const joint of [piston, gas, rod]) movingJoints.add(joint);
       piston.rotation.z = gas.rotation.z = -axis;
-      const cylinder = {
-        piston, rod, gas, axis, z, sin: Math.sin(axis), cos: Math.cos(axis),
-        start: phase + (axis - bank) / tau,
-      };
-      cylinders.push(cylinder);
+      cylinders.push({piston, rod, gas, axis, z, sin: Math.sin(axis), cos: Math.cos(axis), start});
 
       // A light sleeve marks the bore without hiding the underside of the piston.
       const liner = new THREE.Object3D();

@@ -16,7 +16,7 @@ os.environ['DATABASE_URL'] = os.environ.get('NAV12_TEST_DATABASE_URL', 'sqlite:/
 os.environ['APP_ENV'] = 'development'
 
 from app import app, account
-from collection import BRANDS, BY_ENGINE, CARS, ENGINES
+from collection import ASSETS, BRANDS, BY_ENGINE, CARS, CYLINDERS, ENGINES, ENGINE_STORIES
 
 
 class Markup(HTMLParser):
@@ -91,29 +91,65 @@ class NavigationTests(unittest.TestCase):
                                   "frame-ancestors 'none'", "form-action 'self'"):
                     self.assertIn(directive, directives)
 
-    def test_only_the_na_v12_guide_loads_the_interactive_study(self):
-        for slug in ENGINES:
+    def test_engine_stories_use_distinct_matching_cars_and_rendered_posters(self):
+        self.assertEqual(set(ENGINE_STORIES), set(ENGINES))
+        for key in ('car', 'heading', 'photo', 'pitch', 'exploded', 'cutaway'):
+            self.assertEqual(len({item[key] for item in ENGINE_STORIES.values()}), len(ENGINES))
+        page, markup = self.markup('/engines')
+        self.assertEqual(len(markup.with_class('eg-display')), len(ENGINES))
+        self.assertNotIn(b'/engine/guide.js', page.data)
+        posters = set()
+        for slug, story in ENGINE_STORIES.items():
+            with self.subTest(slug=slug):
+                car = CARS[story['car']]
+                self.assertIn(car, BY_ENGINE[slug])
+                self.assertIn(story['photo'], car['images'])
+                self.assertTrue(story['source'].startswith('https://'))
+                self.assertTrue(3000 < story['rpm'] <= 10000)
+                self.assertEqual(story['rpm'] % 50, 0)
+                path = f'engine/posters/{slug}.webp'
+                self.assertIn(('/static/' + path).encode(), page.data)
+                data = (Path(app.static_folder) / path).read_bytes()
+                self.assertEqual(data[8:12], b'WEBP')
+                self.assertGreater(len(data), 5000)
+                posters.add(data)
+        self.assertEqual(len(posters), len(ENGINES))
+
+    def test_every_guide_has_its_own_controls_and_readable_fallback(self):
+        for slug, story in ENGINE_STORIES.items():
             with self.subTest(slug=slug):
                 response, markup = self.markup(f'/engines/{slug}')
                 sources = [a.get('src') for tag, a in markup.tags if tag == 'script']
                 self.assertTrue(all(src and src.startswith('/static/') for src in sources))
-                self.assertEqual('/static/engine/v12-guide.js' in sources, slug == 'na-v12')
-                self.assertEqual(b'/static/engine/v12-guide.css' in response.data, slug == 'na-v12')
+                self.assertIn('/static/engine/guide.js', sources)
+                self.assertIn(b'/static/engine/guide.css', response.data)
                 self.assertEqual(markup.card_slugs(), EXPECTED[slug])
+                self.assertNotIn(b'<dd>Not verified</dd>', response.data)
+                views = [a['data-view'] for tag, a in markup.tags if 'data-view' in a]
+                strokes = [a['data-name'] for tag, a in markup.tags if 'data-stroke' in a]
+                self.assertEqual(views, ['assembled', 'cutaway', 'exploded'])
+                self.assertEqual(strokes, ['Intake', 'Compression', 'Power', 'Exhaust'])
+                self.assertTrue(markup.with_class('eg-section'))
+                self.assertIn('hidden', markup.with_class('eg-controls')[0][1])
+                poster = markup.with_class('eg-poster')[0][1]
+                self.assertNotIn('hidden', poster)
+                self.assertEqual(poster['src'], f'/static/engine/posters/{slug}.webp')
+                car = CARS[story['car']]
+                count = CYLINDERS[car['engine_layout']]
+                throttle = next(a for tag, a in markup.tags if a.get('id') == 'eg-rpm')
+                self.assertEqual(int(throttle['max']), story['rpm'])
+                rate = int(throttle['value']) * count // 120
+                for text in (f'data-guide="{slug}"', f'data-rate>{rate}<',
+                             f'Across all {count} cylinders', 'href="#cycle"',
+                             f'href="/cars/{car["slug"]}"', 'Each cylinder fires once every two turns',
+                             ASSETS[story['photo']]['license']):
+                    self.assertIn(text.encode(), response.data)
 
-    def test_na_v12_lesson_is_readable_without_graphics_or_scripts(self):
-        response, markup = self.markup('/engines/na-v12')
-        views = [a['data-view'] for tag, a in markup.tags if 'data-view' in a]
-        strokes = [a['data-name'] for tag, a in markup.tags if 'data-stroke' in a]
-        self.assertEqual(views, ['assembled', 'cutaway', 'exploded'])
-        self.assertEqual(strokes, ['Intake', 'Compression', 'Power', 'Exhaust'])
-        self.assertTrue(markup.with_class('v12-section'))
-        self.assertIn('hidden', markup.with_class('v12-controls')[0][1])
-        self.assertNotIn('hidden', markup.with_class('v12-poster')[0][1])
-        for fragment in [b'Ferrari 812 Superfast', b'8,500 rpm', b'800 PS',
-                         b'href="#cycle"', b'href="/cars/ferrari-812-superfast"',
-                         b'Each cylinder fires once every two turns', b'CC BY-SA 4.0']:
-            self.assertIn(fragment, response.data)
+    def test_v12_study_and_guide_have_separate_scripts(self):
+        page, _ = self.markup('/engines/na-v12')
+        for text in [b'Ferrari 812 Superfast', b'8,500 rpm', b'800 PS', b'CC BY-SA 4.0']:
+            self.assertIn(text, page.data)
+        self.assertNotIn(b'/static/engine/guide.js', self.client.get('/engine').data)
 
     def test_taxonomy_and_vehicle_engine_fields_are_complete(self):
         self.assertEqual(set(ENGINES), set(EXPECTED))

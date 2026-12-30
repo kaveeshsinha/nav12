@@ -1,6 +1,11 @@
-import {createSection} from './v12-section.js';
+import {guideSpec} from './guide-spec.js';
+import {crankpins} from './guide-mechanism.js';
+import {createSection} from './guide-section.js';
 
 const find = selector => document.querySelector(selector);
+const guide = find('[data-guide]');
+const spec = guideSpec(guide.dataset.guide);
+guide.style.setProperty('--signal', spec.accent);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // Independent clocks: the single-cylinder lesson stays slow enough to read at
@@ -51,16 +56,62 @@ function progress(input) {
   return fraction;
 }
 
+// A schematic plan, timed from the same journals as the 3D cutaway. Select
+// another cylinder without turning the shaft. The dial is local to that piston.
+function cylinderMap(select) {
+  const bores = crankpins(spec).flatMap(pin => pin.bores);
+  const buttons = [];
+  const banks = find('.eg-banks');
+  const follow = find('[data-follow]');
+  let offset = 0;
+  for (const [row, {angle, z}] of spec.rows.entries()) {
+    const strip = document.createElement('div');
+    banks.append(strip);
+    for (const [index, station] of z.entries()) {
+      const bore = bores.find(b => b.angle === angle && b.z === station);
+      const name = (spec.rows.length > 1 ? 'Row ' + (row + 1) + ' · ' : '') + 'Piston ' + (index + 1);
+      const button = document.createElement('button');
+      const start = Math.round(bore.start * 360);
+      button.type = 'button';
+      button.setAttribute('aria-label', name);
+      button.title = name;
+      button.setAttribute('aria-pressed', start === 0);
+      if (start === 0) follow.textContent = name;
+      button.addEventListener('click', () => {
+        const change = offset - start;
+        offset = start;
+        follow.textContent = name;
+        for (const item of buttons) item.button.setAttribute('aria-pressed', item.button === button);
+        select(change);
+      });
+      strip.append(button);
+      buttons.push({button, start});
+    }
+  }
+  find('.eg-trace').hidden = false;
+  return degrees => {
+    for (const item of buttons) {
+      const phase = Math.floor(((degrees + offset - item.start + 1440) % 720) / 180);
+      if (phase !== item.phase) {
+        item.phase = phase;
+        item.button.dataset.phase = phase;
+      }
+    }
+  };
+}
+
 function lesson() {
-  const svg = find('[data-v12-section]');
+  const svg = find('[data-eg-section]');
   const section = createSection(svg);
-  const scrub = find('.v12-time input');
+  const scrub = find('.eg-time input');
   const angle = find('[data-angle]');
   const strokes = [...document.querySelectorAll('[data-stroke]')];
   let degrees = 90, active = -1;
+  const updateMap = cylinderMap(delta => jump((degrees + delta + 1440) % 720));
   function update(dt) {
     degrees = (degrees + dt * 90) % 720;
     section.update(degrees / 360);
+    updateMap(degrees);
     const stroke = Math.floor(degrees / 180);
     if (stroke !== active) {
       active = stroke;
@@ -83,24 +134,29 @@ function lesson() {
   });
   scrub.addEventListener('input', () => jump(scrub.valueAsNumber));
   update(0);
-  find('.v12-time').hidden = false;
+  find('.eg-time').hidden = false;
 }
 
 function studio(scene, canvas) {
-  const rpm = find('#v12-rpm');
+  const rpm = find('#eg-rpm');
   const display = find('[data-revs]');
   const rate = find('[data-rate]');
-  const sweep = find('.v12-sweep');
+  const sweep = find('.eg-sweep');
   let view = 'assembled', turns = .25;
   const clock = player(find('[data-play="engine"]'), canvas, (elapsed, dt) => {
     // 60 seconds per minute and 120x slow motion. Keep rotations continuous.
     turns += elapsed * rpm.valueAsNumber / (60 * 120);
-    return scene.draw(turns, dt, reduced.matches);
+    const moving = scene.draw(turns, dt, reduced.matches);
+    find('.eg-poster').hidden = true;
+    return moving;
   });
+  const average = new Intl.NumberFormat('en-US', {maximumFractionDigits: 1});
   function throttle() {
     const speed = rpm.valueAsNumber;
     display.textContent = speed.toLocaleString('en-US');
-    rate.textContent = speed / 10; // 12 cylinders / two turns / 60 seconds
+    // Each cylinder fires once in two turns. Display a mean, including
+    // fractional strokes per second on engines with fewer cylinders.
+    rate.textContent = average.format(speed * spec.count / 120);
     sweep.setAttribute('stroke-dashoffset', 230 * (1 - progress(rpm)));
   }
   rpm.addEventListener('input', throttle);
@@ -113,7 +169,7 @@ function studio(scene, canvas) {
   }
   buttons.forEach(button => button.addEventListener('click', () => {
     view = button.dataset.view;
-    find('.v12-key').hidden = view !== 'cutaway';
+    find('.eg-key').hidden = view !== 'cutaway';
     buttons.forEach(item => item.setAttribute('aria-pressed', item === button));
     captions.forEach(item => item.hidden = item.dataset.caption !== view);
     reset();
@@ -148,12 +204,12 @@ function studio(scene, canvas) {
   resize.observe(canvas);
 
   function showModel(ready) {
-    for (const selector of ['.v12-modes', '.v12-tools', '.v12-controls', '#v12-speed', '#v12-model']) {
+    for (const selector of ['.eg-modes', '.eg-tools', '.eg-controls', '#eg-speed', '#eg-model']) {
       find(selector).hidden = !ready;
     }
-    find('.v12-key').hidden = !ready || view !== 'cutaway';
-    find('.v12-poster').hidden = ready;
-    find('.v12-fallback').hidden = ready;
+    find('.eg-key').hidden = !ready || view !== 'cutaway';
+    if (!ready) find('.eg-poster').hidden = false;
+    find('.eg-fallback').hidden = ready;
   }
   canvas.addEventListener('webglcontextlost', () => {
     clock.pause();
@@ -170,10 +226,10 @@ function studio(scene, canvas) {
 }
 
 lesson();
-const canvas = find('#v12-model');
+const canvas = find('#eg-model');
 const context = canvas.getContext('webgl2', {alpha: true, antialias: true, powerPreference: 'low-power'});
 if (context) {
-  import('./v12-scene.js')
-    .then(({createScene}) => studio(createScene(canvas, context), canvas))
-    .catch(error => console.warn('Using the V12 illustration and stroke lesson.', error));
+  import('./guide-scene.js')
+    .then(({createScene}) => studio(createScene(canvas, context, spec), canvas))
+    .catch(error => console.warn('Using the engine illustration and stroke lesson.', error));
 }

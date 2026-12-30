@@ -1,0 +1,161 @@
+{% extends 'collection/engine.html' %}
+{% set marque = gallery_brands[reference.brand].name %}
+{% set subject = marque ~ ' ' ~ reference.name %}
+{% set engine_photo = gallery_assets[story.photo] %}
+{% set start_rpm = 3500 if engine.slug == 'na-v12' else 3000 %}
+{% block body_class %}collection-page sf engine-guide{% endblock %}
+{% block meta_description %}Explore the {{ subject }} engine in 3D. {{ story.pitch }}{% endblock %}
+{% block head_extra %}
+{{ super() }}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/model_story.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='engine/guide.css') }}">
+{% endblock %}
+
+{% macro play_button(subject) %}
+<button type="button" class="eg-round eg-play" aria-label="Play {{ subject }}" data-play="{{ subject }}">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+    <path class="eg-run" d="M6 4a1 1 0 0 1 1.5-.9l13 8a1 1 0 0 1 0 1.8l-13 8A1 1 0 0 1 6 20Z"/>
+    <path class="eg-hold" d="M5 4h5v16H5zm9 0h5v16h-5z"/>
+  </svg>
+</button>
+{% endmacro %}
+
+{% block content %}
+<a class="nv-skip" href="#gallery-content">Skip to the engine guide</a>
+<div id="gallery-content" data-guide="{{ engine.slug }}" data-layout="{{ reference.engine_layout }}">
+  {{ self.gallery_content() }}
+</div>
+{% endblock %}
+
+{% block engine_intro %}
+<section class="eg-studio" aria-labelledby="eg-title">
+  <nav class="nv-path-line" aria-label="Breadcrumb">
+    {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
+    <span aria-hidden="true">/</span><a href="{{ url_for('collection.index') }}">Collection</a>
+    <span aria-hidden="true">/</span><a href="{{ url_for('collection.engines') }}">Engine types</a>
+  </nav>
+  <div class="eg-show">
+    <header class="eg-title">
+      <a class="eg-tag" href="#reference">{{ subject }} {{ arrow() }}</a>
+      <h1 id="eg-title" aria-label="{{ engine.name }}">{{ story.kicker }} <strong{% if story.mark|length > 3 %} class="eg-long"{% endif %}>{{ story.mark }}</strong></h1>
+    </header>
+    <div class="eg-object">
+      <svg class="eg-dial" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+        <g transform="rotate(155 300 300)">
+          <circle cx="300" cy="300" r="279" stroke="#fff" opacity=".14" stroke-dasharray="1120 700"/>
+          <circle cx="300" cy="300" r="268" stroke="#fff" opacity=".32" stroke-width="6" stroke-dasharray="1 8.1"/>
+          <circle cx="300" cy="300" r="263" stroke="#fff" opacity=".6" stroke-width="16" stroke-dasharray="1 43.66"/>
+          <circle class="eg-sweep" cx="300" cy="300" r="279" stroke="currentColor" stroke-width="2" pathLength="360" stroke-dasharray="230 360" stroke-dashoffset="135"/>
+        </g>
+      </svg>
+      <img class="eg-poster" src="{{ url_for('static', filename='engine/posters/' ~ engine.slug ~ '.webp') }}" width="1024" height="768" fetchpriority="high" alt="NaV12 illustration of the {{ subject }} engine">
+      <canvas hidden id="eg-model" tabindex="0" role="img" aria-label="3D {{ subject }} engine. Drag or use arrow keys to rotate. Press Home to reset."></canvas>
+      <div class="eg-key" hidden aria-label="Cylinder colours">
+        {% for phase in ['Intake', 'Compression', 'Power', 'Exhaust'] %}
+        <span>{{ phase }}</span>
+        {% endfor %}
+      </div>
+      <div hidden class="eg-tools">
+        <span>Drag to rotate</span>
+        <button class="eg-round" type="button" data-reset aria-label="Reset engine view" title="Reset engine view">
+          <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" stroke-width="1.65" fill="none" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="eg-intro">
+      <div class="eg-modes" role="group" aria-label="Engine view" hidden>
+        <button type="button" data-view="assembled" aria-pressed="true">Assembled</button>
+        <button type="button" data-view="cutaway" aria-pressed="false">Cutaway</button>
+        <button type="button" data-view="exploded" aria-pressed="false">Exploded</button>
+      </div>
+      <div class="eg-caption" aria-live="polite">
+        <p data-caption="assembled">{{ story.pitch }}</p>
+        <p data-caption="cutaway" hidden>{{ story.cutaway }}</p>
+        <p data-caption="exploded" hidden>{{ story.exploded }}</p>
+      </div>
+      <a class="eg-fallback" href="#cycle">See the four strokes ↓</a>
+    </div>
+  </div>
+  <div class="eg-controls" hidden>
+    {{ play_button('engine') }}
+    <label class="eg-readout" for="eg-rpm"><span data-revs>{{ '{:,}'.format(start_rpm) }}</span> <small>rpm</small></label>
+    <div class="eg-scale">
+      <input id="eg-rpm" type="range" min="800" max="{{ story.rpm }}" step="50" value="{{ start_rpm }}" aria-label="Engine speed in rpm" aria-describedby="eg-speed">
+      <div aria-hidden="true"><span>800</span><span>{{ '{:,}'.format(story.rpm) }}</span></div>
+    </div>
+    <p class="eg-rate"><strong data-rate>{{ start_rpm * cylinders // 120 }}</strong> power strokes<span> per second</span></p>
+    <a href="#cycle" class="eg-next">The four strokes <span aria-hidden="true">↓</span></a>
+  </div>
+  <p id="eg-speed" hidden>1/120 speed · Illustrative timing and component scale · All cylinders active</p>
+</section>
+<section id="cycle" class="eg-cycle" aria-labelledby="eg-cycle-title">
+  <div class="eg-heading">
+    <p class="eg-tag">Inside the cylinder</p>
+    <h2 id="eg-cycle-title">One piston.<br>Four strokes.</h2>
+    <p>Each cylinder fires once every two turns of the crankshaft. Across all {{ cylinders }} cylinders, that averages {{ cylinders // 2 }} power strokes per turn.</p>
+  </div>
+  <div class="eg-cut">
+    {% include 'collection/guide_section.svg.html' %}
+    <div class="eg-time" hidden>
+      {{ play_button('cycle') }}
+      <input type="range" min="0" max="719" value="90" aria-label="Crankshaft angle through the four strokes">
+      <span data-angle>90°</span>
+    </div>
+    <div class="eg-trace" hidden>
+      <div><strong>Follow a piston</strong><span data-follow></span></div>
+      <div class="eg-banks" role="group" aria-label="Select a cylinder"></div>
+    </div>
+  </div>
+  <ol class="eg-steps">
+    {% for label, explanation in [
+      ('Intake', 'The intake valve opens. The piston moves down, drawing fresh air into the cylinder.'),
+      ('Compression', 'Both valves close. The rising piston squeezes the charge into a small space.'),
+      ('Power', 'A spark ignites the mixture. Expanding gases push the piston down and turn the crankshaft.'),
+      ('Exhaust', 'The exhaust valve opens. The piston rises again and pushes the burnt gases out.')
+    ] %}
+    <li>
+      <button type="button" disabled data-stroke="{{ loop.index0 }}" data-name="{{ label }}">
+        <span>0{{ loop.index }}</span>{{ label }}
+      </button>
+      <p>{{ explanation }}</p>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+<section id="reference" class="eg-reference" aria-labelledby="eg-reference-title">
+  <figure>
+    {{ photo(reference, gallery_assets, asset_id=story.photo, sizes='(max-width: 800px) 100vw, 50vw') }}
+    <figcaption><a href="{{ engine_photo.source }}">{{ engine_photo.creator }}</a> · <a href="{{ engine_photo.license_url }}">{{ engine_photo.license }}</a> · Cropped</figcaption>
+  </figure>
+  <div>
+    <p class="eg-tag">{{ subject }}</p>
+    <h2 id="eg-reference-title">{{ story.heading }}</h2>
+    <p>{{ story.story }}</p>
+    <dl>
+      {% if reference.displacement == 'Not verified' %}
+      <div><dt>Rated power</dt><dd>{{ '{:,}'.format(reference.power) }} PS</dd></div>
+      {% else %}
+      <div><dt>Displacement</dt><dd>{{ reference.displacement }}</dd></div>
+      {% endif %}
+      <div><dt>Peak torque</dt><dd>{{ reference.torque }}</dd></div>
+    </dl>
+    <a class="eg-more" href="{{ url_for('collection.car', car_slug=reference.slug) }}">Explore the {{ reference.name }} →</a>
+    <a class="eg-source" href="{{ story.source }}">{{ story.source_name }} {{ arrow() }}</a>
+    {% if story.source != reference.source %}
+    <a class="eg-source" href="{{ reference.source }}">{{ marque }} · Model specifications {{ arrow() }}</a>
+    {% endif %}
+  </div>
+</section>
+<div class="eg-compare">
+  <div><p class="nv-kicker">{{ engine.group }}</p><h2>{{ engine.short_name }}</h2></div>
+  <div><p>{{ engine.description }} {{ engine.note }}</p>
+    {% if engine.source and engine.source not in [story.source, reference.source] %}<a class="eg-source" href="{{ engine.source }}">{{ engine.source_name }} {{ arrow() }}</a>{% endif %}
+  </div>
+</div>
+<div class="eg-explore">{{ explore_nav('nav') }}</div>
+{% endblock %}
+{% block scripts %}
+{{ super() }}
+<script type="module" src="{{ url_for('static', filename='engine/guide.js') }}"></script>
+{% endblock %}

@@ -10,6 +10,9 @@ CATALOGUE_DIR = Path(__file__).resolve().parent / 'catalogue'
 DATA = json.loads((CATALOGUE_DIR / 'vehicles.json').read_text())
 ASSETS = json.loads((CATALOGUE_DIR / 'assets.json').read_text())
 BRAND_STORIES = json.loads((CATALOGUE_DIR / 'brand_stories.json').read_text())
+ENGINE_STORIES = json.loads((CATALOGUE_DIR / 'engine_stories.json').read_text())
+CYLINDERS = {'inline-four': 4, 'inline-six': 6, 'flat-six': 6, 'v6': 6, 'v8': 8,
+             'v10': 10, 'v12': 12, 'w12': 12, 'w16': 16}
 ENGINES = {engine['slug']: engine for engine in json.loads((CATALOGUE_DIR / 'engines.json').read_text())}
 BRANDS = {brand['slug']: brand for brand in DATA['brands']}
 CARS = {car['slug']: car for car in DATA['cars']}
@@ -127,7 +130,7 @@ def register_collection(app, login_required=None):
 
     @catalogue.get('/engines')
     def engines():
-        return render_template('collection/engines.html', title='Engine types',
+        return render_template('collection/engines.html', title='Engine types', stories=ENGINE_STORIES,
                                groups=('Signature combinations', 'Cylinder layouts', 'Air & boost'))
 
     @catalogue.get('/engines/<engine_slug>')
@@ -135,8 +138,11 @@ def register_collection(app, login_required=None):
         engine = ENGINES.get(engine_slug)
         if engine is None:
             abort(404)
-        template = 'collection/na_v12.html' if engine_slug == 'na-v12' else 'collection/engine.html'
-        return render_template(template, title=engine['name'], engine=engine,
+        story = ENGINE_STORIES.get(engine_slug)
+        reference = CARS[story['car']] if story else None
+        template = 'collection/engine_guide.html' if story else 'collection/engine.html'
+        return render_template(template, title=engine['name'], engine=engine, story=story,
+                               reference=reference, cylinders=CYLINDERS[reference['engine_layout']] if story else 0,
                                cars=BY_ENGINE[engine_slug], related_engines=related_guides(engine_slug))
 
     @catalogue.get('/brands/<brand_slug>')
