@@ -1,0 +1,46 @@
+{# Paths are traced in the local coordinates of each catalogue photograph.
+   One clipped source is shared between the stage, floor and thumbnail. #}
+{% set featured = {
+  'ferrari-812-superfast': '53 42 916 402',
+  'bugatti-chiron': '134 28 1045 483',
+  'porsche-911-gt3': '24 14 954 442'
+} %}
+{% macro studio_defs(cars) %}
+<svg class="sr-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    {% for slug in featured if slug in cars %}
+    {% set photo = gallery_assets[gallery_cars[slug].images[0]].file %}
+    <g id="art-{{ slug }}">
+      {% if slug == 'ferrari-812-superfast' %}
+      <clipPath id="cut-812">
+        <path d="M60 218 Q58 181 63 149 Q64 125 78 119 Q95 111 128 106 L145 93 Q167 75 220 57 Q247 48 298 47 Q475 43 524 65 Q554 75 608 110 Q606 99 619 103 Q637 104 635 124 L633 128 L651 143 Q700 149 750 155 Q841 152 878 178 Q923 201 958 265 Q966 281 960 288 Q947 301 950 312 L956 359 Q954 371 958 385 L945 386 Q869 407 699 421 Q655 425 488 406 Q474 435 436 436 Q386 439 365 371 L171 320 L132 326 Q98 338 81 315 Q62 294 60 218Z"/>
+      </clipPath>
+      <image href="{{ url_for('static',filename=photo ~ '-2560.webp') }}" x="-350" y="-530" width="1600" height="1600" clip-path="url(#cut-812)"/>
+      {% elif slug == 'bugatti-chiron' %}
+      <clipPath id="cut-chiron">
+        <path d="M141 186 Q137 160 149 127 Q159 99 187 94 Q208 90 222 90 L242 86 L240 80 L169 69 L187 68 L244 74 L259 78 Q331 37 402 36 Q587 29 677 53 Q710 60 792 100 L807 103 L849 127 Q958 133 1006 151 Q1067 167 1121 233 Q1174 276 1172 347 L1166 412 Q1175 423 1160 442 L1146 455 Q1040 495 858 499 Q809 498 739 482 Q681 509 620 484 Q571 467 544 407 L443 371 L439 367 L232 286 Q200 306 172 292 Q142 276 141 186Z"/>
+      </clipPath>
+      <image href="{{ url_for('static',filename=photo ~ '-1600.webp') }}" y="-290" width="1200" height="900" clip-path="url(#cut-chiron)"/>
+      {% else %}
+      <clipPath id="cut-gt3">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M34 302 Q27 270 65 237 L80 220 Q110 156 155 154 Q242 137 330 130 Q342 99 375 96 L384 99 Q450 47 486 37 Q545 20 651 22 Q772 21 813 53 L845 68 L885 68 Q891 55 897 58 L904 59 Q908 59 910 69 L936 71 Q942 66 955 68 L953 93 Q941 97 935 94 L936 80 L900 77 L894 103 L903 112 Q925 113 927 124 Q979 153 970 243 Q965 303 947 319 Q921 327 889 311 L683 380 Q650 451 574 433 L529 440 Q409 453 243 446 Q91 431 39 405 L32 377 L41 369 Z M858 77 L878 90 L882 77 Z M884 94 L889 98 L894 73 L890 70 Z"/>
+      </clipPath>
+      <image href="{{ url_for('static',filename=photo ~ '-1600.webp') }}" width="1000" height="497" clip-path="url(#cut-gt3)"/>
+      {% endif %}
+    </g>
+    {% endfor %}
+  </defs>
+</svg>
+{% endmacro %}
+
+{% macro render_car(car, thumb=false, eager=false) %}
+{% if car.slug in featured %}
+  <div class="sr-model" aria-hidden="true">
+    <svg viewBox="{{ featured[car.slug] }}" class="sr-car"><use href="#art-{{ car.slug }}"/></svg>
+    {% if not thumb %}<svg viewBox="{{ featured[car.slug] }}" class="sr-reflection"><use href="#art-{{ car.slug }}"/></svg>{% endif %}
+  </div>
+{% elif car.images %}
+  {% set photo = gallery_assets[car.images[0]] %}
+  <img class="sr-photo" draggable="false" alt="{{ photo.alt }}" src="{{ url_for('static', filename=photo.file ~ ('-480.webp' if thumb else '-1600.webp')) }}" loading="{{ 'eager' if eager else 'lazy' }}" width="{{ photo.width }}" height="{{ photo.height }}">
+{% endif %}
+{% endmacro %}

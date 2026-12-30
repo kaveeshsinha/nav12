@@ -1,81 +1,165 @@
-{% extends 'collection/base.html' %}
-{% block gallery_content %}
-<section class="nv-garage" aria-labelledby="garage-title">
-  <header class="nv-garage-heading">
-    <div>
-      <p class="nv-kicker">Your personal collection</p>
-      <h1 id="garage-title">My Garage<span>.</span></h1>
-      <p>The cars you love. In the order you dream about them.</p>
-    </div>
-    <nav class="nv-garage-links" aria-label="Explore from My Garage">
-      <a class="nv-garage-browse" href="{{ url_for('garage.compare_engines') }}">Compare engines <span aria-hidden="true">↗</span></a>
-      <a class="nv-garage-browse" href="{{ url_for('collection.index') }}#catalogue">Find more cars <span aria-hidden="true">↗</span></a>
-    </nav>
-  </header>
-
-  {% if garage_saved %}
-  <div class="nv-garage-toolbar">
-    <div>
-      <h2>{{ garage_saved|length }} {{ 'favourite' if garage_saved|length == 1 else 'favourites' }}</h2>
-      <p id="garage-compare-hint">{% if garage_saved|length < 2 %}Save one more car to start comparing.{% else %}Select 2–4 cars to compare their specifications.{% endif %}</p>
-    </div>
-    <form id="garage-compare" action="{{ url_for('garage.compare') }}" method="get">
-      <button class="nv-garage-button nv-garage-primary" type="submit" aria-describedby="garage-compare-hint"{% if garage_saved|length < 2 %} disabled{% endif %}>Compare selected <span aria-hidden="true">↗</span></button>
-    </form>
-  </div>
-  <p class="nv-garage-rank-hint">Your ranking starts at <strong>#1 — your dream car.</strong> Choose a position and select “Update” to move a car.</p>
-
-  <ol class="nv-garage-grid" aria-label="Your dream-car ranking">
+{% extends 'base.html' %}
+{% from 'garage/studio.html' import featured, studio_defs, render_car with context %}
+{% from 'garage/icons.html' import icon %}
+{% block body_class %}showroom{% endblock %}
+{% block meta_description %}Your private NaV12 collection. Rank your dream cars, explore their engines and compare your favourites.{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static',filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static',filename='garage/showroom.css') }}">
+{% endblock %}
+{% macro figure(label, value, unit='') %}
+<div><dt>{{ label }}</dt><dd><span data-figure>{{ value }}</span>{% if unit %} <small>{{ unit }}</small>{% endif %}</dd></div>
+{% endmacro %}
+{% block content %}
+{% set total = garage_saved|length %}
+{% set catalogue = url_for('collection.index', _anchor='catalogue') %}
+{% set compare = url_for('garage.compare_engines') %}
+{% set starter = 'ferrari-812-superfast' %}
+{{ studio_defs(saved_car_slugs if total else [starter]) }}
+<div class="sr" data-showroom>
+{% if total %}
+  <a href="#my-cars" class="sr-skip">Skip to saved cars</a>
+  <section class="sr-stage" aria-label="Garage showroom" aria-roledescription="carousel">
     {% for saved in garage_saved %}
     {% set car = saved.car %}
-    <li class="nv-garage-card{% if saved.rank == 1 %} nv-garage-dream{% endif %}">
-      <div class="nv-garage-card-top">
-        <span class="nv-garage-position">#{{ saved.rank }}{% if saved.rank == 1 %}<span>Dream car</span>{% endif %}</span>
-        <label class="nv-garage-compare-check">
-          <input type="checkbox" name="car" value="{{ car.slug }}" form="garage-compare" aria-describedby="garage-compare-hint" data-compare-car{% if request.args.get('compare') == car.slug %} checked{% endif %}>
-          <span>Compare<span class="nv-sr-only"> {{ gallery_brands[car.brand].name }} {{ car.name }}</span></span>
-        </label>
-      </div>
-      <a class="nv-garage-car-link" href="{{ url_for('collection.car', car_slug=car.slug) }}">
-        {{ photo(car, gallery_assets) }}
-        <div class="nv-garage-card-copy">
-          <p class="nv-kicker">{{ gallery_brands[car.brand].name }} <span>{{ car.year }}</span></p>
-          <h2>{{ car.name }} <span aria-hidden="true">↗</span></h2>
-          <p class="nv-garage-variant">{{ car.variant }}</p>
-          <p class="nv-garage-spec">{{ '{:,}'.format(car.power) }} PS{% if car.powertrain == 'Plug-in hybrid' %} combined{% endif %}<span aria-hidden="true"> · </span>{{ car.character }}</p>
-        </div>
-      </a>
-      <div class="nv-garage-card-actions">
-        <form class="nv-garage-rank-form" method="post" action="{{ url_for('garage.rank', car_slug=car.slug) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="next" value="{{ url_for('garage.index') }}">
-          <label for="rank-{{ car.slug }}">Dream rank<span class="nv-sr-only"> for {{ car.name }}</span></label>
-          <div>
-            <select id="rank-{{ car.slug }}" name="position">
-              {% for position in range(1, garage_saved|length + 1) %}
-              <option value="{{ position }}"{% if position == saved.rank %} selected{% endif %}>#{{ position }}{% if position == 1 %} — Dream car{% endif %}</option>
-              {% endfor %}
-            </select>
-            <button class="nv-garage-button" type="submit">Update<span class="nv-sr-only"> {{ car.name }} ranking</span></button>
+    <article class="sr-slide" data-slide="{{ car.slug }}" data-model="{{ car.slug }}" aria-label="{{ gallery_brands[car.brand].name }} {{ car.name }}" {% if not loop.first %}hidden{% endif %}>
+      <div class="sr-light" aria-hidden="true"></div>
+      <div class="sr-content">
+        <div class="sr-copy">
+          <div class="sr-tag">
+            <span data-dream {% if not loop.first %}hidden{% endif %}>{{ icon('crown') }} Dream car</span>
+            <button type="submit" form="promote-{{ car.slug }}" data-promote {% if loop.first %}hidden{% endif %}>{{ icon('crown') }} Make my dream car</button>
           </div>
-        </form>
-        <form class="nv-garage-remove-form" method="post" action="{{ url_for('garage.remove', car_slug=car.slug) }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <input type="hidden" name="next" value="{{ url_for('garage.index') }}">
-          <button type="submit">Remove<span class="nv-sr-only"> {{ car.name }} from favourites</span></button>
+          <p class="sr-marque">{{ gallery_brands[car.brand].name }}</p>
+          <h2 {% if car.name|length > 13 %}class="sr-long"{% endif %}>{{ car.name }}</h2>
+          <p class="sr-engine">{{ car.engine }}</p>
+          <dl class="sr-figures">
+            {{ figure('Combined power' if car.powertrain == 'Plug-in hybrid' else 'Power', '{:,}'.format(car.power), 'PS') }}
+            {% if car.acceleration == 'Not verified' %}
+              {{ figure('Torque', car.torque.split(' Nm')[0], 'Nm' if ' Nm' in car.torque else '') }}
+            {% else %}
+              {{ figure('0–100 km/h', car.acceleration, 's') }}
+            {% endif %}
+            {{ figure('Top speed', car.speed, 'km/h') }}
+          </dl>
+          <div class="sr-actions">
+            <a class="sr-pill sr-white" href="{{ url_for('collection.car', car_slug=car.slug) }}">Explore car {{ icon('arrow') }}</a>
+            <a class="sr-pill" href="{{ url_for('collection.engine', engine_slug=saved.engine_link) }}">{{ icon('box') }} View engine</a>
+          </div>
+        </div>
+        <div class="sr-scene" data-scene>{{ render_car(car, eager=loop.first) }}</div>
+      </div>
+    </article>
+    {% endfor %}
+    {% if total > 1 %}
+    <div class="sr-pager" hidden>
+      <button data-prev type="button" aria-label="Previous car">{{ icon('prev') }}</button>
+      <span><b data-current>01</b><span class="sr-line"></span>{{ '%02d'|format(total) }}</span>
+      <button data-next type="button" aria-label="Next car">{{ icon('next') }}</button>
+    </div>
+    {% endif %}
+    <span class="sr-only" role="status" data-announcement></span>
+  </section>
+  <section id="my-cars" class="sr-collection" aria-labelledby="garage-title">
+    <div class="sr-toolbar">
+      <h1 id="garage-title">My Garage <span>{{ total }} {{ 'car' if total == 1 else 'cars' }}</span></h1>
+      <div class="sr-tools">
+        <a class="sr-add" href="{{ catalogue }}">{{ icon('plus') }} Add car</a>
+        <form id="garage-compare" method="get" action="{{ url_for('garage.compare') }}">
+          <a class="sr-pill" href="{{ compare }}" data-engine-compare>{{ icon('engine') }} Compare engines</a>
+          <button class="sr-pill" type="submit" aria-describedby="garage-compare-hint" {% if total < 2 %}disabled{% endif %}>{{ icon('compare') }} Compare cars<span data-count></span></button>
         </form>
       </div>
-    </li>
-    {% endfor %}
-  </ol>
-  {% else %}
-  <div class="nv-garage-empty">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-    <h2 id="empty-garage-title">Every dream garage starts with one car.</h2>
-    <p>Tap a car’s heart to save it here. Then build your ranking and compare your favourites.</p>
-    <a class="nv-garage-button nv-garage-primary" href="{{ url_for('collection.index') }}#catalogue">Explore the collection <span aria-hidden="true">↗</span></a>
-  </div>
-  {% endif %}
-</section>
+    </div>
+    <p class="sr-notice" role="status" data-feedback hidden></p>
+    <span class="sr-only" role="status" data-rank-status></span>
+    <ol class="sr-rail" aria-label="Your dream-car ranking" data-rail>
+      {% for saved in garage_saved %}
+      {% set car = saved.car %}
+      <li class="sr-card" data-slot="{{ car.slug }}" data-model="{{ car.slug }}" data-guide="{{ saved.guide or '' }}" {% if loop.first %}data-selected{% endif %}>
+        <div class="sr-card-top">
+          <div class="sr-position">
+            {% if total > 1 %}<button type="button" data-handle aria-label="Move {{ car.name }}" title="Drag to reorder, or use the arrow keys" hidden>{{ icon('grip') }}</button>{% endif %}
+            <span data-position>{{ '%02d'|format(saved.rank) }}</span>
+            <span data-dream {% if not loop.first %}hidden{% endif %}>{{ icon('crown') }}<span class="sr-only">Dream car</span></span>
+          </div>
+          <label class="sr-check">
+            <input type="checkbox" name="car" value="{{ car.slug }}" form="garage-compare" aria-describedby="garage-compare-hint" data-compare-car{% if request.args.get('compare') == car.slug %} checked{% endif %}>
+            <span>{{ icon('check') }}</span>Compare<span class="sr-only"> {{ car.name }}</span>
+          </label>
+        </div>
+        <button class="sr-preview" type="button" data-preview aria-label="Show {{ car.name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" disabled>
+          {{ render_car(car,thumb=true) }}
+        </button>
+        <div class="sr-caption">
+          <a href="{{ url_for('collection.car',car_slug=car.slug) }}"><span>{{ gallery_brands[car.brand].name }}</span><strong>{{ car.name }}</strong></a>
+          <span>{{ car.year }}</span>
+        </div>
+        <details>
+          <summary>Specs &amp; ranking<span class="sr-only"> for {{ car.name }}</span> {{ icon('down') }}</summary>
+          <dl class="sr-specs">
+            {% for label, value in [('Engine', car.engine),('Output',car.power_note),('Torque',car.torque),('Transmission',car.transmission),('Drive',car.drive)] %}
+            <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+            {% endfor %}
+          </dl>
+          <form method="post" data-rank action="{{ url_for('garage.rank',car_slug=car.slug) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Dream rank
+              <select name="position" aria-label="Rank {{ car.name }}">
+                {% for n in range(1,total+1) %}<option value="{{ n }}" {% if n == saved.rank %}selected{% endif %}>#{{ n }}</option>{% endfor %}
+              </select>
+            </label>
+            <button type="submit">Update<span class="sr-only"> {{ car.name }} ranking</span></button>
+          </form>
+          <form method="post" data-remove action="{{ url_for('garage.remove',car_slug=car.slug) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Remove<span class="sr-only"> {{ car.name }}</span> from garage</button>
+          </form>
+        </details>
+        <form method="post" class="sr-promote" id="promote-{{ car.slug }}" action="{{ url_for('garage.rank',car_slug=car.slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="position" value="1">
+        </form>
+      </li>
+      {% endfor %}
+    </ol>
+    <p id="garage-compare-hint" aria-live="polite">{{ 'Save another car to compare specifications.' if total < 2 else 'Select 2–4 cars to compare their specifications.' }}</p>
+    <div class="sr-insights">
+      <h2>Garage stats</h2>
+      <dl>
+        {{ figure('Saved cars', total) }}
+        {{ figure('Brands', garage_stats.brands) }}
+        {{ figure('Engine layouts', garage_stats.layouts) }}
+        {{ figure('Highest output', '{:,}'.format(garage_stats.top_power.power), 'PS') }}
+        {% if garage_stats.top_speed %}{{ figure('Highest listed speed', garage_stats.top_speed.speed, 'km/h') }}{% endif %}
+        {% if garage_stats.favourite_brand %}{{ figure('Favourite brand', garage_stats.favourite_brand) }}{% endif %}
+      </dl>
+    </div>
+  </section>
+{% else %}
+  <section class="sr-stage sr-empty" aria-labelledby="empty-garage-title">
+    <div class="sr-slide" data-model="{{ starter }}">
+      <div class="sr-light" aria-hidden="true"></div>
+      <div class="sr-content">
+        <div class="sr-copy">
+          <p class="sr-marque">My Garage</p>
+          <h1 id="empty-garage-title">Your first<br>dream car.</h1>
+          <p class="sr-engine">Tap the heart on a car to park it here.</p>
+          <div class="sr-actions">
+            <a href="{{ catalogue }}" class="sr-pill sr-white">Find a car {{ icon('arrow') }}</a>
+            <a class="sr-pill" href="{{ compare }}">{{ icon('engine') }} Compare engines</a>
+          </div>
+        </div>
+        <div class="sr-scene">{{ render_car(gallery_cars[starter], eager=true) }}</div>
+      </div>
+    </div>
+  </section>
+{% endif %}
+</div>
 {% endblock %}
-{% block scripts %}{{ super() }}<script defer src="{{ url_for('static', filename='garage/garage.js') }}"></script>{% endblock %}
+{% block scripts %}
+{% if garage_saved %}
+<script defer src="{{ url_for('static', filename='garage/garage.js') }}"></script>
+<script defer src="{{ url_for('static', filename='garage/ranking.js') }}"></script>
+{% endif %}
+{% endblock %}

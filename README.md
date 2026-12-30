@@ -50,7 +50,13 @@ Sources, creators, licences and editing notes for 100 model photographs and 38 b
 
 ## My Garage and favourites
 
-**My Garage**, **Dashboard**, and **Account Security** require an account. Signed-in members can save or remove cars from catalogue cards and individual car pages, then open **My Garage** from the header. Choose a dream rank and select **Update** to reorder favourites. Position #1 is the dream car. Select 2–4 saved cars to compare their specifications.
+**My Garage**, **Dashboard**, and **Account Security** require an account. Signed-in members can save or remove cars from catalogue cards and individual car pages, then open **My Garage** from the header.
+
+My Garage opens on the member’s #1 car. Swipe the stage, use the arrows, or choose a thumbnail to preview another car without changing its rank. **Make my dream car** moves it to first place. Drag the grip to reorder cars, use the grip’s arrow keys, or open **Specs & ranking** and select a position. The native ranking, removal and comparison forms also work without JavaScript. Reduced motion disables the animated transitions.
+
+The Ferrari 812 Superfast, Bugatti Chiron and Porsche 911 GT3 use photographic cutouts in the showroom. Other cars use their catalogue photographs. The garage derives statistics from saved cars, preserves published top-speed bounds and only names a favourite brand when there is a single leader. Choose 2–4 saved cars to compare their specifications. If both cars in a pair have exact 3D reference models, **Compare engines** opens that pair.
+
+Run `python tests/garage_browser_review.py` with Playwright and Chromium for a browser check against a temporary local garage.
 
 Favourites and ranks are stored in `garage_favourites` in the same database as accounts: Neon PostgreSQL in production, SQLite for local development. Startup creates this additional table automatically using the existing `DATABASE_URL`; no installer or Excel workbook is needed. Existing accounts and password hashes remain intact. Favourites saved by the old local Excel installer are not imported automatically.
 
