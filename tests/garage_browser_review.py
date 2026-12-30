@@ -12,6 +12,108 @@ import threading
 
 from playwright.sync_api import expect, sync_playwright
 
+FERRARI = 'ferrari-812-superfast'
+BUGATTI = 'bugatti-chiron'
+PORSCHE = 'porsche-911-gt3'
+
+
+def check_showroom(page, screenshot):
+    def slot(slug):
+        return page.locator(f'li[data-slot="{slug}"]')
+
+    def slide(slug):
+        return page.locator(f'[data-slide="{slug}"]')
+
+    slots = page.locator('li[data-slot]')
+    expect(slots).to_have_count(3)
+    expect(slots.first).to_have_attribute('data-slot', FERRARI)
+    expect(slide(FERRARI)).to_be_visible()
+    expect(slide(FERRARI).locator('[data-promote]')).to_be_hidden()
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Each featured slide and thumbnail shares one clipped photograph via SVG.
+    for slug in (FERRARI, BUGATTI, PORSCHE):
+        expect(slide(slug).locator(f'use[href="#art-{slug}"]').first).to_be_attached()
+        assert page.locator(f'#art-{slug} image').evaluate('''async source => {
+            const image = new Image();
+            image.src = source.getAttribute('href');
+            await image.decode();
+            return image.naturalWidth > 0;
+        }''')
+    screenshot(page, 'garage-desktop.png')
+
+    page.locator('[data-next]').click()
+    expect(slide(BUGATTI)).to_be_visible()
+    page.locator('[data-prev]').click()
+    expect(slide(FERRARI)).to_be_visible()
+    slot(BUGATTI).locator('button[data-preview]').click()
+    expect(slide(BUGATTI)).to_be_visible()
+    expect(slots.first).to_have_attribute('data-slot', FERRARI)
+    slide(BUGATTI).locator('button[data-promote]').click()
+    expect(slots.first).to_have_attribute('data-slot', BUGATTI)
+    page.reload()
+    expect(slots.first).to_have_attribute('data-slot', BUGATTI)
+    expect(slide(BUGATTI)).to_be_visible()
+
+    # Drag Porsche up one position without changing the dream car.
+    slot(PORSCHE).locator('[data-handle]').drag_to(slot(FERRARI).locator('[data-handle]'))
+    expect(slots.nth(1)).to_have_attribute('data-slot', PORSCHE)
+    page.reload()
+    expect(slots.first).to_have_attribute('data-slot', BUGATTI)
+    expect(slots.nth(1)).to_have_attribute('data-slot', PORSCHE)
+
+    compare = page.locator('#garage-compare button[type=submit]')
+    engines = page.locator('[data-engine-compare]')
+    expect(compare).to_be_disabled()
+    slot(BUGATTI).locator('[data-compare-car]').check()
+    expect(compare).to_be_disabled()
+    # A non-default pair catches links that always open W16 vs flat-six.
+    ferrari = slot(FERRARI).locator('[data-compare-car]')
+    ferrari.check()
+    expect(engines).to_have_attribute('href', '/garage/compare-engines?left=w16&right=na-v12')
+    ferrari.uncheck()
+    slot(PORSCHE).locator('[data-compare-car]').check()
+    expect(compare).to_be_enabled()
+    expect(engines).to_be_visible()
+    expect(engines).to_have_attribute('href', '/garage/compare-engines?left=w16&right=flat-six')
+    compare.click()
+    expect(page.locator('.nv-garage-table thead th')).to_have_count(3)
+    expect(page.locator('.nv-garage-table thead strong')).to_have_text(['Chiron', '911 GT3'])
+    screenshot(page, 'garage-compare.png')
+
+    page.set_viewport_size({'width': 390, 'height': 844})
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Comparison must scroll inside its region, not the page'
+    screenshot(page, 'garage-compare-mobile.png')
+    page.goto('/garage')
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # Swiping the car previews a different model without saving a new order.
+    page.emulate_media(reduced_motion='reduce')
+    photo = slide(BUGATTI).locator('[data-scene]').bounding_box()
+    y = photo['y'] + photo['height'] / 2
+    page.mouse.move(photo['x'] + photo['width'] * .8, y)
+    page.mouse.down()
+    page.mouse.move(photo['x'] + photo['width'] * .2, y, steps=5)
+    page.mouse.up()
+    expect(slide(PORSCHE)).to_be_visible()
+    expect(slots.first).to_have_attribute('data-slot', BUGATTI)
+    # Exercise the keyboard alternative to dragging, including the disclosure.
+    porsche = slot(PORSCHE)
+    porsche.locator('details summary').press('Enter')
+    rank = porsche.locator('form[data-rank] select[name=position]')
+    rank.press('Home')
+    expect(rank).to_have_value('1')
+    porsche.locator('form[data-rank] button[type=submit]').press('Enter')
+    expect(slots.first).to_have_attribute('data-slot', PORSCHE)
+    page.reload()
+    expect(slide(PORSCHE)).to_be_visible()
+    expect(slots.first).to_have_attribute('data-slot', PORSCHE)
+    screenshot(page, 'garage-mobile.png')
+    porsche.locator('details summary').click()
+    porsche.locator('form[data-remove] button[type=submit]').click()
+    expect(slots).to_have_count(2)
+    expect(porsche).to_have_count(0)
+    expect(slots.first).to_have_attribute('data-slot', BUGATTI)
+    expect(slide(BUGATTI)).to_be_visible()
+
 
 def run():
     # Never connect this test to a configured development or production database.
@@ -40,9 +142,11 @@ def run():
             if os.environ.get('CHROMIUM_PATH'):
                 options['executable_path'] = os.environ['CHROMIUM_PATH']
             browser = p.chromium.launch(**options)
-            page = browser.new_page(viewport={'width': 1440, 'height': 1050})
+            page = browser.new_page(base_url=base, viewport={'width': 1440, 'height': 1050})
             errors = []
             page.on('pageerror', lambda error: errors.append(str(error)))
+            page.goto('/garage')
+            expect(page).to_have_url('/login?next=/garage')
             page.goto(base + '/signup')
             page.locator('[name=username]').fill('GarageBrowserQA')
             page.locator('[name=password]').fill('Disposable-garage-2026')
@@ -59,7 +163,7 @@ def run():
             page.wait_for_url(base + '/dashboard')
             page.goto(base + '/garage')
             expect(page.locator('#empty-garage-title')).to_be_visible()
-            for slug in ['ferrari-812-superfast', 'lamborghini-revuelto', 'porsche-911-gt3']:
+            for slug in [FERRARI, BUGATTI, PORSCHE]:
                 page.goto(base + '/cars/' + slug)
                 page.locator(f'form[action="/garage/add/{slug}"] .nv-favourite-button').click()
                 expect(page.locator(f'form[action="/garage/remove/{slug}"] button')).to_contain_text('Saved to favourites')
@@ -76,38 +180,10 @@ def run():
             expect(m3).to_contain_text('Save to favourites')
             expect(m4).to_contain_text('Save to favourites')
             page.goto(base + '/garage')
-            expect(page.locator('.nv-garage-card')).to_have_count(3)
-            # A full-page capture alone does not reliably load lazy pictures.
-            page.locator('.nv-garage-card img').evaluate_all("images => images.forEach(image => image.loading = 'eager')")
-            assert page.locator('.nv-garage-card img').first.evaluate(
-                'image => image.decode().then(() => image.naturalWidth > 0)')
-            for card in page.locator('.nv-garage-card').all():
-                link = card.locator('.nv-garage-car-link').bounding_box()
-                actions = card.locator('.nv-garage-card-actions').bounding_box()
-                assert link['y'] + link['height'] <= actions['y'] + 1, 'Ranking controls must not overlap car details'
-            screenshot(page, 'garage-desktop.png')
-            expect(page.locator('#garage-compare button[type=submit]')).to_be_disabled()
-            page.locator('[data-compare-car]').nth(0).check()
-            expect(page.locator('#garage-compare button[type=submit]')).to_be_disabled()
-            page.locator('[data-compare-car]').nth(1).check()
-            expect(page.locator('#garage-compare button[type=submit]')).to_be_enabled()
-            page.locator('#garage-compare button[type=submit]').click()
-            expect(page.locator('.nv-garage-table thead th')).to_have_count(3)
-            screenshot(page, 'garage-compare.png')
-            page.set_viewport_size({'width': 390, 'height': 844})
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Comparison must scroll inside its region, not the page'
-            screenshot(page, 'garage-compare-mobile.png')
-            page.goto(base + '/garage')
-            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-            page.locator('.nv-garage-rank-form select').nth(2).select_option('1')
-            page.locator('.nv-garage-rank-form button').nth(2).click()
-            expect(page.locator('.nv-garage-card h2').first).to_contain_text('911 GT3')
-            screenshot(page, 'garage-mobile.png')
-            page.locator('.nv-garage-remove-form button').first.click()
-            expect(page.locator('.nv-garage-card')).to_have_count(2)
+            check_showroom(page, screenshot)
             assert not errors, errors
             browser.close()
-            print('Garage browser checks passed: add, remove, rank, compare, filter preservation, desktop/mobile layout and JavaScript errors.')
+            print('Garage checks passed for guests, showroom, ranking, comparisons, removal, filters and desktop/mobile layout.')
     finally:
         server.shutdown()
         server.server_close()

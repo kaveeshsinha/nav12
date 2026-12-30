@@ -1,4 +1,5 @@
 """Member favourites and dream rankings in the existing account database."""
+from collections import Counter
 from urllib.parse import unquote, urlsplit
 
 from flask import Blueprint, abort, current_app, g, redirect, render_template, request, session, url_for
@@ -35,6 +36,34 @@ def _engine_choice(slug, story):
 
 
 ENGINE_CHOICES = {slug: _engine_choice(slug, story) for slug, story in ENGINE_STORIES.items()}
+REFERENCE_GUIDES = {story['car']: slug for slug, story in ENGINE_STORIES.items()}
+
+
+def _garage_stats(cars):
+    """Summarize the ranked catalogue entries already loaded for this request."""
+    brands = Counter(car['brand'] for car in cars)
+    leaders = brands.most_common(2)
+    favourite = None
+    if leaders and (len(leaders) == 1 or leaders[0][1] > leaders[1][1]):
+        favourite = BRANDS[leaders[0][0]]['name']
+
+    # Rank published figures, keeping lower bounds such as ">340" for display.
+    # Unknown figures are excluded and equal figures keep the member's order.
+    top_speed = highest = None
+    for car in cars:
+        label = str(car.get('speed', '')).strip()
+        figure = label.removeprefix('>').strip()
+        if figure.isdecimal():
+            speed = (int(figure), label.startswith('>'))
+            if highest is None or speed > highest:
+                top_speed, highest = car, speed
+    return {
+        'brands': len(brands),
+        'layouts': len({car['engine_layout'] for car in cars}),
+        'top_power': max(cars, key=lambda car: car['power'], default=None),
+        'top_speed': top_speed,
+        'favourite_brand': favourite,
+    }
 
 
 class GarageStore:
@@ -170,8 +199,13 @@ def register_garage(app, login_required):
     @login_required
     def index():
         cars = [CARS[slug] for slug in saved_slugs() if slug in CARS]
-        garage_saved = [{'car': car, 'rank': rank} for rank, car in enumerate(cars, 1)]
-        return render_template('garage/index.html', title='My Garage', garage_saved=garage_saved)
+        garage_saved = []
+        for rank, car in enumerate(cars, 1):
+            guide = REFERENCE_GUIDES.get(car['slug'])
+            garage_saved.append({'car': car, 'rank': rank, 'guide': guide,
+                                 'engine_link': guide or car['engine_layout']})
+        return render_template('garage/index.html', title='My Garage',
+                               garage_saved=garage_saved, garage_stats=_garage_stats(cars))
 
     @garage.post('/garage/add/<car_slug>')
     @login_required

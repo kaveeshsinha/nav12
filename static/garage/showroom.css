@@ -1,0 +1,313 @@
+@font-face {
+  font-family:Inter; src:url("../collection/fonts/inter-latin.woff2") format("woff2");
+  font-weight:100 900; font-display:swap
+}
+body.showroom {
+  --bg:#08090b; --text:#f7f7f8; --line:#ffffff21; --muted:#a5a7b0;
+  --edge:max(5.6vw,(100vw - 1480px)/2); --ease:cubic-bezier(.22,1,.36,1);
+  color-scheme:dark; font-family:Inter,sans-serif; background:var(--bg); line-height:1.3
+}
+.showroom .site-header {
+  min-height:68px; padding:10px var(--edge); background:#090a0dee; border-color:#ffffff10;
+  backdrop-filter:blur(24px) saturate(140%)
+}
+.showroom .logo {font-size:29px; letter-spacing:-2.3px}
+.showroom .site-nav-primary {gap:32px}
+.showroom .site-nav-account {gap:24px}
+.showroom .site-nav-wrap a {color:#cbccd0; font-weight:470}
+.showroom .site-nav-wrap a:hover,.showroom a.nv-garage-link {color:white}
+.showroom .nv-garage-count {font-size:11px; line-height:1; background:#ffffff1c; padding:5px 7px; border-radius:20px}
+.showroom .member-tag,.sr [hidden] {display:none!important}
+.showroom .nav-button {border-radius:24px; font-weight:500; font-size:12px}
+.showroom footer {padding:28px var(--edge); font-weight:500; font-size:9px}
+.sr :is(button,select) {font:inherit; color:inherit; padding:0; border:0; background:none}
+.sr :is(h1,h2,p,dl,dd,ol) {margin:0; padding:0}
+.sr button:disabled {cursor:default}
+.sr button:enabled,.sr a {transition:transform .38s var(--ease),color .25s,background .25s,border-color .25s}
+.sr :is(a,button:not(:disabled)):active {transform:scale(.97)}
+.sr :focus-visible {outline:2px solid #fcfcfc; outline-offset:3px}
+.sr-only,.sr-skip:not(:focus),.sr-defs,.sr-check input {
+  width:1px; height:1px; position:absolute; clip-path:inset(50%); overflow:hidden; white-space:nowrap
+}
+.sr-skip:focus {position:fixed; top:70px; z-index:10; padding:14px; background:black}
+.sr {--tone:#a3afb9; --hue:#68788b}
+[data-model=ferrari-812-superfast] {--tone:#ff6058; --hue:#ea2723}
+[data-model=bugatti-chiron] {--tone:#65c5ff; --hue:#047ee9}
+[data-model=porsche-911-gt3] {--tone:#e0e5ef; --hue:#a0b4cd}
+
+/* The car and its floor reflection use the same photographic silhouette. */
+.sr-stage {scroll-margin-top:68px; position:relative; overflow:hidden; isolation:isolate; background:#08090b; border-bottom:1px solid #ffffff0d}
+.sr-slide {position:relative}
+.sr-content {
+  min-height:clamp(492px,39vw,652px); padding:clamp(42px,4.25vw,76px) var(--edge);
+  display:flex; align-items:center; position:relative
+}
+.sr-light {
+  position:absolute; z-index:-2; inset:0; background:
+    radial-gradient(ellipse 40% 63% at 73% 54%,color-mix(in srgb,var(--hue) 45%,transparent),transparent 97%),
+    radial-gradient(ellipse 27% 45% at 75% 0%,color-mix(in srgb,var(--hue) 12%,transparent),transparent),
+    linear-gradient(110deg,#0c0d10 3%,#0b0b0e 40%,#101015 80%,#0b0c10)
+}
+.sr-light::before {
+  content:""; position:absolute; inset:0 0 41% 26%;
+  background:linear-gradient(117deg, transparent 22%,#ffffff05 35%,#ffffff03 42%,transparent 54%),
+    linear-gradient(60deg, transparent 38%,#ffffff03 58%,transparent 67%),
+    radial-gradient(ellipse 66% 9% at 67% 101%,var(--hue),transparent 88%);
+  mask-image:linear-gradient(90deg,transparent,#000 40%); border-bottom:1px solid color-mix(in srgb,var(--tone) 45%,transparent)
+}
+.sr-light::after {
+  content:""; position:absolute; inset:59% 0 0 0;
+  background:linear-gradient(transparent 35%,#08090b 98%),linear-gradient(90deg,#0c0d10,transparent 54%),
+    radial-gradient(ellipse 46% 110% at 75% -10%,color-mix(in srgb,var(--hue) 42%,#555),transparent 94%),
+    linear-gradient(#1d1d23,#0b0b0d);
+  mask-image:linear-gradient(90deg,transparent 10%,black 54%)
+}
+.sr-scene {
+  position:absolute; width:min(56vw,935px); right:var(--edge); top:49%; transform:translateY(-50%);
+  touch-action:pan-y pinch-zoom; user-select:none; z-index:0
+}
+.sr-model {position:relative; width:100%; aspect-ratio:2.2; isolation:isolate; pointer-events:none}
+.sr-car,.sr-reflection {height:100%; width:100%; display:block; overflow:visible}
+.sr-car {filter:drop-shadow(0 3px 2px #0009)}
+.sr-model::before {
+  content:""; position:absolute; inset:54% -3% -6% 0; z-index:-1;
+  background:radial-gradient(ellipse closest-side,#000 22%,#000e 57%,#0008 77%,transparent);
+  transform:rotate(3deg)
+}
+.sr-model::after {
+  content:""; position:absolute; inset:80% 3% -4% 30%; z-index:-1;
+  background:radial-gradient(ellipse closest-side,#000 4%,#000d 56%,transparent)
+}
+.sr-reflection {
+  position:absolute; z-index:-2; top:167%; left:0; transform:scaleY(-.7); transform-origin:center top;
+  filter:blur(7px); opacity:.34; mask-image:linear-gradient(transparent 53%,black 93%)
+}
+.sr-slide[data-model=ferrari-812-superfast] .sr-car {filter:brightness(1.08) saturate(1.16) drop-shadow(0 3px 3px #000a)}
+[data-model=bugatti-chiron] .sr-car {filter:saturate(1.08) brightness(.92) drop-shadow(0 4px 2px #0009)}
+[data-model=porsche-911-gt3] .sr-car {filter:saturate(.6) brightness(1.11) drop-shadow(0 4px 2px #0009)}
+[data-model=porsche-911-gt3] .sr-model::before {transform:rotate(-4deg)}
+[data-model=porsche-911-gt3] .sr-model::after {left:2%; right:33%}
+.sr-photo {display:block; aspect-ratio:1.76; width:100%; height:auto; object-fit:cover; border-radius:12px}
+.sr-scene .sr-photo,.sr-ghost .sr-photo {mask-image:linear-gradient(90deg,transparent,#000 17% 94%,transparent),linear-gradient(transparent,#000 20% 76%,transparent); mask-composite:intersect}
+
+/* Instruments remain readable while the lighting changes behind the car. */
+.sr-copy {width:44%; z-index:2; position:relative; pointer-events:none}
+.sr-copy :is(a,button) {pointer-events:auto}
+.sr-tag > *,.sr .sr-tag button {
+  display:inline-flex; align-items:center; gap:8px; color:var(--tone); height:32px;
+  font-size:11px; font-weight:590; letter-spacing:.12em; text-transform:uppercase
+}
+.sr .sr-tag button {padding:0 13px; letter-spacing:.02em; font-size:13px; font-weight:540; text-transform:none;
+  border-radius:20px; background:color-mix(in srgb,var(--tone) 9%,transparent); border:1px solid color-mix(in srgb,var(--tone) 28%,transparent)}
+.sr .sr-tag button:hover {background:color-mix(in srgb,var(--tone) 20%,transparent)}
+.sr-tag svg {width:18px;height:18px}
+.sr .sr-marque {font-size:clamp(15px,1.32vw,22px); letter-spacing:.28em; text-transform:uppercase; font-weight:550; color:#e6e6ea; margin:clamp(26px,2.3vw,44px) 0 8px}
+.sr-copy h2,.sr-empty h1 {
+  font-size:clamp(50px,5.05vw,86px); line-height:1; font-weight:610; letter-spacing:-.071em;
+  text-wrap:balance; margin-left:-.046em
+}
+.sr-copy h2.sr-long {font-size:clamp(30px,3.45vw,60px); max-width:9em}
+.sr .sr-engine {font-size:clamp(15px,1.2vw,20px); color:#b7b9bf; line-height:1.45; margin-top:16px; letter-spacing:-.018em; max-width:91%}
+.sr-figures,.sr-insights dl {display:flex; font-variant-numeric:tabular-nums}
+.sr .sr-figures {margin:clamp(28px,2.8vw,48px) 0; gap:clamp(14px,1.7vw,34px)}
+.sr dl:not(.sr-specs)>div {display:flex; flex-direction:column-reverse; gap:6px}
+.sr-figures>div+div {border-left:1px solid #ffffff29; padding-left:clamp(14px,1.7vw,34px)}
+.sr dt {font-size:12px; color:#b0b1b9; letter-spacing:-.01em}
+.sr dd {font-size:clamp(23px,2.06vw,34px); line-height:1.08; letter-spacing:-.053em; font-weight:540; white-space:nowrap}
+.sr dd small {font-size:.48em; letter-spacing:-.015em; font-weight:470; color:#d4d4d8}
+.sr-actions,.sr-tools,.sr-tools form {display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+.sr .sr-pill {
+  display:inline-flex; align-items:center; justify-content:center; gap:10px; font-size:14px; min-height:48px; font-weight:540;
+  padding:0 22px; border-radius:99px; background:#ffffff07; border:1px solid #ffffff40; color:white; letter-spacing:-.01em
+}
+.sr .sr-white {background:white; color:#0e1014; border-color:transparent}
+.sr .sr-pill:hover {background:#ffffff16; border-color:#ffffff70}
+.sr .sr-white:hover {background:#e2e2e8}
+.sr .sr-white svg {transition:transform .4s var(--ease)}
+.sr .sr-white:hover svg {transform:translateX(3px)}
+.sr-pill svg {height:18px; width:18px}
+.sr-pager {position:absolute; z-index:3; display:flex; align-items:center; gap:22px; bottom:6%; right:var(--edge)}
+.sr-pager>span {display:flex; align-items:center; gap:13px; font-variant-numeric:tabular-nums; font-size:13px; color:#a5a5ae}
+.sr-pager b {font-weight:570; color:white}
+.sr-line {width:58px; height:2px; background:#ffffff38}
+.sr-line::before {display:block; content:""; background:white; width:100%; height:100%; transform-origin:left; transform:scaleX(var(--progress,.33)); transition:transform .6s var(--ease)}
+.sr-pager button {
+  width:42px; height:42px; border-radius:50%; border:1px solid #ffffff42; background:#11121644;
+  display:grid; place-items:center
+}
+.sr-pager button:hover {background:#ffffff22}
+.sr-pager svg {width:16px}
+.sr-empty .sr-content {min-height:max(550px,calc(100svh - 147px))}
+.sr-empty .sr-actions {margin-top:36px}
+
+/* Saved cars */
+.sr-collection {margin:0 var(--edge); padding:32px 0 58px; scroll-margin-top:70px}
+.sr-toolbar {display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:20px}
+.sr-toolbar h1,.sr-insights h2 {font-size:clamp(26px,2.22vw,38px); letter-spacing:-.054em; font-weight:580; line-height:1.25}
+.sr-toolbar h1 span {font-size:14px; font-weight:430; color:var(--muted); margin-left:8px; letter-spacing:-.02em; white-space:nowrap}
+.sr-tools {gap:24px}
+#garage-compare {scroll-margin-top:90px}
+.sr-tools .sr-pill,.sr-add {min-height:40px; font-size:13px; gap:8px; border-color:#ffffff26; padding-inline:16px}
+.sr-add {display:inline-flex; align-items:center; padding:0; color:#dddde0; font-weight:500}
+.sr-add svg {width:17px}
+.sr-add:hover {color:white}
+.sr-tools button:disabled {opacity:.55}
+.sr-tools button:enabled,.sr-tools .sr-pair {background:#efeff2; color:#111}
+.sr-tools button:enabled:hover,.sr-tools .sr-pair:hover {background:white}
+.sr-tools [data-count]:empty {display:none}
+.sr .sr-rail {
+  --gap:18px; --columns:3; display:grid; grid-auto-flow:column; gap:var(--gap); align-items:start;
+  grid-auto-columns:calc((100% + var(--gap)) / var(--columns) - var(--gap)); overflow-x:auto;
+  scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:thin; scrollbar-color:#44464c transparent;
+  list-style:none; padding:4px 0 12px
+}
+.sr-card {
+  border-radius:20px; position:relative; scroll-snap-align:start; isolation:isolate;
+  background:linear-gradient(180deg,#17181c,#111215); border:1px solid #ffffff1c;
+  transition:border-color .38s,opacity .3s; overflow:hidden
+}
+.sr-card::before {
+  content:""; position:absolute; inset:0 0 auto; height:235px; z-index:-1; opacity:.65;
+  background:radial-gradient(ellipse 72% 55% at 50% 52%,color-mix(in srgb,var(--hue) 31%,transparent),transparent 95%)
+}
+.sr-card[data-selected] {border-color:color-mix(in srgb,var(--tone) 78%,transparent)}
+.sr-card[data-selected]::before {opacity:1}
+.sr-card:has([data-compare-car]:checked) {box-shadow:inset 0 0 0 1px #eee}
+.sr-card-top,.sr-position,.sr-check,.sr-caption,.sr-card summary,.sr-card form[data-rank] {display:flex; align-items:center; justify-content:space-between}
+.sr-card-top {padding:4px 20px 0 7px; font-size:12px}
+.sr-position {font-size:14px; gap:7px; font-variant-numeric:tabular-nums; font-weight:600; color:#d2d3d8}
+.sr-position span:first-child,.sr-position button[hidden]+span {padding-left:14px}
+.sr-position [data-dream] {display:flex; color:var(--tone)}
+.sr-position svg {width:17px; height:17px}
+.sr-card [data-handle] {touch-action:none; cursor:grab; user-select:none; color:#94949b; width:44px; height:44px; margin-right:-10px; display:grid; place-items:center}
+.sr-card [data-handle]:hover {color:white}
+.sr-rail.is-ranking {scroll-snap-type:none;scroll-behavior:auto;user-select:none}
+.sr-rail .is-dragging {opacity:.45; cursor:grabbing}
+.sr-rail .is-target:not(.is-dragging) {box-shadow:inset 0 0 0 2px white; border-color:white}
+.sr-check {position:relative; gap:8px; cursor:pointer; color:#c5c6cf; min-height:42px; font-weight:490}
+.sr-check input {inset:0; width:100%; height:100%; clip-path:none; margin:0; opacity:0; cursor:pointer}
+.sr-check input+span {border:1px solid #ffffff63; border-radius:5px; display:grid; place-items:center; width:16px; height:16px; color:transparent}
+.sr-check input:checked+span {color:black; background:white}
+.sr-check input:focus-visible+span {outline:2px solid white; outline-offset:4px}
+.sr-check svg {height:14px; width:14px; stroke-width:2.5}
+.sr-card .sr-preview {
+  display:grid; width:100%; aspect-ratio:3.1; place-items:center; overflow:hidden;
+  outline-offset:-4px; padding:0 16%; position:relative
+}
+.sr-preview .sr-model {transition:transform .65s var(--ease)}
+.sr-preview .sr-photo {position:absolute; inset:0; height:100%; width:100%; border-radius:0}
+@media(hover:hover) { .sr-preview:hover .sr-model {transform:scale(1.055)} }
+.sr-caption {padding:20px 22px; gap:12px; align-items:end}
+.sr-caption a span {display:block; color:#b0b1bb; letter-spacing:.16em; font-size:10px; text-transform:uppercase; font-weight:530; margin-bottom:5px}
+.sr-caption strong {display:block; font-weight:570; font-size:clamp(20px,1.58vw,27px); letter-spacing:-.048em}
+.sr-caption a:hover strong {text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px}
+.sr-caption>span {color:var(--muted); font-size:13px; margin-bottom:3px}
+.sr-card details {border-top:1px solid #ffffff15; padding:0 22px; color:#cbccd1; font-size:13px}
+.sr-card summary {min-height:48px; cursor:pointer; list-style:none}
+.sr-card summary::-webkit-details-marker {display:none}
+.sr-card summary svg {width:16px; transition:transform .35s var(--ease)}
+.sr-card details[open] summary svg {transform:rotate(180deg)}
+.sr-specs div {display:flex; gap:12px; justify-content:space-between; padding:9px 0}
+.sr-specs dd {font-size:13px; font-weight:460; text-align:right; line-height:1.45; white-space:normal; letter-spacing:-.01em; max-width:68%}
+.sr-card form[data-rank] {border-top:1px solid #ffffff19; margin-top:10px; padding:15px 0 4px; gap:10px; flex-wrap:wrap}
+.sr-card select,.sr-card form[data-rank] button {background:#26272e; padding:9px 12px; border-radius:10px; color:white; min-height:40px}
+.sr-card select {margin-left:6px}
+.sr-card form[data-remove] button {color:#ff918e; margin-bottom:6px; height:43px}
+.sr-card form button:hover {text-decoration:underline}
+.sr #garage-compare-hint,.sr-notice {font-size:13px; line-height:1.5; color:var(--muted); margin-top:8px; padding-bottom:10px}
+.sr .sr-notice {color:#ffada6}
+.sr-insights {margin-top:44px; border-top:1px solid var(--line); padding-top:40px}
+.sr-insights dl {display:grid; grid-template-columns:repeat(auto-fit,minmax(146px,1fr)); gap:26px; margin-top:26px}
+.sr-insights dd {white-space:normal; overflow-wrap:anywhere; font-size:clamp(24px,2.3vw,40px)}
+.sr-insights dd small {white-space:nowrap}
+
+@media(max-width:1050px) {
+  body.showroom {--edge:4.2vw}
+  .showroom .site-nav-account,.showroom .site-nav-primary {gap:16px}
+  .sr-copy {width:47%}
+  .sr-scene {width:52vw}
+  .sr-actions {gap:9px}
+  .sr-actions .sr-pill {padding-inline:16px; font-size:13px; min-height:44px; gap:7px}
+  .sr .sr-rail {--gap:14px}
+  .sr-caption,.sr-card details {padding-inline:16px}
+  .sr .sr-figures {gap:13px}
+  .sr-figures>div+div {padding-left:13px}
+  .sr-pager {bottom:8%}
+}
+@media(max-width:890px) {
+  .showroom .site-header {gap:10px}
+  .showroom .site-nav-wrap,.showroom .site-nav-account,.showroom .site-nav-primary {gap:12px; font-size:12px}
+  .showroom .nav-button {padding:9px 13px}
+  .sr-toolbar {align-items:start; flex-wrap:wrap}
+  .sr-tools {gap:15px}
+  .sr-tools form {gap:8px}
+  .sr-tools .sr-pill {padding-inline:11px}
+  .sr .sr-rail {--columns:2.25}
+  .sr-copy h2 {font-size:5.3vw}
+  .sr dd {font-size:22px}
+  .sr .sr-engine {font-size:14px}
+  .sr dt {font-size:11px}
+}
+@media(max-width:775px) {
+  body.showroom {--edge:5vw}
+  .showroom .site-header {position:relative; padding:9px var(--edge); gap:6px 10px}
+  .showroom .site-nav-wrap,.showroom .site-nav-account,.showroom .site-nav-primary {display:contents}
+  .showroom .site-header::after {content:""; flex-basis:100%; order:2}
+  .showroom .site-nav-primary a,.showroom .security-nav-link {order:3; font-size:clamp(11px,2.7vw,13px)}
+  .showroom .logo {font-size:25px}
+  .showroom .nv-garage-link {margin-left:auto; font-size:12px; min-height:38px}
+  .showroom .nav-button {font-size:11px}
+  .sr .sr-content {padding:26px var(--edge) 30px; display:grid; min-height:auto}
+  .sr-copy {display:contents}
+  .sr-copy>* {position:relative; z-index:2}
+  .sr-stage {scroll-margin-top:0}
+  .sr-tag {text-align:center; height:32px}
+  .sr .sr-marque {text-align:center; font-size:13px; margin:19px 0 6px}
+  .sr-copy h2,.sr-copy h2.sr-long,.sr-empty h1 {text-align:center; font-size:clamp(39px,10.5vw,60px); max-width:none; margin:0}
+  .sr-copy h2.sr-long {font-size:clamp(31px,8vw,42px)}
+  .sr .sr-engine {text-align:center; margin:10px auto 0; max-width:100%; font-size:14px}
+  .sr-scene {position:relative; width:min(91vw,520px); right:auto; top:auto; transform:none; justify-self:center; margin:24px 0 20px; z-index:0}
+  .sr-scene .sr-photo {aspect-ratio:2.2}
+  .sr-light::before {inset:0 0 46% 0; mask-image:linear-gradient(90deg,transparent,#000 25% 75%,transparent)}
+  .sr-light::after {inset:54% 0 0; mask-image:linear-gradient(transparent,#000 11%); background:radial-gradient(ellipse 82% 47% at 50% 0%,color-mix(in srgb,var(--hue) 33%,#383842),transparent)}
+  .sr-light {background:radial-gradient(ellipse 73% 38% at 50% 52%,color-mix(in srgb,var(--hue) 54%,transparent),transparent)}
+  .sr-stage:has(.sr-pager:not([hidden])) .sr-scene {margin-bottom:84px}
+  .sr .sr-figures {order:2; justify-content:center; gap:5.6vw; margin:8px 0 25px}
+  .sr dl.sr-figures>div {align-items:center}
+  .sr-figures>div+div {padding-left:5.6vw}
+  .sr-figures dd {font-size:clamp(21px,5.7vw,28px)}
+  .sr-actions {order:3; justify-content:center}
+  .sr-pager {bottom:180px; right:50%; transform:translateX(50%)}
+  .sr-pager button {height:38px; width:38px}
+  .sr-pager>span {font-size:12px}
+  .sr-empty .sr-content {padding-block:50px}
+  .sr-empty .sr-scene {margin:40px 0 30px}
+  .sr-empty .sr-actions {margin:8px auto 0}
+  .sr-toolbar {display:grid; grid-template-columns:1fr auto; align-items:center; gap:15px; margin-bottom:14px}
+  .sr-tools {display:contents}
+  .sr-tools form {grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr}
+  .sr-add {justify-self:end}
+  .sr-tools .sr-pill {font-size:12px; min-height:43px; gap:6px; padding-inline:6px}
+  .sr-tools .sr-pill svg {width:16px}
+  .sr-toolbar h1 span {font-size:12px; margin-left:4px}
+  .sr-collection {padding-top:23px; scroll-margin-top:8px}
+  .sr .sr-rail {--columns:1.15; --gap:13px; grid-auto-columns:min(325px,calc((100% + var(--gap))/var(--columns) - var(--gap)))}
+  .sr-insights dl {grid-template-columns:repeat(2,1fr); gap:28px 16px}
+  .sr-insights dd {font-size:26px}
+  .sr .sr-card-top {padding-top:4px}
+}
+@media(max-width:370px) {
+  .showroom .site-header {gap:4px}
+  .showroom .site-nav-primary a,.showroom .security-nav-link {font-size:10.5px}
+  .sr-actions .sr-pill,.sr-tools .sr-pill {font-size:11px; padding-inline:8px; gap:5px}
+  .sr-tools .sr-pill svg {display:none}
+  .sr .sr-figures {gap:4vw}
+  .sr-figures>div+div {padding-left:4vw}
+}
+@media(prefers-reduced-motion:reduce) {
+  .sr *,.sr *::before,.sr *::after {transition:none!important; animation:none!important}
+}
+.sr-outgoing {position:absolute; inset:0; z-index:1; isolation:isolate; pointer-events:none}
+.sr-ghost {position:absolute}
+.sr-stage:has(.sr-pager) .sr-scene {cursor:grab}
+.sr-scene:active {cursor:grabbing}
