@@ -56,9 +56,18 @@ My Garage opens on the member’s #1 car. Swipe the stage, use the arrows, or ch
 
 All 24 cars have individual showroom treatments. Each entry in `catalogue/showrooms.json` pairs a credited photo with its SVG outline, framing, shadow direction, palette and optional light pattern. The outline and crop use the photo’s coordinate system, while light patterns use a 1000 × 400 backdrop. The stage, reflection and ranking card share one image. Only the first car starts at full resolution. Other saved cars start at 480 px and load their larger image when selected. The photography credits at `/collection/credits` identify the adapted photographs and their licences.
 
-The garage derives statistics from saved cars, preserves published top-speed bounds and only names a favourite brand when there is a single leader. Choose 2–4 saved cars to compare their specifications. If both cars in a pair have exact 3D reference models, **Compare engines** opens that pair.
+The garage derives statistics from saved cars, preserves published top-speed bounds and only names a favourite brand when there is a single leader. If both cars in a pair have exact 3D reference models, **Compare engines** opens that pair.
 
-Run `python tests/garage_browser_review.py` with Playwright and Chromium for a browser check against a temporary local garage.
+### The Duel
+
+Select 2–4 saved cars in My Garage and choose **Compare cars**. The Duel (`/garage/compare`) supports all 24 cars. **Edit cars** changes the lineup without changing favourites or rankings. Every request checks that the signed-in member has saved each distinct car.
+
+- **Performance** compares published power, torque, 0–100 km/h time and top speed. Bars scale to the largest figure in each row. A leading `>` denotes a lower bound.
+- **0–100 km/h** lets you start, pause, replay and scrub a timer. Each line shows elapsed time divided by the car’s published time. Unverified times are excluded. The timer makes no assumptions about intermediate speeds or distances.
+- **Engineering** shows the engine position, transmission and driven wheels alongside the illustrated layouts from the brand pages.
+- **Full specs** preserves the reference variants, output notes and source links. All four sections remain readable without JavaScript.
+
+Run `python tests/garage_browser_review.py` and `python tests/duel_browser_review.py` with Playwright and Chromium to check both pages using disposable local accounts. Set `CHROMIUM_PATH` to override the browser executable.
 
 Favourites and ranks are stored in `garage_favourites` in the same database as accounts: Neon PostgreSQL in production, SQLite for local development. Startup creates this additional table automatically using the existing `DATABASE_URL`; no installer or Excel workbook is needed. Existing accounts and password hashes remain intact. Favourites saved by the old local Excel installer are not imported automatically.
 

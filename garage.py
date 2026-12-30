@@ -7,7 +7,7 @@ from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, String, Tab
 from sqlalchemy.exc import SQLAlchemyError
 
 from accounts import StorageUnavailable, metadata, users
-from collection import BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES, SHOWROOMS
+from collection import BRAND_STORIES, BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES, SHOWROOMS
 
 favourites = Table(
     'garage_favourites', metadata,
@@ -37,6 +37,30 @@ def _engine_choice(slug, story):
 
 ENGINE_CHOICES = {slug: _engine_choice(slug, story) for slug, story in ENGINE_STORIES.items()}
 REFERENCE_GUIDES = {story['car']: slug for slug, story in ENGINE_STORIES.items()}
+
+
+DRIVETRAINS = {layout['car']: layout for story in BRAND_STORIES.values()
+               for layout in story['engineering']}
+
+
+def _performance(cars):
+    """Keep the published labels separate from the numbers used for the charts."""
+    metrics = {}
+    for key, label, unit in (('power', 'Power', 'PS'), ('torque', 'Torque', 'Nm'),
+                             ('acceleration', '0–100 km/h', 's'), ('speed', 'Top speed', 'km/h')):
+        readings = []
+        for car in cars:
+            text = str(car[key])
+            if key == 'power':
+                text = f"{car['power']:,}"
+            elif key == 'torque':
+                text = text.split(' Nm', 1)[0]
+            numeric = text.removeprefix('>').replace(',', '')
+            value = float(numeric) if numeric.replace('.', '', 1).isdecimal() else None
+            readings.append(dict(car=car, text=text, value=value))
+        maximum = max((r['value'] for r in readings if r['value'] is not None), default=0)
+        metrics[key] = dict(key=key, label=label, unit=unit, readings=readings, maximum=maximum)
+    return metrics
 
 
 def _garage_stats(cars):
@@ -230,11 +254,23 @@ def register_garage(app, login_required):
     @login_required
     def compare():
         slugs = request.args.getlist('car')
-        owned = set(saved_slugs())
+        saved = saved_slugs()
+        owned = set(saved)
         if (not 2 <= len(slugs) <= 4 or len(set(slugs)) != len(slugs)
                 or any(slug not in owned or slug not in CARS for slug in slugs)):
             abort(400, description='Choose between 2 and 4 different cars from your garage.')
-        return render_template('garage/compare.html', title='Compare saved cars', compare_cars=[CARS[slug] for slug in slugs])
+        cars = [CARS[slug] for slug in slugs]
+        metrics = _performance(cars)
+        pair = None
+        if len(cars) == 2 and all(slug in REFERENCE_GUIDES for slug in slugs):
+            pair = [REFERENCE_GUIDES[slug] for slug in slugs]
+        return render_template(
+            'garage/compare.html', title='The Duel · Compare saved cars', compare_cars=cars,
+            other_cars=[CARS[slug] for slug in saved if slug in CARS and slug not in slugs],
+            showrooms=SHOWROOMS, drivetrains=DRIVETRAINS, guides=REFERENCE_GUIDES,
+            metrics=metrics.values(), sprint=metrics['acceleration'], engine_pair=pair,
+            has_speed_bound=any(str(car['speed']).startswith('>') for car in cars),
+        )
 
     @garage.get('/garage/compare-engines')
     @login_required
