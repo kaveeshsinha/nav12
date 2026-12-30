@@ -1,55 +1,192 @@
 {% extends 'base.html' %}
-{% from 'collection/components.html' import explore_nav with context %}
-{% block body_class %}dashboard-page{% endblock %}
-{% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='collection/collection.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='engine/engine-teaser.css') }}">{% endblock %}
-{% block scripts %}<script defer src="{{ url_for('static', filename='collection/collection.js') }}"></script>{% endblock %}
+{% from 'collection/components.html' import explore_nav, arrow, photo with context %}
+{% from 'garage/studio.html' import studio_defs, model_style, studio_light, render_car with context %}
+{% from 'garage/icons.html' import icon %}
+{% block body_class %}dashboard-page showroom{% endblock %}
+{% block meta_description %}Your dream cars, garage highlights and personal picks from the NaV12 collection.{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/collection.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='garage/showroom.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='lounge.css') }}">
+{% endblock %}
+{% block scripts %}
+<script defer src="{{ url_for('static', filename='collection/collection.js') }}"></script>
+<script defer src="{{ url_for('static', filename='lounge.js') }}"></script>
+{% endblock %}
+
+{% macro stat(label, value, unit='', numeric=true) %}
+  <div><dt>{{ label }}</dt><dd>{% if numeric %}<span data-counter="{{ value }}">{{ '{:,}'.format(value) }}</span>{% else %}{{ value }}{% endif %}{% if unit %} <small>{{ unit }}</small>{% endif %}</dd></div>
+{% endmacro %}
+
 {% block content %}
-<div class="dashboard-layout">
-
-    <div class="dashboard-brands">{{ explore_nav('dashboard') }}</div>
-
-    <section class="dashboard">
-  <p class="eyebrow"><span class="dot"></span> THE GARAGE / MEMBERS AREA</p>
-  <div class="dashboard-heading">
-    <div>
-      <h1>Welcome, <em>{{ session['username'] }}.</em></h1>
-      <p class="muted">Great cars. Better conversations. Make yourself at home.</p>
-    </div>
+{% set first, cars, stats = lounge.first, lounge.cars, lounge.stats %}
+{% set brand = gallery_brands[first.brand].name %}
+{% set total = gallery_cars|length %}
+{% set garage = url_for('garage.index') %}
+{% set collection = url_for('collection.index') %}
+{% set guide = url_for('collection.engine', engine_slug=lounge.guide) %}
+{{ studio_defs(lounge.artwork) }}
+<div class="dl" data-lounge {{ model_style(first.slug) }}>
+  <div class="dl-utility">
+    <h1>{{ 'Welcome back' if cars else 'Welcome' }}, <span>{{ session.username }}.</span></h1>
+    {{ explore_nav('dashboard') }}
   </div>
-  <article class="feature nv-engine-teaser" aria-labelledby="engine-teaser-title">
-    <div class="nv-engine-teaser-copy">
-      <p class="eyebrow"><span class="nv-engine-teaser-index">01 /</span> THE ENGINE STUDY</p>
-      <h2 id="engine-teaser-title">Twelve cylinders.<br>One obsession.</h2>
-      <p>Get closer to the heart of NaV12. Explore the architecture, the breath and the mechanical beauty of a naturally aspirated V12.</p>
-      <div class="nv-engine-teaser-actions">
-        <a class="nv-engine-teaser-primary" href="{{ url_for('engine') }}">Explore the V12 <span aria-hidden="true">↗</span></a>
-        <a class="nv-engine-teaser-secondary collection-link" href="{{ url_for('collection.index') }}">Explore the collection <span aria-hidden="true">→</span></a>
+
+  <section class="dl-hero dashboard-heading" {% if cars %}data-hero="{{ first.slug }}"{% else %}data-empty{% endif %} aria-labelledby="dl-title">
+    {{ studio_light(first.slug) }}
+    <div class="dl-copy">
+      <span class="dl-badge">{{ icon('crown') }} {{ 'Your dream car' if cars else 'Driver’s Lounge' }}</span>
+      {% if cars %}
+        <h2 id="dl-title" {% if first.name|length > 13 %}class="dl-long"{% endif %}>
+          <span>{{ brand }}</span>{{ first.name }}
+        </h2>
+        <p>{{ first.year }} <span>·</span> {{ first.engine }}</p>
+        <dl class="dl-facts">
+          <div><dt>{{ 'Combined power' if first.powertrain == 'Plug-in hybrid' else 'Power' }}</dt><dd>{{ '{:,}'.format(first.power) }} <small>PS</small></dd></div>
+          {% if first.acceleration == 'Not verified' %}
+          <div><dt>Torque</dt><dd>{{ first.torque.split(' Nm')[0] }} <small>Nm</small></dd></div>
+          {% else %}
+          <div><dt>0–100 km/h</dt><dd>{{ first.acceleration }} <small>s</small></dd></div>
+          {% endif %}
+          <div><dt>Top speed</dt><dd>{{ first.speed }} <small>km/h</small></dd></div>
+        </dl>
+      {% else %}
+        <h2 id="dl-title">Your first<br>dream car.</h2>
+        <p>Pick from {{ total }} cars. Save a favourite to put it in the spotlight and make this space yours.</p>
+      {% endif %}
+      <div class="dl-actions">
+        <a class="dl-pill dl-white" href="{{ garage if cars else collection }}">{{ 'Enter My Garage' if cars else 'Find your first car' }} {{ icon('arrow') }}</a>
+        {% if cars %}
+        <a class="dl-pill" href="{{ guide }}">{{ icon('box') }} Explore engine</a>
+        {% else %}
+        <a class="dl-pill" href="#picks">The shortlist {{ icon('down') }}</a>
+        {% endif %}
       </div>
     </div>
-    <figure class="nv-engine-teaser-visual">
-      <a href="{{ url_for('engine') }}" aria-label="Enter the V12 engine study" tabindex="-1">
-        <img src="{{ url_for('static', filename='engine/engine-teaser.webp') }}" width="1200" height="900" alt="NaV12 concept V12 engine with metallic cylinder banks, intake plenums and exhaust headers" decoding="async">
-      </a>
-      <figcaption><span>V12 / NATURALLY ASPIRATED</span><span>AN INTERACTIVE STUDY</span></figcaption>
-    </figure>
-  </article>
-  <section aria-label="Ferrari 812 Superfast specifications">
-    <div class="section-title"><h2>The naturally aspirated V12 / Ferrari 812 Superfast</h2></div>
-    <div class="spec-grid">
-      <div class="spec"><strong>6.5 L</strong><span>6496 cm³ V12</span></div>
-      <div class="spec"><strong>800 PS</strong><span>at 8,500 rpm</span></div>
-      <div class="spec"><strong>2.9 s</strong><span>0–100 km/h</span></div>
-      <div class="spec"><strong>&gt;340</strong><span>Top speed · km/h</span></div>
-    </div>
-    <p class="spec-source">2017 Ferrari 812 Superfast launch figures. Power is engine output in metric horsepower (PS / CV). <a href="https://www.ferrari.com/en-US/corporate/articles/the-ferrari-812-superfast-the-new-extreme-performance-v12-berlinetta" target="_blank" rel="noopener noreferrer">View official specifications ↗</a></p>
+    <a class="sr-scene" href="{{ url_for('collection.car', car_slug=first.slug) }}" aria-label="Explore the {{ brand }} {{ first.name }}">
+      <span aria-hidden="true" class="dl-mark">{{ engine_types[first.engine_layout].code }}</span>
+      {{ render_car(first, eager=true) }}
+    </a>
   </section>
-  <div class="section-title"><h2>The shortlist</h2><span>03 / EDITORIAL PICKS</span></div>
-  <div id="collection" class="car-grid">
-    <article class="car-card"><div class="card-top"><span>01 / PRECISION</span><span>↗</span></div><div class="card-mark">911</div><h3><a href="{{ url_for('collection.brand', brand_slug='porsche') }}">Porsche ↗</a></h3><p>Timeless sports-car design and a relentless fascination with the perfect corner.</p><span class="pill">THE SPORTS CAR ICON</span></article>
-    <article class="car-card"><div class="card-top"><span>02 / PRESENCE</span><span>↗</span></div><div class="card-mark">AMG</div><h3><a href="{{ url_for('collection.brand', brand_slug='mercedes') }}">Mercedes-AMG ↗</a></h3><p>Muscular character, expressive styling, and a passion for performance.</p><span class="pill">PERFORMANCE WITH ATTITUDE</span></article>
-    <article class="car-card"><div class="card-top"><span>03 / EMOTION</span><span>↗</span></div><div class="card-mark">GT</div><h3><a href="{{ url_for('collection.index', character='Grand tourer') }}">The grand tourer ↗</a></h3><p>Long roads, sweeping curves, and the simple pleasure of taking the scenic route.</p><span class="pill">MADE FOR THE JOURNEY</span></article>
-  </div>
-  <p class="editorial-note">An enthusiast's demo collection. Brand names are used for illustrative content; NaV12 is independent.</p>
-    </section>
+
+  <div class="dl-content">
+    {% if cars %}
+      {% set progress = (cars|length / total * 100)|round|int %}
+      <dl class="dl-stats" data-reveal aria-label="Your garage at a glance">
+        {{ stat('Saved cars', cars|length, '/ ' ~ total) }}
+        {% if stats.favourite_brand %}{{ stat('Favourite brand', stats.favourite_brand, numeric=false) }}
+        {% else %}{{ stat('Brands', stats.brands) }}{% endif %}
+        {{ stat('Engine layouts', stats.layouts) }}
+        {{ stat('Highest output', stats.top_power.power, 'PS') }}
+        <div class="dl-completion">
+          <dt>Collection</dt>
+          <dd><span data-counter="{{ progress }}">{{ progress }}</span><small>%</small></dd>
+          <svg aria-hidden="true" viewBox="0 0 50 50"><circle cx="25" cy="25" r="22"/><circle data-ring cx="25" cy="25" r="22" pathLength="100" stroke-dasharray="{{ progress }} 100"/></svg>
+        </div>
+      </dl>
+
+      <section class="dl-podium" aria-labelledby="podium">
+        <header class="dl-head"><h2 id="podium">Dream podium</h2><a href="{{ garage }}#my-cars">Edit rankings {{ icon('arrow') }}</a></header>
+        <ol class="dl-steps" data-reveal>
+        {% for rank in [1,2,3] %}
+          {% set car = cars[rank-1] if rank <= cars|length else none %}
+          <li class="dl-place" {% if car %}{{ model_style(car.slug) }}{% endif %} data-place="{{ rank }}">
+            {% if car %}
+              <a href="{{ url_for('collection.car', car_slug=car.slug) }}">
+                <span class="dl-place-no">{% if rank == 1 %}{{ icon('crown') }}{% endif %} 0{{ rank }}</span>
+                <div class="dl-small-car">{{ render_car(car, thumb=true) }}</div>
+                <span class="dl-marque">{{ gallery_brands[car.brand].name }}</span><h3>{{ car.name }}</h3>
+              </a>
+              {% if rank > 1 %}
+              <form method="post" action="{{ url_for('garage.rank', car_slug=car.slug) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="position" value="1">
+                <input type="hidden" name="next" value="{{ url_for('dashboard') }}">
+                <button class="dl-promote" type="submit" aria-label="Make {{ car.name }} my dream car" title="Make my dream car">{{ icon('crown') }}</button>
+              </form>
+              {% endif %}
+            {% else %}
+              <a class="dl-vacant" href="{{ collection }}"><span class="dl-place-no">0{{ rank }}</span>{{ icon('plus') }} Add a car</a>
+            {% endif %}
+          </li>
+        {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+
+    {% if cars %}
+    <div class="dl-stories" data-reveal>
+      <section class="dl-story dl-duel">
+        <span class="dl-eyebrow">{{ icon('compare') }} Your next duel</span>
+        {% if lounge.duel %}
+          {% set a, b = lounge.duel %}
+          <h2>{{ a.name }} <span>vs</span> {{ b.name }}</h2>
+          <p>{{ lounge.duel_reason }}</p>
+          <div class="dl-rivals" aria-hidden="true">
+          {% for car in lounge.duel %}<div class="dl-small-car" {{ model_style(car.slug) }}>{{ render_car(car, thumb=true) }}</div>{% endfor %}
+          </div>
+          <a class="dl-pill" href="{{ url_for('garage.compare', car=[a.slug,b.slug]) }}">Start The Duel {{ icon('arrow') }}</a>
+        {% else %}
+          <h2>Find a rival for your {{ first.name }}.</h2>
+          <p>Save a second car to compare power, acceleration and the engineering beneath the bodywork.</p>
+          <div class="dl-rivals" aria-hidden="true"><div class="dl-small-car">{{ render_car(first, thumb=true) }}</div><span>{{ icon('plus') }}</span></div>
+          <a class="dl-pill" href="#picks">Choose a rival {{ icon('arrow') }}</a>
+        {% endif %}
+      </section>
+      <section class="dl-story dl-engine" data-engine="{{ lounge.guide }}">
+        <span class="dl-eyebrow">{{ icon('engine') }} Engineering spotlight</span>
+        <h2>{{ engine_types[lounge.guide].name }}</h2>
+        <p>{{ first.name }} · {{ first.engine }}</p>
+        <figure>
+          <img data-poster src="{{ url_for('static',filename='engine/posters/' ~ lounge.guide ~ '.webp') }}" loading="lazy" width="1024" height="720" alt="{{ engine_types[lounge.guide].name }} guide illustration">
+          {% if lounge.engine.car != first.slug %}<figcaption>Illustrated with the {{ gallery_cars[lounge.engine.car].name }}.</figcaption>{% endif %}
+        </figure>
+        <div class="dl-actions">
+          <a class="dl-pill" href="{{ guide }}">Open guide {{ icon('arrow') }}</a>
+          <button type="button" class="dl-explode" data-explode data-src="{{ url_for('static',filename='engine/posters/' ~ lounge.guide ~ '-exploded.webp') }}" aria-pressed="false" hidden>{{ icon('box') }} <span>Exploded view</span></button>
+        </div>
+      </section>
     </div>
-    {% endblock %}
+    {% endif %}
+
+    <section class="dl-recs" id="picks" aria-labelledby="rec-title">
+      <header class="dl-head">
+        <h2 id="rec-title">{{ 'Picked for you' if cars and lounge.recommendations else 'Collection complete' if cars else 'The shortlist' }}</h2>
+        <a href="{{ collection }}">All {{ total }} cars {{ icon('arrow') }}</a>
+      </header>
+      {% if lounge.recommendations %}
+      <div class="dl-grid" data-reveal>
+      {% for car, reason in lounge.recommendations %}
+        <article class="dl-card" {{ model_style(car.slug) }}>
+          <a href="{{ url_for('collection.car', car_slug=car.slug) }}">
+            {{ photo(car, gallery_assets) }}
+            <span class="dl-marque">{{ gallery_brands[car.brand].name }}</span>
+            <h3>{{ car.name }} {{ arrow() }}</h3>
+            <p>{{ reason }}</p>
+          </a>
+          <div class="dl-save"><span>{{ '{:,}'.format(car.power) }} PS{{ ' combined' if car.powertrain == 'Plug-in hybrid' }}</span>{% include 'garage/favourite.html' %}</div>
+        </article>
+      {% endfor %}
+      </div>
+      {% else %}
+        <p>All {{ total }} cars are in your garage. Try a new match in The Duel or rearrange your top three.</p>
+      {% endif %}
+    </section>
+    {% if not cars %}
+      <section class="dl-story dl-intro nv-engine-teaser" data-reveal>
+        <div><span class="dl-eyebrow">{{ icon('engine') }} The engine study</span>
+        <h2>Twelve cylinders.<br>One obsession.</h2>
+        <a class="dl-pill nv-engine-teaser-primary" href="{{ url_for('engine') }}">Explore the V12 {{ icon('arrow') }}</a></div>
+        <img loading="lazy" width="1200" height="900" src="{{ url_for('static', filename='engine/engine-teaser.webp') }}" alt="NaV12 concept engine with metallic cylinder banks and red intake plenums">
+      </section>
+    {% endif %}
+    {% set q = lounge.inspiration %}
+    <figure class="dl-quote" data-reveal>
+      <a class="dl-eyebrow" href="{{ url_for('quotes_page') }}">Quote of the day {{ arrow() }}</a>
+      <blockquote>“{{ q.text }}”</blockquote>
+      <figcaption>{{ q.speaker }}{% if q.year %} · {{ q.year }}{% endif %} <a href="{{ q.source }}" target="_blank" rel="noopener noreferrer">Source {{ arrow() }}</a></figcaption>
+    </figure>
+  </div>
+</div>
+{% endblock %}

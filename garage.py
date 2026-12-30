@@ -8,6 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from accounts import StorageUnavailable, metadata, users
 from collection import BRAND_STORIES, BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES, SHOWROOMS
+from lounge import lounge_picks
 
 favourites = Table(
     'garage_favourites', metadata,
@@ -188,7 +189,20 @@ def register_garage(app, login_required):
                 and session.get('username')
                 and (endpoint == 'dashboard' or endpoint.startswith(('collection.', 'garage.')))):
             slugs = saved_slugs()
-            return {'saved_car_slugs': set(slugs), 'garage_count': len(slugs)}
+            context = {'saved_car_slugs': set(slugs), 'garage_count': len(slugs)}
+            if endpoint == 'dashboard':
+                cars = [CARS[slug] for slug in slugs if slug in CARS]
+                first = cars[0] if cars else CARS['ferrari-812-superfast']
+                guide = REFERENCE_GUIDES.get(first['slug'], first['engine_layout'])
+                picks = lounge_picks(cars)
+                # Only define artwork needed in the hero, podium or suggested duel.
+                artwork = dict.fromkeys(car['slug'] for car in (cars[:3] or [first]))
+                artwork.update(dict.fromkeys(car['slug'] for car in picks['duel']))
+                context.update(showrooms=SHOWROOMS, lounge=dict(
+                    **picks, cars=cars, stats=_garage_stats(cars), first=first,
+                    artwork=list(artwork), guide=guide, engine=ENGINE_STORIES[guide],
+                ))
+            return context
         return {'saved_car_slugs': set(), 'garage_count': 0}
 
     def require_car(car_slug):

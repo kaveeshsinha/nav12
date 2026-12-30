@@ -235,7 +235,7 @@ def login():
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    return render_template('dashboard.html', title='Your garage')
+    return render_template('dashboard.html', title='Driver’s Lounge')
 
 
 @app.get('/engine')
