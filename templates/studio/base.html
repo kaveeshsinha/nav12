@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block body_class %}showroom studio-page{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='garage/showroom.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='studio/studio.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='studio/' ~ (mode or 'time') ~ '.css') }}">
+{% endblock %}
+
+{% macro chooser() -%}
+<details class="st-choose">
+  <summary>
+    <span>{{ 'Change car' if mode else brand.name }}</span>
+    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+  </summary>
+  <div class="st-options">
+    <p>Choose {{ 'a car' if mode else 'a brand' }}</p>
+    {% for slug, make in gallery_brands.items() %}
+      {% if mode %}
+        {% for item in cars_by_brand[slug] %}
+        <a href="{{ url_for(request.endpoint, car_slug=item.slug) }}"{% if item.slug == car.slug %} aria-current="page"{% endif %}>
+          <small>{{ make.name }}</small>{{ item.name }}
+        </a>
+        {% endfor %}
+      {% else %}
+        {% set entries = stories[slug].milestones %}
+        <a href="{{ url_for('collection.time_machine', brand_slug=slug) }}"{% if slug == brand.slug %} aria-current="page"{% endif %}>
+          {{ make.name }} <small>{{ entries[0].year }} – {{ entries[-1].year }}</small>
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</details>
+{%- endmacro %}
+
+{% block content %}
+<div class="studio" style="--tone:{{ palette.tone }};--hue:{{ palette.hue }}">
+  {% block studio %}{% endblock %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='studio/studio.js') }}" defer></script>
+<script src="{{ url_for('static', filename='studio/' ~ (mode or 'time') ~ '.js') }}" defer></script>
+{% endblock %}

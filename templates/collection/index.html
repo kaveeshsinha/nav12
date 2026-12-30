@@ -19,7 +19,7 @@
   <div class="nv-feature-content"><p class="nv-kicker">{{ featured.engine }}</p><h2>{{ featured.name }}<span>{{ featured.strapline }}</span></h2><a class="nv-button" href="{{ url_for('collection.car', car_slug=featured.slug) }}">Discover the {{ featured.name }} <span aria-hidden="true"><svg class="nv-arrow" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span></a></div>
   <div class="nv-feature-note"><strong>{{ '{:,}'.format(featured.power) }} <small>PS</small></strong><span>Combined hybrid output</span></div>
 </section>
-<section class="nv-discovery" aria-labelledby="brands-title"><div><p class="nv-kicker">The marques</p><h2 id="brands-title">Different roads. <br>Shared obsession.</h2><p>Find a familiar favourite.<br>Or meet your next one.</p></div><div class="nv-directory">{{ brand_rows('directory', gallery_brands, cars_by_brand, gallery_assets) }}</div></section>
+<section class="nv-discovery" aria-labelledby="brands-title"><div><p class="nv-kicker">The marques</p><h2 id="brands-title">Different roads. <br>Shared obsession.</h2><p>Find a familiar favourite.<br>Or meet your next one.</p><a class="nv-text-link" href="{{ url_for('collection.time_machine') }}">Enter the Time Machine {{ arrow() }}</a></div><div class="nv-directory">{{ brand_rows('directory', gallery_brands, cars_by_brand, gallery_assets) }}</div></section>
 {% endif %}
 <section id="catalogue" class="nv-catalogue" aria-labelledby="catalogue-title">
 {% if driver_dna %}

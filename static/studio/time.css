@@ -1,0 +1,141 @@
+.studio-page:has(.tm-run) .site-header {position:sticky; top:0}
+.tm-run {--header:68px; position:relative}
+.tm-run.is-ready {height:calc(var(--deck) + var(--distance,0))}
+.tm-run {--deck:clamp(635px,100svh - var(--header),1040px)}
+.tm-deck {background:#090a0d; isolation:isolate}
+.is-ready .tm-deck {position:sticky; top:var(--header); height:var(--deck); display:flex; flex-direction:column}
+.tm-run :is(h1,h2,p,figure) {margin:0}
+.tm-run button,.tm-dialog button {display:flex; justify-content:center; align-items:center; padding:0; border:0; background:none; color:inherit}
+.tm-top {display:flex; align-items:center; padding:0 var(--pad); height:82px; gap:28px; z-index:3; position:relative; flex:none}
+.tm-top h1 {display:flex; align-items:center; gap:12px; margin-right:auto; font-size:21px; letter-spacing:-.05em; font-weight:550}
+.tm-top svg:not(.st-choose svg),.tm-transport svg {fill:none; stroke:currentColor; width:19px; height:19px; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round}
+.tm-top h1 svg:first-child {width:25px; height:25px; color:var(--tone)}
+.tm-top .tm-compare {font-size:13px; font-weight:500; gap:8px; padding:12px 0}
+.tm-top .tm-compare:hover,.tm-today a:hover,.tm-actions a:hover,.tm-era figcaption a:hover {color:var(--light)}
+.tm-top summary {min-width:145px; justify-content:space-between}
+.tm-screen {flex:1; position:relative; isolation:isolate}
+.tm-era {display:flex; position:relative; align-items:center; min-height:480px; isolation:isolate}
+.is-ready .tm-era {position:absolute; inset:0; opacity:0; visibility:hidden; min-height:0; transition:opacity .5s,visibility 0s .5s}
+.tm-run:not(.tm-motion) :is(.tm-era,.tm-era.is-active,.tm-copy,figure img) {transition:none}
+.is-ready .tm-era.is-active {opacity:1; visibility:visible; z-index:1; transition:opacity .56s,visibility 0s}
+.tm-era figure {position:absolute; inset:-82px 0 0 33%; overflow:hidden; z-index:-1}
+.tm-era figure img {display:block; height:100%; width:100%; object-fit:cover; object-position:50% 56%; transition:transform 1.1s var(--ease)}
+.is-ready .tm-era:not(.is-active) figure img {transform:scale(1.05)}
+.tm-era figure::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(90deg,#090a0d 0%,#090a0dc2 5%,#090a0d50 17%,transparent 33%),
+             linear-gradient(0deg,#090a0d 0%,#090a0d91 9%,transparent 29%,transparent 68%,#090a0d73 90%,#090a0df0)
+}
+.tm-era figcaption {position:absolute; bottom:4%; left:20%; right:var(--pad); text-align:right; z-index:1; font-size:11px; line-height:1.5; color:#ededf1; text-shadow:0 1px 4px #000,0 0 7px #000}
+.tm-copy {padding-left:var(--pad); width:calc(var(--pad) + min(33vw,525px)); padding-bottom:10px; transition:transform .65s var(--ease)}
+.tm-motion .tm-era.is-active .tm-copy {transition:transform .65s var(--ease),opacity .33s .16s}
+.is-ready .tm-era:not(.is-active) .tm-copy {transform:translateY(11px); opacity:0; transition:transform .4s,opacity .14s}
+.tm-index {display:flex; gap:13px; align-items:center; text-transform:uppercase; letter-spacing:.14em; font-size:11px; font-weight:650; color:var(--light)}
+.tm-index span {width:38px; height:1px; background:currentColor; opacity:.75}
+.tm-copy h2 {font-size:clamp(29px,min(3.2vw,5svh),53px); line-height:1.01; font-weight:545; letter-spacing:-.055em; text-wrap:balance}
+.tm-copy time {
+  display:block; font-size:clamp(90px,min(11.7vw,18svh),196px); line-height:.97; letter-spacing:-.085em;
+  margin:.08em 0 .13em -.055em; padding-right:.12em; font-weight:570; font-variant-numeric:lining-nums;
+  background:linear-gradient(170deg,#fff 15%,#ffffffeb 49%,#81848d 105%); color:transparent; background-clip:text
+}
+.tm-copy .tm-text {font-size:clamp(14px,1.1vw,18px); line-height:1.58; color:#c6c7ce; letter-spacing:-.012em; margin:20px 0 25px; max-width:42ch; text-wrap:pretty}
+.tm-actions {display:flex; gap:8px 18px; align-items:center; flex-wrap:wrap}
+.tm-actions a {font-size:13px; font-weight:570; padding:8px 0; display:inline-flex; align-items:center; gap:8px}
+.tm-actions span,.tm-today span {color:var(--light)}
+.tm-actions .tm-source {font-size:11px; font-weight:430; color:#b1b1bd}
+.tm-console {display:flex; position:relative; gap:3.5vw; padding:clamp(22px,4svh,58px) var(--pad) clamp(38px,6svh,64px); align-items:center}
+.tm-track {display:flex; flex:1; gap:0; min-width:0}
+.tm-track a {min-width:0; flex:1; display:flex; gap:.9vw; padding:22px 6px 0 0; align-items:center; position:relative; color:#a3a5b0}
+.tm-track a::before,.tm-track a::after {content:""; position:absolute; top:0; background:#38393e; height:1px; width:100%}
+.tm-track a::after {width:7px; height:7px; border-radius:50%; background:#73757e; top:-3px; left:2px; transition:background .32s,box-shadow .32s}
+.tm-track a[aria-current]::after {background:var(--tone); box-shadow:0 0 0 5px color-mix(in srgb,var(--tone) 20%,transparent),0 0 16px var(--hue)}
+.tm-track img {width:clamp(48px,4.9vw,88px); height:auto; aspect-ratio:1.42; object-fit:cover; border-radius:7px; opacity:.55; filter:grayscale(.65); transition:filter .45s,opacity .45s}
+.tm-track :is(a[aria-current],a:hover) img {filter:none; opacity:1}
+.tm-track :is(a[aria-current],a:hover) {color:white}
+.tm-track a[aria-current] img {outline:1.5px solid var(--tone); outline-offset:2px}
+.tm-track a span {display:grid; gap:3px; min-width:0}
+.tm-track b {font-size:clamp(16px,1.25vw,21px); font-weight:590; letter-spacing:-.04em}
+.tm-track small {font-size:11px; color:#bbbcc6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding-right:8px}
+.tm-transport {display:flex; align-items:center; gap:8px}
+.tm-transport button,.tm-dialog button {width:42px; height:42px; border-radius:50%; border:1px solid #ffffff35; transition:background .25s}
+.tm-transport button:disabled {opacity:.35; cursor:default}
+.tm-transport button:hover:not(:disabled),.tm-dialog button:hover {background:#ffffff21}
+.tm-transport button[data-play] {background:white; color:#151517; border-color:transparent; width:48px; height:48px}
+.tm-transport button[data-play]:hover:not(:disabled) {background:var(--light)}
+.tm-transport [data-play] svg {fill:currentColor; stroke:none}
+.tm-transport .is-playing path:first-child,.tm-transport :not(.is-playing) path:nth-child(2) {display:none}
+.tm-hint {position:absolute; bottom:12px; font-size:10px; letter-spacing:.05em; color:#989aa4; width:100%; left:0; text-align:center}
+.tm-today {padding:70px var(--pad); background:linear-gradient(160deg,color-mix(in srgb,var(--tone) 7%,#0e0f12),#0e0f12)}
+.tm-today h2 {font-size:clamp(30px,4vw,58px); letter-spacing:-.055em; font-weight:550; margin:0 0 36px}
+.tm-today div {display:flex; align-items:center; gap:20px; padding:22px 0; border-top:1px solid var(--line)}
+.tm-today h3 {margin:0 auto 0 0; font-weight:510; letter-spacing:-.04em; font-size:clamp(20px,2vw,30px)}
+.tm-today a {font-size:14px; font-weight:500}
+.tm-today>a {display:inline-block; margin-top:25px; color:var(--light)}
+html:has(.tm-dialog[open]) {overflow:hidden}
+.tm-dialog {width:min(92%,1060px); max-height:90svh; border-radius:24px; padding:clamp(16px,3vw,40px); background:#111217; border:1px solid var(--line); color:white}
+.tm-dialog::backdrop {background:#05060ad9; backdrop-filter:blur(15px)}
+.tm-dialog header {display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:22px}
+.tm-dialog h2,.tm-dialog h3 {font-weight:535; letter-spacing:-.04em; margin:0; font-size:clamp(18px,2.2vw,29px)}
+.tm-dialog button {font-size:22px}
+.tm-pair {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:3vw}
+.tm-pair select {font:inherit; font-weight:520; width:100%; border:none; padding:10px; border-radius:8px; background:#202228; color:white}
+.tm-pair img {width:100%; aspect-ratio:1.75; object-fit:cover; border-radius:12px; margin:16px 0}
+.tm-pair h3 {font-size:21px}
+.tm-pair p {color:#c6c7ce; line-height:1.5; font-size:14px}
+.tm-pair a {font-size:11px; color:#aeb0ba}
+.tm-dialog .tm-years {color:var(--light); text-align:center; font-size:14px; margin:22px 0 0}
+@media(max-width:1070px) {
+  .tm-track small {display:none}
+  .tm-copy {width:42vw}
+  .tm-era figure {left:36%}
+  .tm-transport {gap:5px}
+  .tm-track a {flex-direction:column; align-items:start; padding-top:16px}
+  .tm-track img {width:64%}
+  .tm-copy .tm-text {font-size:13px; margin:16px 0}
+}
+@media(max-width:760px) {
+  .tm-run {--deck:clamp(667px,100svh - var(--header),920px)}
+  .tm-top {height:58px; gap:14px}
+  .tm-top h1 {font-size:17px; gap:7px}
+  .tm-top h1 svg:first-child {width:19px; height:19px}
+  .tm-top summary {min-width:0; font-size:12px; padding:10px}
+  .tm-top .tm-compare {width:34px; height:38px}
+  .tm-top .tm-compare span {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+  .tm-era {flex-direction:column; align-items:stretch; margin-bottom:48px}
+  .is-ready .tm-era {margin-bottom:0}
+  .tm-era figure {position:relative; inset:auto; min-height:200px; height:55vw; max-height:42svh}
+  .is-ready .tm-era figure {height:auto; flex:1}
+  .tm-era figure::after {background:linear-gradient(0deg,#090a0d,transparent 30%,transparent 81%,#090a0d)}
+  .tm-era figcaption {font-size:9px; bottom:13%; left:36%}
+  .tm-copy {width:100%; padding:0 var(--pad); position:relative; margin-top:-24px}
+  .tm-index {font-size:10px; gap:9px; text-shadow:0 1px 6px black}
+  .tm-copy h2 {font-size:clamp(22px,6vw,31px); display:flex; align-items:baseline; gap:14px; margin:7px 0 0}
+  .tm-copy time {font-size:clamp(45px,14vw,65px); margin:0; padding:0 .04em 0 0}
+  .tm-copy .tm-text {font-size:clamp(13px,3.5vw,15px); line-height:1.47; margin:12px 0 5px; max-width:none}
+  .tm-actions {gap:4px 12px}
+  .tm-actions a {font-size:12px; gap:4px}
+  .tm-console {flex-direction:column; gap:14px; padding:21px var(--pad) 12px}
+  .tm-track {width:100%}
+  .tm-track a {gap:6px; align-items:center; padding:12px 0 0}
+  .tm-track a::after {left:calc(50% - 3px)}
+  .tm-track img {width:75%; max-width:74px; aspect-ratio:1.7}
+  .tm-track b {font-size:14px}
+  .tm-transport {gap:16px}
+  .tm-transport button,.tm-transport button[data-play] {width:40px; height:40px}
+  .tm-hint {display:none}
+  .tm-today {padding:40px var(--pad)}
+  .tm-today div {flex-wrap:wrap; gap:12px}
+  .tm-today h3 {width:100%}
+  .tm-pair {grid-template-columns:1fr; gap:22px}
+}
+@media(max-width:380px) {
+  .tm-top {gap:5px}
+  .tm-top h1 {font-size:15px}
+  .tm-top summary {font-size:11px; padding:9px 7px}
+  .tm-copy .tm-text {font-size:12.5px}
+  .tm-run {--deck:clamp(693px,100svh - var(--header),840px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .tm-deck * {transition:none!important}
+  .is-ready .tm-era:not(.is-active) .tm-copy {transform:none}
+}

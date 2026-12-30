@@ -1,0 +1,183 @@
+{% from 'studio/vehicle.svg.html' import side with context %}
+{% set shoulder = (layout.width * 174)|round|int %}
+{% set screen = layout.screen %}
+{% set back = 887 if car.body == 'Estate' else (765 if layout.back_seat else (683 if layout.engine > 500 else 730)) %}
+{% set square = car.body in ['Estate', 'Saloon', 'Two-door saloon'] %}
+{% set marque = brand.slug %}
+<section class="wt" data-wind data-view="side" aria-label="Wind Tunnel">
+  <div class="wt-stage">
+    <div class="wt-scene">
+      <canvas aria-hidden="true"></canvas>
+      <svg class="wt-model" viewBox="-275 -104 1550 530" role="img" aria-labelledby="wt-title">
+        <title id="wt-title" data-vehicle="{{ brand.name }} {{ car.name }}">Side profile of the {{ brand.name }} {{ car.name }}</title>
+        <defs>
+          <linearGradient id="wt-paint" x2="0" y2="1">
+            <stop stop-color="var(--tone)"/><stop offset=".065" stop-color="var(--hue)"/>
+            <stop offset=".18" stop-color="#0c111c"/><stop offset=".23" stop-color="var(--tone)"/>
+            <stop offset=".41" stop-color="var(--hue)"/><stop offset=".6" stop-color="#181d27"/>
+            <stop offset=".83" stop-color="#06070b"/><stop offset=".98" stop-color="var(--hue)"/>
+            <stop offset="1" stop-color="#0c0d11"/>
+          </linearGradient>
+          <linearGradient id="wt-deck" x2="0" y2="1">
+            <stop stop-color="#10131a"/><stop offset=".04" stop-color="var(--tone)"/>
+            <stop offset=".12" stop-color="var(--hue)"/><stop offset=".24" stop-color="#1e1d24"/>
+            <stop offset=".36" stop-color="var(--hue)"/><stop offset=".53" stop-color="var(--tone)"/>
+            <stop offset=".54" stop-color="var(--hue)"/><stop offset="1" stop-color="var(--hue)"/>
+          </linearGradient>
+          <linearGradient id="wt-window" x2="1" y2=".28">
+            <stop stop-color="#11151d"/><stop offset=".32" stop-color="#192732"/>
+            <stop offset=".36" stop-color="#2d414f"/><stop offset=".78" stop-color="#080c12"/>
+          </linearGradient>
+          <linearGradient id="wt-alloy" x2="0" y2="1">
+            <stop stop-color="#e7efff"/><stop offset=".29" stop-color="#60666c"/>
+            <stop offset=".6" stop-color="#1b1d24"/><stop offset="1" stop-color="#525963"/>
+          </linearGradient>
+          <linearGradient id="wt-line">
+            <stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".47"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="wt-shadow">
+            <stop stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <g class="wt-side" data-tail="{{ art.tail }}">
+          <path d="M-275 340H1275" stroke="url(#wt-line)" stroke-width="1.6"/>
+          <ellipse cx="500" cy="341" rx="537" ry="19" fill="url(#wt-shadow)"/>
+          {{ side(car,layout,art) }}
+          <g class="wt-wing" transform="translate(915 {{ art.tail - 52 }})">
+            <path d="M-16 60L-4 0H4L-4 60Z" fill="url(#wt-alloy)" stroke="#aaa"/>
+            <path data-blade d="M-51 -1Q-45 -8 56 0Q-31 12 -51 4Z" fill="#151922" stroke="#c5e9ff" stroke-width="2.4"/>
+          </g>
+          <g class="wt-forces" transform="translate(995 {{ art.tail - 49 }})" fill="#fff">
+            <path data-drag d="" fill="none" stroke="#fff" stroke-width="4"/>
+            <path data-down d="" fill="none" stroke="#fff" stroke-width="4"/>
+            <circle r="6"/>
+            <g class="wt-label" font-size="19" font-weight="560" stroke="#10141c" stroke-width="7" paint-order="stroke">
+              <text x="0" y="-14">Drag</text>
+              <text x="16" y="48">Downforce</text>
+            </g>
+          </g>
+        </g>
+        <g class="wt-overhead" data-shoulder="{{ shoulder }}" transform="translate(0 179) scale(1 {{ shoulder / 174 }})">
+          {# Reflect the body about its longitudinal centre line. The glass follows the actual cabin position. #}
+          {% for sign in [1,-1] %}
+          <g transform="scale(1 {{ sign }})">
+            <path data-outline d="M40 0 Q44 -114 83 -141 C122 -174 {{ layout.front }} -181 {{ screen }} -159
+              C{{ screen + 160 }} -145 {{ layout.rear - 161 }} -145 {{ layout.rear - 65 }} -166
+              Q{{ layout.rear + 30 }} -185 916 -156 Q960 -148 960 0"
+              fill="url(#wt-deck)" stroke="var(--tone)" stroke-width="2"/>
+            <path d="M74 -48 Q105 -94 167 -106 L{{ screen + 24 }} -96 L{{ screen }} -88 Q135 -98 74 -48" fill="#05090d" fill-opacity=".55"/>
+            <path d="M53 -18Q58 -82 96 -101M177 -141L{{ screen+38 }} -128" stroke="#ffe0d4" opacity=".58" stroke-width="2.5" fill="none"/>
+            <path d="M157 -48L{{ screen-12 }} -61L{{ screen-23 }} -51Z" fill="#131721" opacity=".64"/>
+            <path d="M{{ screen + 80 }} -148Q{{ screen + 208 }} -133 {{ back - 24 }} -153" stroke="#08090f" stroke-width="2.5" fill="none"/>
+            <path d="M{{ back-69 }} -145h-42" stroke="#89909b" stroke-width="4" stroke-linecap="round"/>
+            {% if marque in ['porsche','bentley','jaguar'] %}
+            <ellipse cx="107" cy="-121" rx="31" ry="22" transform="rotate(-25 107 -121)" fill="#091520" stroke="#d4f4ff" stroke-width="4"/>
+            <ellipse cx="103" cy="-118" rx="17" ry="12" fill="url(#wt-alloy)"/>
+            {% else %}
+            <path d="M68 -88 Q85 -153 177 -147 L125 -117Z" fill="#0c1520" stroke="#8a989f"/>
+            <path d="M76 -99 Q94 -141 163 -142 L132 -138" fill="none" stroke="#daf6ff" stroke-width="5"/>
+            {% endif %}
+            <path d="M{{ screen + 40 }} -141l-5 -31q12 -24 27 8v21" fill="var(--hue)" stroke="var(--tone)" stroke-width="2"/>
+            <path d="M{{ screen }} 0 Q{{ screen }} -104 {{ screen+64 }} -128 L{{ back-124 }} -125
+              Q{{ back }} -124 {{ back }} 0" fill="url(#wt-window)" stroke="#56626c" stroke-width="2"/>
+            <path d="M{{ screen + 14 }} -46 Q{{ screen + 25 }} -114 {{ screen + 96 }} -115 H{{ back - 95 }}" fill="none" stroke="#bfd5df" stroke-opacity=".4" stroke-width="3"/>
+            <path d="M{{ screen + 44 }} -125 Q{{ screen + 130 }} -93 {{ screen + 130 }} 0H{{ back - 116 }}
+              Q{{ back - 113 }} -82 {{ back - 72 }} -121 L{{ back - 139 }} -90 H{{ screen + 136 }}Z"
+              fill="url(#wt-deck)" stroke="var(--tone)" stroke-width="2"/>
+            {% if layout.back_seat %}
+            <path d="M{{ screen + 176 }} -91l49 -36" stroke="#10121a" stroke-width="12"/>
+            {% endif %}
+            <path d="M{{ screen + 136 }} -95H{{ back - 125 }}" stroke="#07090c" stroke-width="6"/>
+            {% if layout.engine > 500 %}
+            {% for i in range(6) %}
+            <path d="M{{ back + 24 + i * 26 }} -86l9 82h-15l-4 -82Z" fill="#080a0f" stroke="#606775"/>
+            {% endfor %}
+            {% else %}
+            <path d="M{{ back + 4 }} -102Q{{ back + 21 }} -91 {{ back + 22 }} -11L{{ back + 16 }} -85Z" fill="#070b11"/>
+            <path d="M925 -114Q943 -53 942 0" fill="none" stroke="#171720" stroke-width="4"/>
+            {% endif %}
+            <path d="M934 -142 Q952 -108 953 -27" fill="none" stroke="#ff2d38" stroke-width="8"/>
+            <path d="M932 -139 Q944 -103 949 -28" stroke="#ffd4d1" stroke-width="2" fill="none"/>
+          </g>
+          {% endfor %}
+          <g class="wt-wing">
+            <path d="M867 -165H953V165H867Q892 0 867 -165" fill="#171b23" stroke="#c5e9ff" stroke-width="2"/>
+            <path d="M882 -165Q907 0 882 165M951 -165V165" stroke="url(#wt-alloy)" stroke-width="6" fill="none"/>
+          </g>
+        </g>
+        <g class="wt-rear" transform="translate(500 340) scale({{ layout.width }} {{ (340-art.top) / 264 }})">
+          <ellipse cy="2" rx="289" ry="18" fill="url(#wt-shadow)"/>
+          <path d="M-182 -159L-133 -245Q-112 -268 0 -264Q112 -268 133 -245L182 -159Z"
+                fill="url(#wt-window)" stroke="var(--tone)" stroke-width="8"/>
+          {% if square %}<path d="M-114 -221H114M-120 -209H120M-125 -197H125" stroke="#80838b" opacity=".45" stroke-width="1.8"/>{% endif %}
+          <path d="M-121 -240Q-10 -259 115 -240L39 -176H-149" fill="#ccdbe7" opacity=".085"/>
+          {% for sign in [1,-1] %}
+          <g transform="scale({{ sign }} 1)">
+            <rect x="123" y="-143" width="75" height="143" rx="12" fill="#07080a" stroke="#33363b" stroke-width="2"/>
+            {% for i in range(5) %}<path d="M{{ 135+i*12 }} -68v63" stroke="#202228" stroke-width="5"/>{% endfor %}
+            <path d="M161 -163l30 -30q49 -12 35 9l-47 25" fill="url(#wt-paint)" stroke="var(--tone)" stroke-width="2"/>
+          </g>
+          {% endfor %}
+          <path d="M-211 -134Q-212 -183 -154 -178Q0 -157 154 -178Q212 -183 211 -134
+            L202 -55Q182 -21 0 -22Q-182 -21 -202 -55Z" fill="url(#wt-paint)" stroke="var(--tone)" stroke-width="2"/>
+          <path d="M-204 -146Q0 -132 204 -146L189 -98H-189Z" fill="#05070a"/>
+          {% for sign in [1,-1] %}
+          <g transform="scale({{ sign }} 1)">
+            {% if marque in ['ferrari', 'bentley', 'lotus'] %}
+            {% for x in [128,169] %}<ellipse cx="{{ x }}" cy="-123" rx="17" ry="{{ 13 if marque=='bentley' else 17 }}" fill="#32060b" stroke="#ff424c" stroke-width="6"/>{% endfor %}
+            {% elif marque == 'lamborghini' %}
+            <path d="M185 -138L138 -120L185 -105M138 -120H45" stroke="#ff3442" stroke-width="8" fill="none"/>
+            {% elif marque in ['porsche','bugatti','aston-martin'] %}
+            <path d="M0 -123Q134 -117 187 -132L166 -116" stroke="#ff3340" stroke-width="7" fill="none"/>
+            {% else %}
+            <path d="M61 -127Q131 -128 186 -137L177 -113H112L101 -124" stroke="#ff3747" stroke-width="6" fill="none"/>
+            {% endif %}
+            <path d="M0 -66L155 -82L176 -52L89 -26H0" fill="#060708" stroke="#3f444b" stroke-width="2"/>
+            <ellipse cx="134" cy="-59" rx="22" ry="15" fill="#020305" stroke="url(#wt-alloy)" stroke-width="5"/>
+            {% for i in range(3) %}<path d="M{{ 22+i*28 }} -62l4 36" stroke="url(#wt-alloy)" stroke-width="6"/>{% endfor %}
+          </g>
+          {% endfor %}
+          <path d="M-180 -163Q0 -137 180 -163" fill="none" stroke="#fff" opacity=".6" stroke-width="2"/>
+          <rect x="-37" y="-98" width="74" height="26" rx="3" fill="#11151a" stroke="#8e96a1"/>
+          <text y="-80" text-anchor="middle" font-size="16" font-weight="650" letter-spacing="2" fill="#e1e6ed">{{ car.year }}</text>
+          <g class="wt-wing">
+            <path d="M-99 -168L-110 -217M99 -168L110 -217" stroke="url(#wt-alloy)" stroke-width="9"/>
+            <path d="M-232 -231Q0 -216 232 -231V-213Q0 -203 -232 -213Z" stroke="#c5e9ff" stroke-width="2" fill="#12161c"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="wt-bar">
+      <div class="wt-speed"><output for="wind-speed" id="wind-output">120</output> <span>km/h</span></div>
+      <div class="wt-switch" role="group" aria-label="Camera angle">
+        {% for view in ['side', 'overhead', 'rear'] %}
+        <button type="button" data-wind-view="{{ view }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ view|capitalize }}</button>
+        {% endfor %}
+      </div>
+      <button class="wt-play" type="button" data-wind-pause aria-label="Pause airflow">
+        <svg aria-hidden="true" viewBox="0 0 20 20"><path class="wt-pause" d="M5 4h3v12H5zm7 0h3v12h-3z"/><path class="wt-run" d="M6 3l11 7-11 7z"/></svg>
+      </button>
+    </div>
+    <div class="wt-key" aria-hidden="true"><span>Airflow</span><span>Wake</span></div>
+  </div>
+  <div class="wt-controls">
+    <label for="wind-speed">Wind speed</label>
+    <div class="wt-range">
+      <input type="range" id="wind-speed" min="0" max="320" step="10" value="120" aria-valuetext="120 kilometres per hour">
+      <div aria-hidden="true"><span>0</span><span>80</span><span>160</span><span>240</span><span>320</span></div>
+    </div>
+    <span id="wt-wing-label">Test wing</span>
+    <div class="wt-switch" role="group" aria-labelledby="wt-wing-label">
+      {% for angle in [0,10,20] %}
+      <button type="button" data-wing="{{ angle }}" aria-pressed="{{ 'true' if not angle else 'false' }}">{{ (angle|string ~ '°') if angle else 'Off' }}</button>
+      {% endfor %}
+    </div>
+  </div>
+  <noscript>Enable JavaScript to run the airflow illustration and change views.</noscript>
+  <div class="wt-guide">
+    <div><strong data-wt-heading>Over the roof</strong><p data-wt-description>Air sweeps up the windscreen and separates at the tail, leaving a swirling wake.</p></div>
+    <div><strong data-wt-load>Drag and downforce</strong><p data-wt-wing>Fit a test wing to turn air upwards. The reaction pushes the rear down and adds drag.</p></div>
+  </div>
+  <p class="wt-note">Illustrative airflow and experimental wing. These sketches don’t predict vehicle performance or represent factory settings.</p>
+</section>

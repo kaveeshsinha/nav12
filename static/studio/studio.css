@@ -1,0 +1,59 @@
+.studio {--pad: max(5vw,(100vw - 1320px)/2); --light:color-mix(in srgb,var(--tone),white 26%)}
+.studio [hidden] {display:none!important}
+.studio :focus-visible {outline:2px solid white; outline-offset:3px}
+.st-lab {margin:auto; width:min(90%,1320px)}
+.st-bar {position:relative; z-index:5; display:flex; align-items:center; gap:24px; padding:26px 0}
+.st-name {margin-right:auto}
+.st-name a {font-size:11px; font-weight:600; letter-spacing:.07em; color:var(--light); text-transform:uppercase}
+.st-name a span {margin:0 4px}
+.st-name h1 {font-size:clamp(28px,3.1vw,48px); font-weight:560; letter-spacing:-.055em; margin:5px 0 0; line-height:1}
+.st-switch {background:#191a1e; padding:4px; border-radius:32px; gap:0}
+.st-switch a,.st-choose summary {
+  display:flex; align-items:center; justify-content:center; gap:9px; font-size:13px; font-weight:540;
+  padding:13px 19px; border-radius:24px; transition:background .25s,color .25s; white-space:nowrap
+}
+.st-switch a {color:#c0c2cc}
+.st-switch a:hover,.st-choose summary:hover,.st-choose[open] summary {background:#ffffff12; color:white}
+.st-switch a[aria-current] {background:#f6f6f8; color:#111114}
+.st-switch svg {width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round}
+.st-choose {position:relative}
+.st-choose summary {cursor:pointer; list-style:none; border:1px solid #ffffff3d; background:#101115cb}
+.st-choose summary::-webkit-details-marker {display:none}
+.st-choose summary svg {transition:transform .3s var(--ease)}
+.st-choose[open] summary svg {transform:rotate(180deg)}
+.st-options {
+  position:absolute; z-index:10; top:calc(100% + 10px); right:0; display:grid; grid-template-columns:1fr 1fr;
+  width:min(530px,90vw); max-height:min(58svh,550px); overflow-y:auto; overscroll-behavior:contain;
+  padding:12px; border:1px solid var(--line); border-radius:22px; background:#16171afc; box-shadow:0 22px 65px #000b
+}
+.st-options p {margin:9px 12px 14px; grid-column:1/-1; color:#adb0bb; font-size:12px}
+.st-options a {display:flex; flex-direction:column; justify-content:center; gap:3px; padding:11px 12px; font-size:14px; font-weight:550; letter-spacing:-.015em; border-radius:12px}
+.st-options a[aria-current] {color:var(--light); background:color-mix(in srgb,var(--tone) 12%,transparent)}
+.st-options a:hover {background:#ffffff10}
+.st-options small {color:#b9bbc2; font-size:11px; font-weight:430; letter-spacing:0}
+.st-more {display:flex; justify-content:center; flex-wrap:wrap; gap:15px 32px; margin:32px 0 50px; font-size:13px; color:#cccdd3}
+.st-more span {color:var(--light); margin-left:5px}
+.st-more a:hover,.st-name a:hover {color:white}
+@media(max-width:990px) {
+  .st-bar {gap:12px}
+  .st-switch a,.st-choose summary {padding:11px 14px; font-size:12px}
+}
+@media(max-width:800px) {
+  .st-bar {flex-wrap:wrap; padding:18px 0 14px}
+  .st-name {flex:1}
+  .st-name a {font-size:10px}
+  .st-name h1 {font-size:clamp(21px,5.8vw,30px)}
+  .st-switch {order:3; width:100%}
+  .st-switch a {flex:1; padding:10px 5px; gap:6px}
+  .st-options {max-height:54svh; padding:8px}
+  .st-options a {padding:11px 8px; font-size:13px}
+  .st-choose summary {gap:6px; padding:11px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .studio :is(a,button,summary,summary svg) {transition:none}
+}
+@media(max-width:440px) {
+  .st-name a {letter-spacing:.025em; font-size:9px}
+  .st-name a span {margin:0}
+  .st-name a span:last-child {display:none}
+}

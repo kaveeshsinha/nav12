@@ -371,3 +371,13 @@ html:has(.sf-viewer[open]) {overflow: hidden}
     }
   }
 }
+.sf-studio {
+  display:flex; flex-wrap:wrap; justify-content:center; gap:8px 4vw; padding:24px 0;
+  border-bottom:1px solid var(--nv-line); font-size:14px; font-weight:500
+}
+.sf-studio a {display:inline-flex; align-items:center; gap:6px; padding:10px 0}
+.sf-studio a:hover {color:var(--accent)}
+@media (max-width:600px) {
+  .sf-studio {font-size:13px; gap:0 16px; padding:12px 0}
+  .sf-studio a:first-child {width:100%; justify-content:center}
+}

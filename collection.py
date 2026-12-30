@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 
-from model_layouts import LAYOUTS
+from model_layouts import LAYOUTS, STUDIO_LAYOUTS
 
 CATALOGUE_DIR = Path(__file__).resolve().parent / 'catalogue'
 DATA = json.loads((CATALOGUE_DIR / 'vehicles.json').read_text())
@@ -45,6 +45,12 @@ GUIDES_BY_CAR = {slug: [] for slug in CARS}
 for guide_slug, models in BY_ENGINE.items():
     for model in models:
         GUIDES_BY_CAR[model['slug']].append(guide_slug)
+
+
+def milestone_year(car):
+    """A launch milestone can precede the model year (e.g. Emira Turbo SE)."""
+    return next(item['year'] for item in BRAND_STORIES[car['brand']]['milestones']
+                if item['model'] == car['name'])
 
 
 def related_guides(slug):
@@ -139,6 +145,43 @@ def register_collection(app, login_required=None):
                                characters=sorted({c['character'] for c in CARS.values()}),
                                featured=CARS['lamborghini-revuelto'])
 
+    @catalogue.get('/time-machine')
+    @catalogue.get('/time-machine/<brand_slug>')
+    def time_machine(brand_slug='ferrari'):
+        if brand_slug not in BRAND_STORIES:
+            abort(404)
+        brand = BRANDS[brand_slug]
+        cars = BY_BRAND[brand_slug]
+        return render_template('studio/time.html', title=brand['name'] + ' · Time Machine',
+                               brand=brand, story=BRAND_STORIES[brand_slug], stories=BRAND_STORIES,
+                               models={car['name']: car for car in cars}, cars=cars,
+                               jump_year=milestone_year(cars[0]),
+                               palette=SHOWROOMS[cars[0]['slug']])
+
+    def studio(car_slug, mode, label):
+        from vehicle_art import vehicle_art
+
+        car = CARS.get(car_slug)
+        if car is None:
+            abort(404)
+        brand = BRANDS[car['brand']]
+        heritage = BRAND_STORIES[car['brand']]
+        engineering = next(item for item in heritage['engineering'] if item['car'] == car_slug)
+        layout = STUDIO_LAYOUTS[car_slug]
+        return render_template('studio/lab.html', title=f"{brand['name']} {car['name']} · {label}",
+                               mode=mode, label=label, car=car, brand=brand, palette=SHOWROOMS[car_slug],
+                               layout=layout, art=vehicle_art(car, layout), story=MODEL_STORIES.get(car_slug),
+                               engineering=engineering, year=milestone_year(car),
+                               cylinders=CYLINDERS[car['engine_layout']])
+
+    @catalogue.get('/cars/<car_slug>/wind-tunnel')
+    def wind_tunnel(car_slug):
+        return studio(car_slug, 'wind', 'Wind Tunnel')
+
+    @catalogue.get('/cars/<car_slug>/x-ray')
+    def xray(car_slug):
+        return studio(car_slug, 'xray', 'X-Ray Mode')
+
     @catalogue.get('/engines')
     def engines():
         return render_template('collection/engines.html', title='Engine types', stories=ENGINE_STORIES,
@@ -174,7 +217,7 @@ def register_collection(app, login_required=None):
         story = MODEL_STORIES.get(car_slug)
         template = FEATURE_TEMPLATES.get(car_slug, 'collection/model.html' if story else 'collection/car.html')
         return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
-                               story=story, layout=LAYOUTS.get(car_slug),
+                               story=story, layout=LAYOUTS.get(car_slug), milestone_year=milestone_year(car),
                                car=car, brand=BRANDS[car['brand']], related=recommendations(car),
                                guides=[ENGINES[key] for key in GUIDES_BY_CAR[car_slug]])
 

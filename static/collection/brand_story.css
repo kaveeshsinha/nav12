@@ -497,3 +497,4 @@ body.marque {
   .marque #gallery-content *, .marque #gallery-content *::after { transition: none; animation: none; }
   .marque a:hover .nv-arrow, .ms-angle:hover .nv-photo img { transform: none; }
 }
+.ms-era .ms-time {margin-right:22px}

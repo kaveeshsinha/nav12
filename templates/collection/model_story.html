@@ -92,6 +92,11 @@
         </div>
         {% endfor %}
       </dl>
+      <nav class="sf-studio" aria-label="Interactive studies">
+        <a href="{{ url_for('collection.time_machine', brand_slug=brand.slug, _anchor='year-' ~ milestone_year) }}">{{ brand.name }} Time Machine {{ arrow() }}</a>
+        <a href="{{ url_for('collection.wind_tunnel', car_slug=car.slug) }}">Wind Tunnel {{ arrow() }}</a>
+        <a href="{{ url_for('collection.xray', car_slug=car.slug) }}">X-Ray Mode {{ arrow() }}</a>
+      </nav>
       {% if match %}{% include 'collection/driver_match.html' %}{% endif %}
     </section>
     {% block chapters %}{% endblock %}
