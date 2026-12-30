@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+{% from 'garage/icons.html' import icon %}
+{% from 'garage/studio.html' import studio_defs, model_style, render_car, studio_light with context %}
+{% block body_class %}showroom drive-page{% endblock %}
+{% block meta_description %}Choose your road, engine and driving style. Find your driver identity and three matches from the NaV12 collection.{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='garage/showroom.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='drive/drive.css') }}">
+{% endblock %}
+{% block scripts %}<script defer src="{{ url_for('static', filename='drive/drive.js') }}"></script>{% endblock %}
+
+{% macro wordmark() %}
+<span class="fd-mark">
+  <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <circle cx="14" cy="14" r="12"/><path d="m20 8-4.2 7.8L8 20l4.2-7.8L20 8Z" fill="currentColor"/><path d="m14 2v3m0 18v3M2 14h3m18 0h3"/>
+  </svg>Find your drive
+</span>
+{% endmacro %}
+
+{% macro visual(key, value) %}
+  {% if key == 'style' %}
+    {% set slug = silhouettes[value] %}
+    <div class="fd-showcase" {{ model_style(slug) }}>{{ render_car(gallery_cars[slug], thumb=true) }}</div>
+  {% elif key == 'engine' %}
+    <img class="fd-engine" alt="" loading="lazy" width="1024" height="720" src="{{ url_for('static', filename='engine/posters/' ~ posters[value] ~ '.webp') }}">
+  {% elif key == 'priority' %}
+    <img class="fd-photo" alt="" loading="lazy" src="{{ url_for('static', filename=gallery_assets[details[value]].file ~ '-960.webp') }}">
+  {% else %}
+    <img class="fd-photo" alt="" width="624" height="624" loading="{{ 'eager' if key == 'road' else 'lazy' }}" src="{{ url_for('static', filename='drive/' ~ value ~ '.webp') }}">
+  {% endif %}
+{% endmacro %}
+
+{% macro quiz() %}
+{{ studio_defs(silhouettes.values()) }}
+<form class="fd-quiz" data-quiz method="get" action="{{ url_for('collection.find_your_drive') }}">
+  <h1>{{ wordmark() }}</h1>
+  {% if invalid %}<p role="alert">Choose one answer for each question. Your valid choices are still selected.</p>{% endif %}
+  {% for name, values in options.items() %}
+    <fieldset class="fd-step" data-step="{{ name }}">
+      <legend class="sr-only">{{ prompts[name] }}</legend>
+      <div class="fd-heading" tabindex="-1" role="heading" aria-level="2" aria-label="Question {{ loop.index }} of 5. {{ prompts[name] }}">{{ prompts[name] }}</div>
+      <div class="fd-cards">
+        {% for value in values %}
+        <label class="fd-card" for="pick-{{ value }}" data-choice="{{ value }}">
+          <input class="sr-only" type="radio" id="pick-{{ value }}" name="{{ name }}" value="{{ value }}" required {% if answers.get(name) == value %}checked{% endif %}>
+          <span class="fd-art" aria-hidden="true">{{ visual(name, value) }}</span>
+          <span class="fd-check" aria-hidden="true">{{ icon('check') }}</span>
+          <span class="fd-caption"><strong>{{ choices[value][0] }}</strong><span>{{ choices[value][1] }}</span></span>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <div class="fd-controls">
+    <button type="button" class="fd-link" data-back hidden>{{ icon('prev') }} Back</button>
+    <div class="fd-progress" data-progress hidden>
+      <span data-position>01</span>
+      <div aria-hidden="true">{% for name in options %}<i></i>{% endfor %}</div>
+      <span>05</span>
+    </div>
+    <button type="button" class="fd-pill fd-continue" data-next hidden>Next {{ icon('arrow') }}</button>
+    <button class="fd-pill fd-continue" data-submit type="submit">Reveal my matches {{ icon('arrow') }}</button>
+  </div>
+  <p class="fd-note">Five questions <b>·</b> {{ gallery_cars|length }} cars <b>·</b> Three matches</p>
+</form>
+{% endmacro %}
+
+{% macro result_view() %}
+{% set winner = result.matches[0] %}
+{% set car = winner.car %}
+{% set slugs = result.matches|map(attribute='car.slug')|list %}
+{{ studio_defs(slugs) }}
+<div class="fd-results" {{ model_style(car.slug) }} data-winner="{{ car.slug }}">
+  <div class="fd-bar">
+    {{ wordmark() }}
+    <nav aria-label="Quiz controls">
+      <a class="fd-link" data-edit href="{{ url_for('collection.find_your_drive', edit=1, **answers) }}">Edit answers</a>
+      <a class="fd-link" data-retake href="{{ url_for('collection.find_your_drive') }}">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 .8 6M4 4v6h6"/></svg> Retake
+      </a>
+    </nav>
+  </div>
+  <section class="fd-stage" aria-labelledby="match-title">
+    {{ studio_light(car.slug) }}
+    <div class="fd-copy">
+      <div class="fd-badge">
+        <div class="fd-dial">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="37"/>
+            <circle cx="40" cy="40" r="37" pathLength="100" stroke-dasharray="{{ winner.score }} 100" data-ring/>
+          </svg>
+          <span><span data-score>{{ winner.score }}</span><small>%</small></span>
+        </div>
+        <div><span class="fd-tag">Your top match</span><a href="#identity" data-identity>{{ result.identity }} {{ icon('down') }}</a></div>
+      </div>
+      <h1 id="match-title" {% if car.name|length > 13 %}class="fd-long"{% endif %}><span>{{ gallery_brands[car.brand].name }}</span>{{ car.name }}</h1>
+      <p class="fd-reason">{{ winner.reason }}</p>
+      <dl class="fd-specs">
+        <div><dt>{{ 'Combined power' if car.powertrain == 'Plug-in hybrid' else 'Power' }}</dt><dd>{{ '{:,}'.format(car.power) }} <small>PS</small></dd></div>
+        {% if car.acceleration == 'Not verified' %}
+        <div><dt>Torque</dt><dd>{{ car.torque.split(' Nm')[0] }} <small>Nm</small></dd></div>
+        {% else %}
+        <div><dt>0–100 km/h</dt><dd>{{ car.acceleration }} <small>s</small></dd></div>
+        {% endif %}
+        <div><dt>Top speed</dt><dd>{{ car.speed }} <small>km/h</small></dd></div>
+      </dl>
+      <div class="fd-actions">
+        <a class="fd-pill" href="{{ url_for('collection.car', car_slug=car.slug) }}">Explore car {{ icon('arrow') }}</a>
+        <a class="fd-pill fd-secondary" href="{{ url_for('collection.engine', engine_slug=guide) }}">{{ icon('engine') }} Engine guide</a>
+      </div>
+    </div>
+    <a class="sr-scene" href="{{ url_for('collection.car', car_slug=car.slug) }}" aria-label="Discover the {{ gallery_brands[car.brand].name }} {{ car.name }}">
+      <span class="fd-halo" aria-hidden="true"></span>
+      {{ render_car(car, eager=true) }}
+    </a>
+  </section>
+  <div class="fd-body">
+    <section id="identity" class="fd-identity" data-appear>
+      <div>
+        <span class="fd-tag">Your driver identity</span>
+        <h2>{{ result.identity }}</h2>
+        <p>{{ result.description }}</p>
+      </div>
+      <div class="fd-answers">
+        <span class="fd-tag">Your five choices</span>
+        <ul>{% for value in answers.values() %}<li>{{ choices[value][0] }}</li>{% endfor %}</ul>
+      </div>
+    </section>
+    <section class="fd-other" data-appear>
+      <h2>Two more to explore</h2>
+      <div class="fd-pair">
+        {% for match in result.matches[1:] %}
+          {% set alt = match.car %}
+          <a class="fd-runner" {{ model_style(alt.slug) }} href="{{ url_for('collection.car', car_slug=alt.slug) }}">
+            <div class="fd-rank"><span>0{{ loop.index + 1 }}</span><strong>{{ match.score }}% match</strong></div>
+            <div class="fd-mini">{{ render_car(alt, thumb=true) }}</div>
+            <span class="fd-tag">{{ gallery_brands[alt.brand].name }}</span>
+            <h3>{{ alt.name }} {{ icon('arrow') }}</h3>
+            <p>{{ match.reason }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+    <details class="fd-method">
+      <summary>How do my scores work? {{ icon('plus') }}</summary>
+      <p>Each percentage measures how closely a car fits your choices. We weigh your priority and engine at {{ weights.priority }}% each, your road and dream drive at {{ weights.road }}% each, and styling at {{ weights.style }}%. Engine scores use catalogue specifications. The other ratings reflect our editorial judgement.</p>
+      <p>Your driver identity comes from the traits shared by your answers. Change a choice to see which cars move up the list.</p>
+    </details>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+<div class="fd">
+  {% if result %}{{ result_view() }}{% else %}{{ quiz() }}{% endif %}
+</div>
+{% endblock %}

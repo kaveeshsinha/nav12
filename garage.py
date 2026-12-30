@@ -7,7 +7,8 @@ from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, String, Tab
 from sqlalchemy.exc import SQLAlchemyError
 
 from accounts import StorageUnavailable, metadata, users
-from collection import BRAND_STORIES, BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES, SHOWROOMS
+from collection import (BRAND_STORIES, BRANDS, CARS, CYLINDERS, ENGINES, ENGINE_STORIES,
+                        REFERENCE_GUIDES, SHOWROOMS)
 from lounge import lounge_picks
 
 favourites = Table(
@@ -37,7 +38,6 @@ def _engine_choice(slug, story):
 
 
 ENGINE_CHOICES = {slug: _engine_choice(slug, story) for slug, story in ENGINE_STORIES.items()}
-REFERENCE_GUIDES = {story['car']: slug for slug, story in ENGINE_STORIES.items()}
 
 
 DRIVETRAINS = {layout['car']: layout for story in BRAND_STORIES.values()

@@ -8,6 +8,16 @@ Anyone can search and filter the car collection (`/collection`), browse brand an
 
 The collection covers 24 cars from 12 marques. Each model links to its matching engine guides and offers three recommendations with a reason for each choice. The suggestions use engine layout, marque, driving character, body style and induction. The 14 guides use the same selectors as the catalogue filters, and link to other guides that share cars.
 
+## Find your drive
+
+Start the public quiz at `/find-your-drive` from the homepage or collection. Pick a road, a priority, an engine preference, a style and a dream drive. The result shows one of six driver identities and three ranked matches with reasons, model links and a guide to the winning engine. **Edit answers** keeps your choices. **Retake** starts fresh.
+
+Engine and priority each contribute 25% of the score, road and dream drive each contribute 20%, and style contributes 10%. Engine fit uses the car’s induction and powertrain, including hybrid assistance. Other ratings come from the editorial profiles in `drive_match.py`. The percentages express how closely a car fits the choices. Ties use engine fit, then priority, then the car slug. Driver identities use a separate vote across the five answers.
+
+Answers travel in the result URL, so a shared link includes your selections. The quiz stores nothing in your garage or profile. Anonymous visits use no database connection and set no session cookie. The form and results work without JavaScript. The interactive version shows one question at a time and honours reduced motion.
+
+The unit suite checks all 1,024 answer combinations, including a winning path for every car. Run `python tests/drive_browser_review.py` with Playwright and Chromium for the keyboard, desktop, phone and no-script journeys. Set `CHROMIUM_PATH` to override the executable.
+
 ## Interactive engine guides
 
 All 14 guides at `/engines` have their own reference car and 3D model. Try the Ferrari 812 Superfast at `/engines/na-v12`, the Porsche 911 GT3 at `/engines/flat-six` and the Bugatti Chiron at `/engines/w16`. The three air and boost guides illustrate one specific engine each. Their matching car lists cover all the layouts that use that intake system.

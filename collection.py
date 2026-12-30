@@ -11,6 +11,7 @@ DATA = json.loads((CATALOGUE_DIR / 'vehicles.json').read_text())
 ASSETS = json.loads((CATALOGUE_DIR / 'assets.json').read_text())
 BRAND_STORIES = json.loads((CATALOGUE_DIR / 'brand_stories.json').read_text())
 ENGINE_STORIES = json.loads((CATALOGUE_DIR / 'engine_stories.json').read_text())
+REFERENCE_GUIDES = {story['car']: slug for slug, story in ENGINE_STORIES.items()}
 CYLINDERS = {'inline-four': 4, 'inline-six': 6, 'flat-six': 6, 'v6': 6, 'v8': 8,
              'v10': 10, 'v12': 12, 'w12': 12, 'w16': 16}
 ENGINES = {engine['slug']: engine for engine in json.loads((CATALOGUE_DIR / 'engines.json').read_text())}
@@ -93,7 +94,10 @@ def recommendations(car):
 
 def register_collection(app, login_required=None):
     """Register public pages, accepting the old decorator argument for compatibility."""
+    from drive import find_your_drive
+
     catalogue = Blueprint('collection', __name__)
+    catalogue.add_url_rule('/find-your-drive', view_func=find_your_drive)
 
     @app.context_processor
     def collection_context():
