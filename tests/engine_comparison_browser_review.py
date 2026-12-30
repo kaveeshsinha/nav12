@@ -68,6 +68,48 @@ def check_cycle(page):
     assert phases(720) == phases(0)
 
 
+def check_picker(page):
+    """Change the model without losing the view or running beyond the shared range."""
+    left = page.locator('[data-pick=left]')
+    right = page.locator('[data-pick=right]')
+    picker = page.get_by_role('dialog')
+    rate = page.locator('[data-rate]')
+    rpm = page.locator('#ec-rpm')
+    mode = page.locator('[data-view=cutaway]')
+    mode.click()
+    rpm.press('End')
+    left.click()
+    expect(picker.locator('[data-choice]')).to_have_count(14)
+    expect(picker.locator('[data-choice="flat-six"]')).to_be_disabled()
+    page.keyboard.press('Escape')
+    expect(left).to_be_focused()
+    left.click()
+    picker.locator('[data-choice="na-v12"]').click()
+    expect(left).to_contain_text('812 Superfast')
+    expect(mode).to_have_attribute('aria-pressed', 'true')
+    expect(rpm).to_have_attribute('max', '8400')
+    expect(rpm).to_have_value('6700')
+    expect(rate).to_have_text(['670', '335'])
+    expect(page.locator('[data-banks="na-v12"] i')).to_have_count(12)
+    right.click()
+    picker.locator('[data-choice="twin-turbo-v12"]').click()
+    expect(page.locator('.ec-side h2')).to_have_text(['V12', 'V12'])
+    expect(page.locator('[data-difference]')).to_contain_text('same number')
+    expect(rpm).to_have_value('6500')
+    expect(rate).to_have_text(['650', '650'])
+    expect(page.locator('canvas:visible')).to_have_count(2)
+    assert page.url.endswith('?left=na-v12&right=twin-turbo-v12')
+    page.get_by_role('button', name='Swap engines').click()
+    expect(right).to_contain_text('812 Superfast')
+    page.go_back()
+    expect(left).to_contain_text('812 Superfast')
+    page.go_forward()
+    expect(left).to_contain_text('Vanquish')
+    expect(page.locator('canvas:visible')).to_have_count(2)
+    page.locator('[data-view=exploded]').click()
+    expect(page.locator('.ec-plans a').last).to_have_attribute('href', '/engines/na-v12')
+
+
 def check_fallback(page):
     page.set_viewport_size({'width': 375, 'height': 800})
     page.add_init_script('HTMLCanvasElement.prototype.getContext = () => null')
@@ -85,6 +127,40 @@ def check_fallback(page):
             image.evaluate('image => image.decode()')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     check_cycle(page)
+
+
+def check_guide_history(page, base):
+    page.goto(base + '/engines/v10')
+    page.get_by_role('link', name='Compare this engine').click()
+    page.wait_for_url(base + '/garage/compare-engines?left=v10')
+    for side, slug in [('left', 'w12'), ('right', 'turbocharged')]:
+        page.locator(f'[data-pick="{side}"]').click()
+        page.locator(f'[data-choice="{slug}"]').click()
+    page.locator('[data-view=exploded]').click()
+    for slug in ('w12', 'turbocharged'):
+        image = page.locator(f'[data-engine="{slug}"] [data-still]')
+        expect(image).to_have_attribute('src', f'/static/engine/posters/{slug}-exploded.webp')
+        image.evaluate('image => image.decode()')
+    page.reload()
+    expect(page.locator('[data-pick=left]')).to_be_visible()
+    page.go_back()
+    expect(page.locator('[data-engine]').last).to_have_attribute('data-engine', 'flat-six')
+    page.go_back()
+    expect(page.locator('[data-engine]').first).to_have_attribute('data-engine', 'v10')
+    assert page.url.endswith('?left=v10')
+
+
+def check_native_selector(browser, base, state):
+    context = browser.new_context(java_script_enabled=False, storage_state=state)
+    page = context.new_page()
+    page.goto(base + '/garage/compare-engines')
+    page.get_by_label('Left engine').select_option('inline-four')
+    page.get_by_label('Right engine').select_option('v8')
+    page.get_by_role('button', name='Compare', exact=True).click()
+    page.wait_for_url(base + '/garage/compare-engines?left=inline-four&right=v8')
+    expect(page.locator('[data-still]:visible')).to_have_count(2)
+    expect(page.locator('[data-rate]')).to_have_text(['100', '200'])
+    context.close()
 
 
 def run():
@@ -118,7 +194,11 @@ def run():
             page.locator('[data-view="exploded"]').click()
             expect(page.locator('canvas:visible')).to_have_count(2)
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            check_picker(page)
+            page.goto(base + '/garage/compare-engines')
             check_fallback(page)
+            check_guide_history(page, base)
+            check_native_selector(browser, base, page.context.storage_state())
             assert not errors, errors
             browser.close()
     finally:
@@ -126,7 +206,7 @@ def run():
         server.server_close()
         thread.join(timeout=5)
         app.extensions['accounts'].close()
-    print('Engine comparison passed on desktop, mobile and without WebGL.')
+    print('Engine comparison passed on desktop, mobile, without WebGL and without JavaScript.')
 
 
 if __name__ == '__main__':

@@ -2,7 +2,7 @@
 
 Run from the repository root with Playwright, Chromium and WebGL 2 available.
 Provide specific slugs on the command line to refresh a subset. Use --comparison
-for the W16 and flat-six cutaway and exploded views only.
+to render cutaway and exploded views instead of assembled thumbnails.
 """
 import argparse
 import base64
@@ -16,7 +16,6 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1] / 'static' / 'engine'
-COMPARISON_ENGINES = ('w16', 'flat-six')
 
 
 def render(url, requested, comparison):
@@ -48,7 +47,7 @@ def render(url, requested, comparison):
                 return poster;
             };
         }""")
-        slugs = COMPARISON_ENGINES if comparison else page.evaluate('window.slugs')
+        slugs = page.evaluate('window.slugs')
         views = ('cutaway', 'exploded') if comparison else ('assembled',)
         targets = requested or slugs
         if any(slug not in slugs for slug in targets):

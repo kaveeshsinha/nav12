@@ -1,3 +1,4 @@
+import { installPicker } from './comparison-picker.js';
 import { guideSpec } from './guide-spec.js';
 import { crankpins } from './guide-mechanism.js';
 
@@ -23,8 +24,10 @@ let view = 'assembled';
 let frame = 0, previous = 0;
 let inView = false, stageVisible = false;
 
-function cylinderMap(spec) {
-  const plan = find('[data-banks="' + spec.slug + '"]');
+function cylinderMap(spec, plan) {
+  plan.replaceChildren();
+  plan.dataset.banks = spec.slug;
+  plan.dataset.layout = spec.layout;
   const bores = crankpins(spec).flatMap(pin => pin.bores);
   const lamps = [];
   for (const row of spec.rows) {
@@ -48,19 +51,81 @@ function cylinderMap(spec) {
   };
 }
 
-const engines = [...root.querySelectorAll('[data-engine]')].map(panel => {
-  const spec = guideSpec(panel.dataset.engine);
-  const image = panel.querySelector('[data-still]');
-  const canvas = panel.querySelector('canvas');
-  const rate = panel.querySelector('[data-rate]');
-  const update = cylinderMap(spec);
+const cards = new Map([...root.querySelectorAll('[data-choice]')].map(card => [card.dataset.choice, card]));
+const plans = root.querySelectorAll('.ec-plans article');
+const engines = [...root.querySelectorAll('[data-engine]')].map((panel, i) => {
   const pulse = panel.querySelector('.ec-rate path').cloneNode();
   pulse.classList.add('ec-trace');
   panel.querySelector('.ec-rate svg').append(pulse);
-  image.dataset.assembled = image.getAttribute('src');
-  const description = panel.querySelector('.ec-car').textContent.trim() + ' engine';
-  return {image, canvas, rate, pulse, update, spec, description, scene: null};
+  return {
+    panel, pulse, plan: plans[i], scene: null,
+    image: panel.querySelector('[data-still]'), canvas: panel.querySelector('canvas'),
+    rate: panel.querySelector('[data-rate]'),
+  };
 });
+
+// One pulse per power stroke in an average crank revolution.
+function trace(count) {
+  const half = 192 / count;
+  return 'M0 20' + ('h' + (half - 6) + 'l2-4 2 6 2-19 3 33 2-19 2 3h' + (half - 7)).repeat(count / 2);
+}
+
+function populate(engine, slug) {
+  const {panel, canvas, image, plan} = engine;
+  const card = cards.get(slug);
+  const {name, induction, pitch, guideUrl} = card.dataset;
+  const car = card.querySelector('[data-car]').textContent;
+  const spec = guideSpec(slug);
+  engine.spec = spec;
+  engine.car = car;
+  engine.limit = Number(card.dataset.rpm);
+  engine.update = cylinderMap(spec, plan.querySelector('.ec-map'));
+  panel.dataset.engine = slug;
+  panel.style.setProperty('--tone', spec.accent);
+  panel.style.setProperty('--halo', spec.alloy);
+  const pick = panel.querySelector('[data-pick]');
+  pick.querySelector('span').textContent = car;
+  pick.setAttribute('aria-label', 'Choose ' + pick.dataset.pick + ' engine, currently ' + car);
+  panel.querySelector('h2').textContent = name;
+  panel.querySelector('p').textContent = induction;
+  for (const path of panel.querySelectorAll('.ec-rate path')) path.setAttribute('d', trace(spec.count));
+  const poster = card.querySelector('img').getAttribute('src');
+  image.dataset.assembled = poster;
+  for (const mode of ['cutaway', 'exploded']) image.dataset[mode] = poster.replace(/\.webp$/, '-' + mode + '.webp');
+  canvas.setAttribute('aria-label', car + ' engine. Drag or use the arrow keys to rotate. Home restores the view.');
+  plan.querySelector('h3 [data-layout]').textContent = name;
+  plan.querySelector('[data-turn]').textContent = spec.count / 2;
+  plan.querySelector('p').textContent = pitch;
+  const guide = plan.querySelector('a');
+  guide.href = guideUrl;
+  guide.querySelector('span').textContent = car;
+}
+
+function pairDetails() {
+  const [more, fewer] = [...engines].sort((a, b) => b.spec.count - a.spec.count);
+  const ratio = more.spec.count / fewer.spec.count;
+  find('[data-difference]').textContent = ratio === 1 ?
+    'At the same RPM, both engines deliver the same number of power strokes per second.' :
+    'At the same RPM, the ' + more.car + ' delivers ' + Number(ratio.toFixed(2)) +
+      ' times as many power strokes as the ' + fewer.car + '.';
+
+  // Stay within the reference range shared by both guides.
+  const maximum = Math.min(...engines.map(engine => engine.limit));
+  rpm.max = maximum;
+  const marks = find('.ec-marks');
+  marks.replaceChildren();
+  const mark = (value, label) => {
+    const tick = document.createElement('span');
+    tick.style.left = ((value - rpm.min) / (maximum - rpm.min) * 100) + '%';
+    tick.textContent = label;
+    marks.append(tick);
+  };
+  mark(Number(rpm.min), rpm.min);
+  for (let n = 2000; n <= maximum - 900; n += 1000) mark(n, n / 1000 + 'k');
+  mark(maximum, maximum.toLocaleString('en-US'));
+  throttle();
+  updateCycle();
+}
 
 function fill(control) {
   const progress = (control.valueAsNumber - control.min) / (control.max - control.min);
@@ -75,8 +140,8 @@ function throttle() {
     rate.textContent = average.format(value * spec.count / 120);
     return rate.textContent;
   });
-  rpm.setAttribute('aria-valuetext', speed.textContent + ' RPM. Power strokes per second, W16 ' +
-    rates[0] + ', flat-six ' + rates[1] + '.');
+  rpm.setAttribute('aria-valuetext', speed.textContent + ' RPM. Power strokes per second, ' +
+    engines.map((engine, i) => engine.car + ' ' + rates[i]).join(', ') + '.');
 }
 
 function updateCycle() {
@@ -143,7 +208,7 @@ function showImage(engine) {
   const {image, canvas} = engine;
   canvas.hidden = true;
   image.src = image.dataset[view];
-  image.alt = engine.description + ', ' + view;
+  image.alt = engine.car + ' engine, ' + view;
   image.hidden = false;
 }
 
@@ -193,6 +258,7 @@ function gestures(engine) {
 
 // Use the same representation on both sides if either graphics context fails.
 function fallback() {
+  buildScene = null;
   for (const engine of engines) {
     engine.scene?.dispose();
     engine.scene = null;
@@ -202,23 +268,60 @@ function fallback() {
   hint.textContent = 'Static views. Follow the cylinder cycle below.';
 }
 
+let buildScene;
+function mount(engine) {
+  const {canvas, image} = engine;
+  engine.scene = buildScene(canvas, engine.context, engine.spec);
+  canvas.hidden = false;
+  engine.scene.resize();
+  engine.scene.select(view);
+  engine.scene.draw(turns, 0, true);
+  image.hidden = true;
+}
+
+function changePair(pair) {
+  const oldSpeed = rpm.valueAsNumber;
+  const changed = engines.filter((engine, i) => engine.spec.slug !== pair[i]);
+  // Retain the two canvases and their listeners across every selection.
+  engines.forEach((engine, i) => {
+    if (changed.includes(engine)) {
+      engine.scene?.dispose();
+      engine.scene = null;
+      populate(engine, pair[i]);
+    }
+  });
+  pairDetails();
+  try {
+    for (const engine of changed) {
+      if (buildScene) mount(engine);
+      else showImage(engine);
+      if (!reduced.matches) engine.panel.querySelector('.ec-space').animate(
+        [{opacity: .3, transform: 'scale(.94)'}, {opacity: 1, transform: 'none'}],
+        {duration: 550, easing: 'cubic-bezier(.22,1,.36,1)'});
+    }
+  } catch {
+    fallback();
+  }
+  if (linked) select(view);
+  const message = engines.map(engine => engine.car).join(' and ');
+  find('[data-status]').textContent = 'Comparing ' + message +
+    (rpm.valueAsNumber < oldSpeed ? '. Speed limited to ' + rpm.max + ' RPM.' : '.');
+  sync();
+}
+
 async function studio() {
-  const contexts = engines.map(({canvas}) => canvas.getContext('webgl2', {
-    alpha: true, antialias: true, powerPreference: 'low-power',
-  }));
-  if (!contexts.every(Boolean)) return fallback();
+  for (const engine of engines) {
+    engine.context = engine.canvas.getContext('webgl2', {
+      alpha: true, antialias: true, powerPreference: 'low-power',
+    });
+    if (!engine.context) return fallback();
+  }
   const {createScene} = await import('./guide-scene.js');
-  for (const [index, engine] of engines.entries()) {
-    const {canvas, spec, image} = engine;
-    const scene = createScene(canvas, contexts[index], spec);
-    engine.scene = scene;
-    canvas.hidden = false;
-    scene.resize();
-    scene.select(view);
-    scene.draw(turns, 0, true);
-    image.hidden = true;
+  buildScene = createScene;
+  for (const engine of engines) {
+    mount(engine);
     gestures(engine);
-    canvas.addEventListener('webglcontextlost', fallback, {once: true});
+    engine.canvas.addEventListener('webglcontextlost', fallback, {once: true});
   }
   const resize = new ResizeObserver(() => {
     for (const engine of engines) engine.scene?.resize();
@@ -269,7 +372,8 @@ window.addEventListener('pagehide', event => {
   }
 });
 for (const selector of ['.ec-modes', '.ec-console', '.ec-note', '.ec-cycle']) find(selector).hidden = false;
-throttle();
-updateCycle();
+for (const engine of engines) populate(engine, engine.panel.dataset.engine);
+pairDetails();
+installPicker(root, engines.map(engine => engine.spec.slug), changePair);
 run(playing);
 studio().catch(fallback);

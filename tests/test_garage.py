@@ -3,15 +3,18 @@ import os
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
+from itertools import permutations
 from pathlib import Path
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateTable
 
 from accounts import AccountStore, StorageUnavailable
-from collection import CARS, MODEL_STORIES
+from collection import CARS, ENGINES, ENGINE_STORIES, MODEL_STORIES
 from garage import GarageStore, favourites
 
 
@@ -25,6 +28,47 @@ with patch.dict(os.environ, {
     'DATABASE_URL': 'sqlite:///' + str(Path(_bootstrap_storage.name) / 'bootstrap.sqlite3'),
 }):
     from app import app as _app
+
+
+class ComparisonMarkup(HTMLParser):
+    """Read the server-rendered engine panels, native form and return links."""
+
+    def __init__(self, response):
+        super().__init__()
+        self.panels = []
+        self.rpm_limit = None
+        self.options = {}
+        self.fields = {}
+        self.links = []
+        self.form = self.selection_form = self.side = None
+        self.feed(response.get_data(as_text=True))
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == 'article' and 'data-engine' in attrs:
+            self.panels.append(attrs['data-engine'])
+        elif tag == 'input' and attrs.get('id') == 'ec-rpm':
+            self.rpm_limit = int(attrs['max'])
+        elif tag == 'form':
+            self.form = attrs
+        elif tag == 'select' and attrs.get('name') in ('left', 'right'):
+            self.side = attrs['name']
+            self.options[self.side] = []
+            self.selection_form = self.form
+        elif tag == 'option' and self.side:
+            self.options[self.side].append(attrs['value'])
+            if 'selected' in attrs:
+                self.fields[self.side] = attrs['value']
+        elif tag == 'input' and attrs.get('type') == 'hidden':
+            self.fields[attrs['name']] = attrs['value']
+        elif tag == 'a' and 'href' in attrs:
+            self.links.append(attrs['href'])
+
+    def handle_endtag(self, tag):
+        if tag == 'select':
+            self.side = None
+        elif tag == 'form':
+            self.form = None
 
 
 class GarageTests(unittest.TestCase):
@@ -183,13 +227,69 @@ class GarageTests(unittest.TestCase):
 
     def test_engine_guides_link_to_comparison_or_login_with_return_path(self):
         guest = self.app.test_client()
-        for route in ('/engines/w16', '/engines/flat-six'):
+        path = '/garage/compare-engines'
+        links = {'/engines': path}
+        links.update({f'/engines/{slug}': f'{path}?left={slug}' for slug in ENGINES})
+        for route, target in links.items():
             with self.subTest(route=route):
                 public = guest.get(route)
-                self.assertIn(b'href="/login?next=/garage/compare-engines"', public.data)
+                self.assertEqual(public.status_code, 200)
                 self.assertNotIn('Set-Cookie', public.headers)
-                self.assertIn(b'href="/garage/compare-engines"', self.client.get(route).data)
-        self.assertNotIn(b'/garage/compare-engines', self.client.get('/engines/v10').data)
+                urls = map(urlsplit, ComparisonMarkup(public).links)
+                login_targets = [parse_qs(url.query).get('next') for url in urls if url.path == '/login']
+                self.assertIn([target], login_targets)
+                self.assertIn(target, ComparisonMarkup(self.client.get(route)).links)
+
+    def test_every_engine_pair_in_both_orders_and_native_selector(self):
+        path = '/garage/compare-engines'
+        default = ComparisonMarkup(self.client.get(path))
+        self.assertEqual(default.panels, ['w16', 'flat-six'])
+        self.assertIsNotNone(default.selection_form)
+        self.assertEqual(default.selection_form.get('method', 'get').lower(), 'get')
+        action = default.selection_form.get('action') or path
+        self.assertEqual(action, path)
+        for side in ('left', 'right'):
+            self.assertCountEqual(default.options[side], ENGINES)
+        for left, right in permutations(ENGINES, 2):
+            with self.subTest(left=left, right=right):
+                query = {'left': left, 'right': right}
+                response = self.client.get(action, query_string=query)
+                self.assertEqual(response.status_code, 200)
+                page = ComparisonMarkup(response)
+                self.assertEqual(page.panels, [left, right])
+                self.assertEqual({side: page.fields[side] for side in query}, query)
+                self.assertEqual(page.rpm_limit, min(ENGINE_STORIES[s]['rpm'] for s in (left, right)))
+        self.assertEqual(self.store.list_slugs('GarageAlice'), [])
+
+    def test_engine_comparison_defaults_and_invalid_selections(self):
+        path = '/garage/compare-engines'
+        for query, pair in [
+            ('left=v6', ['v6', 'flat-six']), ('right=v10', ['w16', 'v10']),
+            ('left=flat-six', ['flat-six', 'w16']), ('right=w16', ['flat-six', 'w16']),
+        ]:
+            with self.subTest(query=query):
+                self.assertEqual(ComparisonMarkup(self.client.get(path + '?' + query)).panels, pair)
+        for query in ('left=', 'right=', 'left=unknown', 'right=unknown', 'left=v8&right=v8',
+                      'left=v6&left=v8', 'right=v6&right=v8', 'left=v8&left=v8'):
+            with self.subTest(query=query):
+                self.assertEqual(self.client.get(path + '?' + query).status_code, 400)
+
+    def test_signing_in_restores_both_selected_engines(self):
+        guest = self.app.test_client()
+        target = '/garage/compare-engines?left=na-v12&right=supercharged'
+        gate = guest.get(target)
+        self.assertEqual(gate.status_code, 302)
+        self.assertEqual(urlsplit(gate.location).path, '/login')
+        login = ComparisonMarkup(guest.get(gate.location))
+        self.assertEqual(login.fields['next'], target)
+        signup = next(link for link in login.links if urlsplit(link).path == '/signup')
+        self.assertEqual(ComparisonMarkup(guest.get(signup)).fields['next'], target)
+        response = guest.post('/login', data={
+            **login.fields, 'username': 'GarageAlice', 'password': 'Alice-test-password',
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, target)
+        self.assertEqual(ComparisonMarkup(guest.get(response.location)).panels, ['na-v12', 'supercharged'])
 
     def test_compare_distinguishes_emira_variants_and_hybrid_outputs(self):
         slugs = ('lotus-emira-v6-se', 'lotus-emira-turbo-se', 'ferrari-296-gtb', 'audi-rs6-avant')
