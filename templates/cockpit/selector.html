@@ -1,0 +1,47 @@
+{% macro step(model, direction) -%}
+  {% set name = gallery_brands[model.brand].name ~ ' ' ~ model.name %}
+  <a class="cp-step" href="{{ url_for('collection.cockpit', car_slug=model.slug) }}"
+     title="{{ name }}" aria-label="{{ direction }} car, {{ name }}">
+    <svg class="cp-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="{{ 'M15 5l-7 7 7 7' if direction == 'Previous' else 'M9 5l7 7-7 7' }}"/>
+    </svg>
+  </a>
+{%- endmacro %}
+<nav class="cp-switch" aria-label="Switch cockpit">
+  {{ step(previous_car, 'Previous') }}
+  <button type="button" data-picker aria-haspopup="dialog" aria-controls="cp-cars">
+    <img width="48" height="36" src="{{ url_for('static', filename=gallery_assets[car.images[0]].file ~ '-480.webp') }}" alt="">
+    Change car <span>{{ '%02d'|format(position) }} / {{ cockpits|length }}</span>
+    <svg class="cp-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      {% for x in (2, 11) %}{% for y in (2, 11) %}<rect x="{{ x }}" y="{{ y }}" width="6.5" height="6.5" rx="1.6"/>{% endfor %}{% endfor %}
+    </svg>
+  </button>
+  {{ step(next_car, 'Next') }}
+</nav>
+<dialog id="cp-cars" aria-labelledby="cp-choose-title">
+  <div class="cp-picker-head">
+    <h2 id="cp-choose-title">Choose a cockpit</h2>
+    <form method="dialog">
+      <button aria-label="Close car selector" type="submit">
+        <svg class="cp-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4"/></svg>
+      </button>
+    </form>
+    <label>
+      <svg class="cp-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/></svg>
+      <input type="search" placeholder="Search by car, brand or engine" aria-label="Search by car, brand or engine" autocomplete="off">
+      <span role="status" data-total>{{ cockpits|length }} cars</span>
+    </label>
+  </div>
+  <nav aria-label="Select a cockpit" class="cp-models">
+    {% for slug, tuning in cockpits.items() %}
+      {% set model = gallery_cars[slug] %}
+      {% set marque = gallery_brands[model.brand].name %}
+      <a href="{{ url_for('collection.cockpit', car_slug=slug) }}" data-engine="{{ model.engine }}"
+         aria-label="{{ marque }} {{ model.name }}"{% if slug == car.slug %} aria-current="page"{% endif %}>
+        <img width="84" height="60" loading="lazy" src="{{ url_for('static', filename=gallery_assets[model.images[0]].file ~ '-480.webp') }}" alt="">
+        <span><small>{{ marque }}</small>{{ model.name }}<small>{{ tuning.voice }}</small></span>
+      </a>
+    {% endfor %}
+  </nav>
+  <p class="cp-empty" hidden>No matching cars. Try a model name or engine layout.</p>
+</dialog>

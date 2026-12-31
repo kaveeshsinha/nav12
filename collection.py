@@ -153,9 +153,20 @@ def register_collection(app, login_required=None):
             abort(404)
         car = CARS[car_slug]
         brand = BRANDS[car['brand']]
+        models = list(COCKPITS)
+        index = models.index(car_slug)
+        # Prefer the other car from the same marque, preserving the original A/B demo.
+        rival = next((slug for slug in models
+                      if slug != car_slug and CARS[slug]['brand'] == car['brand']), models[index - 1])
+        if car_slug == 'ferrari-812-superfast':
+            rival = 'bugatti-chiron'
+        elif car_slug in ('bugatti-chiron', 'porsche-911-gt3'):
+            rival = 'ferrari-812-superfast'
         return render_template('cockpit/index.html', title=f"{brand['name']} {car['name']} · Virtual cockpit",
                                car=car, brand=brand, spec=COCKPITS[car_slug], cockpits=COCKPITS,
-                               showrooms=SHOWROOMS)
+                               showrooms=SHOWROOMS, rival=rival, position=index + 1,
+                               previous_car=CARS[models[index - 1]],
+                               next_car=CARS[models[(index + 1) % len(models)]])
 
     @catalogue.get('/time-machine')
     @catalogue.get('/time-machine/<brand_slug>')

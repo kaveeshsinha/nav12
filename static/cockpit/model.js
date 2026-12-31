@@ -12,6 +12,9 @@
     constructor(spec, onShift) {
       this.spec = spec;
       this.onShift = onShift;
+      // Leave some power in reserve through the last upshift on lower-powered cars.
+      // The speed cap still applies to electronically limited models.
+      this.drag = Math.min(2.85, .86 * spec.power / (spec.vmax / 3.6) - .18);
       this.auto = true;
       this.samples = [];
       this.stop();
@@ -77,7 +80,7 @@
       // with speed while aerodynamic resistance grows approximately quadratically.
       const force = Math.min(launch, power / Math.max(1, speed));
       const traction = s.throttle * force * engage * (this.shiftLeft ? .08 : 1);
-      const resistance = .18 + .77 * (1 - s.throttle) + 2.85 * (s.speed / vmax) ** 2;
+      const resistance = .18 + .77 * (1 - s.throttle) + this.drag * (s.speed / vmax) ** 2;
       const dv = traction - resistance - s.brake * 10.9;
       const next = Math.max(0, Math.min(ceiling, vmax, (speed + dv * STEP) * 3.6));
       s.g = approach(s.g, ((next - s.speed) / 3.6 / STEP) / 9.81, 19);

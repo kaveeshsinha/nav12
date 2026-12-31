@@ -52,8 +52,9 @@ for (const [slug, spec] of Object.entries(cars)) {
 
   model.auto = true;
   model.start();
-  run(40, true, false);
-  assert.equal(model.state.gear, 7);
+  run(75, true, false);
+  assert.equal(model.state.gear, spec.gears.length, slug);
+  assert.equal(model.state.speed, spec.vmax, slug);
   assert.equal(model.shift(1), false);
   const peak = model.state.speed;
   run(1, true, true);
