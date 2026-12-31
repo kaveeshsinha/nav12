@@ -60,7 +60,7 @@
           <h2 id="featured-collection-title">The current collection</h2>
           <a class="nv-section-link" href="{{ url_for('collection.time_machine') }}">Travel through automotive history · Time Machine →</a>
         </div>
-        <a class="nv-section-link" href="{{ url_for('collection.index') }}">Explore all {{ total_cars }} cars →</a>
+        <a class="nv-section-link" href="{{ url_for('collection.index', _anchor='catalogue') }}">Explore all {{ total_cars }} cars →</a>
       </div>
 
       <div class="nv-showcase-grid">

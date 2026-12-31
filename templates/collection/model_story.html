@@ -37,7 +37,7 @@
   <section id="overview" class="sf-hero" aria-label="{{ brand.name }} {{ car.name }}">
     <nav class="nv-path-line" aria-label="Breadcrumb">
       {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
-      {{ icon('right') }}<a href="{{ url_for('collection.index') }}">Collection</a>
+      {{ icon('right') }}<a href="{{ catalogue_return or url_for('collection.index', _anchor='catalogue') }}">{{ 'Results' if catalogue_return else 'Collection' }}</a>
       {{ icon('right') }}<a href="{{ url_for('collection.brand', brand_slug=brand.slug) }}">{{ brand.name }}</a>
     </nav>
     {% block signature %}{% endblock %}
@@ -139,7 +139,7 @@
     </section>
     {% block compare %}{% endblock %}
     <section class="sf-width sf-more">
-      <div class="sf-section-head"><h2>Keep exploring</h2><a href="{{ url_for('collection.index') }}">All cars {{ arrow() }}</a></div>
+      <div class="sf-section-head"><h2>Keep exploring</h2><a href="{{ url_for('collection.index', _anchor='catalogue') }}">All cars {{ arrow() }}</a></div>
       <div class="nv-grid">{% for other, reason in related %}{{ card(other, gallery_brands, gallery_assets, reason) }}{% endfor %}</div>
       {{ explore_nav('nav') }}
     </section>

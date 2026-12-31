@@ -7,8 +7,8 @@
   document.addEventListener('keydown', event => { if (event.key === 'Tab') keyboardNavigation = true; }, true);
   document.addEventListener('pointerdown', () => { keyboardNavigation = false; }, true);
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
-  // Put matches within reach on small screens. The form stays usable without JS.
-  const filters = document.querySelector('.nv-dna-filters');
+  // Keep search visible and collapse only the extra filters on smaller screens.
+  const filters = document.querySelector('.nv-filter-options');
   if (filters) {
     const compact = matchMedia('(max-width: 840px)');
     const fitFilters = () => { filters.open = !compact.matches; };

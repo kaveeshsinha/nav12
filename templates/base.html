@@ -22,7 +22,7 @@
         {% if not session.get('username') %}
         <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Overview</a>
         {% endif %}
-        <a href="{{ url_for('collection.index') }}" {% if (request.endpoint or '').startswith('collection.') %}aria-current="page"{% endif %}>Collection</a>
+        <a href="{{ catalogue_return or url_for('collection.index') }}" {% if (request.endpoint or '').startswith('collection.') %}aria-current="page"{% endif %}>Collection</a>
         <a class="engine-nav-link" href="{{ url_for('engine') }}" {% if request.endpoint == 'engine' %}aria-current="page"{% endif %}>Engine study</a>
         <a href="{{ url_for('quotes_page') }}" {% if request.endpoint == 'quotes_page' %}aria-current="page"{% endif %}>Quotes</a>
       </div>
