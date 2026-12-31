@@ -1,8 +1,12 @@
 """Read-only vehicle catalogue, independent of account storage."""
 import json
+import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
-from flask import Blueprint, abort, render_template, request
+from urllib.parse import parse_qs, urlsplit
+
+from flask import Blueprint, abort, current_app, render_template, request, url_for
 
 from cockpit import COCKPITS
 from model_layouts import LAYOUTS, STUDIO_LAYOUTS
@@ -46,6 +50,47 @@ GUIDES_BY_CAR = {slug: [] for slug in CARS}
 for guide_slug, models in BY_ENGINE.items():
     for model in models:
         GUIDES_BY_CAR[model['slug']].append(guide_slug)
+
+
+def _search_words(text):
+    folded = unicodedata.normalize('NFKD', text.casefold())
+    plain = ''.join(c for c in folded if not unicodedata.combining(c))
+    # Keep displacements intact so 6.5 doesn't match the SL 65 or separate digits.
+    return re.findall(r'\d+\.\d+|[^\W_]+', plain)
+
+
+def _search_terms(car):
+    """Index whole words and joined spellings such as RS6 and EType."""
+    brand = BRANDS[car['brand']]['name']
+    layout = car['engine_layout']
+    terms = {ENGINES[layout]['code'].casefold()}
+    if '-' in layout:
+        terms.add(layout.split('-')[0] + str(CYLINDERS[layout]))  # flat6, inline4, inline6
+    for field in (f"{brand} {car['name']}", car['variant'], car['engine'], str(car['year'])):
+        words = _search_words(field)
+        for start, word in enumerate(words):
+            # Never join across fields, e.g. Audi's "performance" and "Type 4S".
+            terms.update(''.join(words[start:end]) for end in range(start + 1, len(words) + 1))
+            # Keep partial name searches, but don't treat F1 as a prefix of F152M.
+            if word.isalpha():
+                terms.update(word[:n] for n in range(3, len(word)))
+            elif '.' in word:
+                terms.add(word.partition('.')[0])  # 992 also finds the 992.1 variants
+    return terms
+
+
+SEARCH_TERMS = {slug: _search_terms(car) for slug, car in CARS.items()}
+
+
+def _matches_search(car, words):
+    terms = SEARCH_TERMS[car['slug']]
+    # Allow the query to split at any complete term. "Porsche GT-3" can
+    # match "Porsche" plus "GT3" even though "911" separates them on the page.
+    matched = {0}
+    for end in range(1, len(words) + 1):
+        if any(''.join(words[start:end]) in terms for start in matched):
+            matched.add(end)
+    return bool(words) and len(words) in matched
 
 
 def milestone_year(car):
@@ -99,6 +144,30 @@ def recommendations(car):
     return chosen
 
 
+FILTER_KEYS = ('q', 'brand', 'powertrain', 'character', 'engine')
+
+
+def catalogue_return_url(slug):
+    """Keep car URLs shareable and restore the originating list without a session."""
+    try:
+        source = urlsplit(request.referrer or '')
+        # Render terminates TLS before the request reaches the production app.
+        public_scheme = 'https' if current_app.config.get('PRODUCTION') else request.scheme
+        if (source.scheme, source.netloc, source.path) != (
+                public_scheme, request.host, url_for('collection.index')):
+            return None
+        params = parse_qs(source.query, keep_blank_values=True, max_num_fields=32)
+    except ValueError:
+        return None
+
+    # Rebuild a local catalogue URL. Never forward the referrer or routing options.
+    filters = {key: params[key][0].strip()[:120] for key in FILTER_KEYS if key in params}
+    if params.get('sort', [''])[0] == 'match':
+        filters['sort'] = 'match'
+    return url_for('collection.index', _anchor='car-' + slug,
+                   **{key: value for key, value in filters.items() if value})
+
+
 def register_collection(app, login_required=None):
     """Register public pages, accepting the old decorator argument for compatibility."""
     from drive import find_your_drive
@@ -122,8 +191,7 @@ def register_collection(app, login_required=None):
     def index():
         from garage import current_driver_dna
 
-        filters = {key: request.args.get(key, '').strip()[:120]
-                   for key in ('q', 'brand', 'powertrain', 'character', 'engine')}
+        filters = {key: request.args.get(key, '').strip()[:120] for key in FILTER_KEYS}
         active_filters = {key: value for key, value in filters.items() if value}
         # Start with the full quiz ranking so ties keep their original order
         # and narrowing the results never changes a car's score or position.
@@ -136,10 +204,8 @@ def register_collection(app, login_required=None):
             matching = {car['slug'] for car in BY_ENGINE.get(filters['engine'], [])}
             cars = [car for car in cars if car['slug'] in matching]
         if filters['q']:
-            query = filters['q'].casefold()
-            cars = [car for car in cars if query in ' '.join(
-                (BRANDS[car['brand']]['name'], car['name'], car['variant'],
-                 car['engine'], str(car['year']))).casefold()]
+            query = _search_words(filters['q'])
+            cars = [car for car in cars if _matches_search(car, query)]
         return render_template('collection/index.html', title='Car Collection', cars=cars,
                                filters=filters, active_filters=active_filters, by_match=bool(profile),
                                powertrains=sorted({c['powertrain'] for c in CARS.values()}),
@@ -240,6 +306,7 @@ def register_collection(app, login_required=None):
         story = MODEL_STORIES.get(car_slug)
         template = FEATURE_TEMPLATES.get(car_slug, 'collection/model.html' if story else 'collection/car.html')
         return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
+                               catalogue_return=catalogue_return_url(car_slug),
                                story=story, layout=LAYOUTS.get(car_slug), milestone_year=milestone_year(car),
                                has_cockpit=car_slug in COCKPITS,
                                car=car, brand=BRANDS[car['brand']], related=recommendations(car),

@@ -36,9 +36,40 @@ def screenshot(page,name,full=True):
     page.screenshot(path=str(OUT/(name+'.png')),full_page=full)
     report['screenshots'].append(name+'.png')
 
+def guest_catalogue(browser):
+    guest = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True,
+                             has_touch=True, reduced_motion='reduce')
+    guest.goto(BASE + '/collection')
+    guest.locator('.nv-browse').tap()
+    expect(guest.locator('#catalogue-title')).to_be_in_viewport()
+    expect(guest.locator('#brand-filter')).to_be_hidden()
+    guest.locator('#search-cars').fill('Porsche')
+    guest.locator('.nv-filter-submit').tap()
+    expect(guest.locator('.nv-card')).to_have_count(2)
+    expect(guest.locator('.nv-card h3').first).to_be_in_viewport()
+    assert guest.locator('#catalogue-title').bounding_box()['y'] >= guest.locator('.site-header').bounding_box()['height']
+    guest.locator('.nv-filter-options summary').tap()
+    guest.locator('#engine-filter').select_option('flat-six')
+    guest.locator('.nv-filter-submit').tap()
+    expect(guest.locator('.nv-filter-options summary')).to_contain_text('1 active')
+    guest.locator('#car-porsche-911-turbo-s .nv-card-link').tap()
+    guest.get_by_role('link', name='Results', exact=True).tap()
+    guest.wait_for_url('**/collection?*#car-porsche-911-turbo-s', timeout=6000)
+    expect(guest.locator('#car-porsche-911-turbo-s h3')).to_be_in_viewport()
+    expect(guest.locator('#search-cars')).to_have_value('Porsche')
+    expect(guest.locator('#engine-filter')).to_have_value('flat-six')
+    expect(guest.locator('.nv-card')).to_have_count(2)
+    guest.get_by_role('link', name='Reset filters').tap()
+    expect(guest.locator('.nv-card')).to_have_count(24)
+    assert not guest.context.cookies()
+    guest.close()
+    passed('Guest phone search, filters, return to the selected car and reset without cookies')
+
+
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
     report['browser']=browser.version
+    guest_catalogue(browser)
     report['environment']='Linux headless Chromium on cloud host; no physical mobile device'
     context=browser.new_context(viewport={'width':1280,'height':900})
     page=context.new_page()
@@ -50,7 +81,7 @@ with sync_playwright() as p:
     assert page.url.endswith('/dashboard');assert page.locator('.nv-engine-teaser').is_visible()
     passed('Browser signup signs in and opens the dashboard with the V12 study link')
     screenshot(page,'after-dashboard')
-    page.get_by_role('link',name='Explore the collection').click()
+    page.get_by_role('link',name='Find your first car').click()
     assert page.url.endswith('/collection');assert page.locator('.nv-card').count()==24
     screenshot(page,'collection-desktop');screenshot(page,'collection-desktop-viewport',False)
     report['navigation_timing']=page.evaluate("({duration:performance.getEntriesByType('navigation')[0].duration,domContentLoaded:performance.getEntriesByType('navigation')[0].domContentLoadedEventEnd,resourceBytes:performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,0)})")

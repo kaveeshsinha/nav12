@@ -232,7 +232,7 @@ class NaV12Tests(unittest.TestCase):
         for route,count in cases:
             response=self.client.get(route)
             self.assertEqual(response.status_code,200)
-            self.assertEqual(response.data.count(b'<article class="nv-card">'),count,route)
+            self.assertEqual(response.data.count(b'<article class="nv-card"'),count,route)
             self.assertIn(f'{count} of {len(CARS)} cars'.encode(),response.data)
             if count==0:self.assertIn(b'No cars match',response.data)
         self.assertIn(b'value="812"',self.client.get('/collection?q=812').data)
