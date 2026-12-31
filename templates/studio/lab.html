@@ -19,6 +19,7 @@
   </header>
   {% include 'studio/' ~ mode ~ '.html' %}
   <nav aria-label="Further reading" class="st-more">
+    {% if has_cockpit %}<a href="{{ url_for('collection.cockpit', car_slug=car.slug) }}">Virtual cockpit <span aria-hidden="true">↗</span></a>{% endif %}
     <a href="{{ url_for('collection.car', car_slug=car.slug) }}">{{ brand.name }} {{ car.name }} <span>↗</span></a>
     <a href="{{ url_for('collection.engine', engine_slug=engineering.guide) }}">{{ engine_types[engineering.guide].name }} <span>↗</span></a>
   </nav>

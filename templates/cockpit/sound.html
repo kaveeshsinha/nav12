@@ -1,0 +1,36 @@
+<section class="cp-sound" id="sound" aria-labelledby="cp-sound-title">
+  <div class="cp-sound-title">
+    <div><p>Engine acoustics</p><h2 id="cp-sound-title">Sound studio</h2></div>
+    <button type="button" data-compare aria-pressed="false"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M7 4v16l13-8Z" fill="currentColor"/>
+</svg><span>Compare sound</span></button>
+  </div>
+  <button type="button" data-unmute hidden>Sound is muted · Unmute</button>
+  <div class="cp-scope">
+    <div class="cp-scope-caption">
+      <span><b data-trace>{{ brand.name }} · {{ spec.voice }}</b><small data-listening>Exhaust waveform</small></span>
+      <strong><output data-frequency>0</output> <small>rpm</small></strong>
+    </div>
+    <canvas data-scope aria-label="Live waveform of synthesised engine audio"></canvas>
+  </div>
+  <div class="cp-audio-tools">
+    <div class="cp-voices" role="group" aria-label="Select a sound to hear">
+      {% for side in ['A', 'B'] %}
+      <div class="cp-channel">
+        <button type="button" data-side="{{ side }}" aria-pressed="{{ 'true' if loop.first else 'false' }}" aria-label="Listen to engine {{ side }}">{{ side }}</button>
+        <select aria-label="Choose engine {{ side }}" data-voice="{{ side }}">
+          {% for slug, tuning in cockpits.items() %}
+          {% set machine = gallery_cars[slug] %}
+          <option value="{{ machine.brand }}" data-limit="{{ tuning.limit }}" data-tone="{{ tuning.tone }}"
+            {% if (side == 'A' and slug == car.slug) or (side == 'B' and machine.brand == ('bugatti' if car.brand == 'ferrari' else 'ferrari')) %}selected{% endif %}>{{ gallery_brands[machine.brand].name }} · {{ tuning.voice }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endfor %}
+    </div>
+    <label class="cp-audio-speed">Shared RPM <output for="cp-test-rpm">3,500</output>
+      <input id="cp-test-rpm" type="range" min="1000" max="6700" step="50" value="3500">
+    </label>
+  </div>
+  <p class="cp-help" data-help>Choose two engines, then press A or B to hear each at the same RPM. Your run pauses while you compare.</p>
+</section>

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% from 'garage/studio.html' import studio_defs, render_car with context %}
+{% block body_class %}showroom cp-page{% endblock %}
+{% block meta_description %}Start the {{ brand.name }} {{ car.name }}, shift through seven gears and replay simulated telemetry. Compare synthesised engine sounds at matching RPM.{% endblock %}
+{% block head_extra %}
+<link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
+{% for style in ['garage/showroom', 'cockpit/cockpit', 'cockpit/instruments', 'cockpit/telemetry'] %}
+<link rel="stylesheet" href="{{ url_for('static', filename=style ~ '.css') }}">
+{% endfor %}
+{% endblock %}
+
+{% block content %}
+<article class="cp" data-cockpit="{{ car.brand }}" data-spec="{{ spec|tojson|forceescape }}" style="--tone:{{ spec.tone }};--hue:{{ showrooms[car.slug].hue }}">
+  {{ studio_defs([car.slug], true) }}
+  <header class="cp-header">
+    <div class="cp-title">
+      <p><a href="{{ url_for('collection.car', car_slug=car.slug) }}">{{ brand.name }}</a><span> / </span>{{ spec.voice }}<span> / </span>Virtual cockpit</p>
+      <h1>{{ car.name }}</h1>
+    </div>
+    <nav aria-label="Select a cockpit" class="cp-models">
+      {% for slug, tuning in cockpits.items() %}
+      {% set model=gallery_cars[slug] %}
+      <a href="{{ url_for('collection.cockpit', car_slug=slug) }}" aria-label="{{ gallery_brands[model.brand].name }} {{ model.name }}"{% if slug == car.slug %} aria-current="page"{% endif %}>
+        <img width="54" height="36" src="{{ url_for('static', filename=gallery_assets[model.images[0]].file ~ '-480.webp') }}" alt="">
+        <span>{{ gallery_brands[model.brand].name }}<small>{{ tuning.voice }}</small></span>
+      </a>
+      {% endfor %}
+    </nav>
+  </header>
+  <noscript>Enable JavaScript for sound, driving controls and telemetry. <a href="{{ url_for('collection.car', car_slug=car.slug) }}">Explore the car →</a></noscript>
+  <section class="cp-bay" aria-label="Virtual cockpit" id="cockpit">
+    <div class="cp-stage">
+      <div class="cp-interior">
+        <canvas width="1440" height="315" class="cp-road" aria-hidden="true"></canvas>
+        {% include 'cockpit/' ~ car.brand ~ '.svg.html' %}
+      </div>
+      <div class="cp-exterior" aria-hidden="true">
+        <div class="cp-car">{{ render_car(car) }}</div>
+        <p>{{ car.engine }} <span>·</span> {{ '{:,}'.format(car.power) }} PS</p>
+      </div>
+      <div class="cp-overlay">
+        <div class="cp-view-switch" role="group" aria-label="Camera">
+          <button type="button" data-camera="in" aria-pressed="true"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.5"/><path d="M3 10h18M10 13l-1 8m5-8 1 8"/></svg>Cockpit</button>
+          <button type="button" data-camera="out" aria-pressed="false"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-6l2-2 2-5h12l2 5 2 2v6H2ZM5 10h14M5 14h2m10 0h2M5 18v2m14-2v2"/></svg>Exterior</button>
+        </div>
+        <div class="cp-volume">
+          <button type="button" data-mute aria-label="Mute engine sound" aria-pressed="false"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="cp-waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="cp-cross" d="m16 10 5 5m-5 0 5-5"/></svg></button>
+          <input type="range" min="0" max="100" value="54" aria-label="Volume" data-volume>
+        </div>
+      </div>
+      <div class="cp-hud" aria-hidden="true"><span data-hud="speed">0</span> km/h <i></i> <span data-hud="rpm">0</span> rpm <i></i> <span data-hud="gear">N</span></div>
+    </div>
+    <div class="cp-console">
+      <div class="cp-live-controls">
+        <button class="cp-ignition" type="button" data-start aria-pressed="false">
+          <span><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10m6-7a9 9 0 1 1-12 0"/></svg></span><strong>Start engine</strong>
+        </button>
+        <div class="cp-shift" role="group" aria-label="Transmission">
+          <button type="button" data-shift="-1" aria-label="Downshift" aria-keyshortcuts="ArrowLeft"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
+          <button type="button" data-auto aria-pressed="true" aria-label="Automatic shifting"><span>Auto</span><small>7-speed</small></button>
+          <button type="button" data-shift="1" aria-label="Upshift" aria-keyshortcuts="ArrowRight"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg></button>
+        </div>
+        <div class="cp-pedals">
+          <button type="button" data-pedal="brake" aria-keyshortcuts="ArrowDown" aria-pressed="false">Brake <kbd>↓</kbd></button>
+          <button type="button" data-pedal="throttle" aria-keyshortcuts="ArrowUp" aria-pressed="false">Accelerate <kbd>↑</kbd></button>
+        </div>
+      </div>
+      <div class="cp-monitor" hidden>
+        <span data-mode></span>
+        <input type="range" min="0" max="1000" value="0" aria-label="Cockpit replay position" data-review>
+        <button type="button" data-hold>Pause</button>
+        <button type="button" data-return>Back to cockpit</button>
+      </div>
+    </div>
+  </section>
+  <div class="cp-assist">
+    <p data-hint role="status">Start the engine, then hold Accelerate. Use − and + to take over shifting.</p>
+    <nav aria-label="Tools"><a href="#telemetry"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h3l3-8 5 15 3-10 2 3h4"/></svg>Telemetry</a><a href="#sound"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10v4m4-8v12m4-16v20m4-16v12m4-10v8m4-6v4"/></svg>Sound studio</a></nav>
+  </div>
+  <section class="cp-panel" id="telemetry">{% include 'cockpit/telemetry.html' %}</section>
+  {% include 'cockpit/sound.html' %}
+  <aside class="cp-disclosure">
+    <p>NaV12 simulation · Engine sounds are synthesised. The instrument designs, shift points and telemetry are illustrative.</p>
+    <nav aria-label="Explore this car">
+      <a href="{{ url_for('collection.car', car_slug=car.slug) }}">{{ car.name }} ↗</a>
+      <a href="{{ url_for('collection.wind_tunnel', car_slug=car.slug) }}">Wind Tunnel ↗</a>
+      <a href="{{ url_for('collection.xray', car_slug=car.slug) }}">X-Ray Mode ↗</a>
+    </nav>
+  </aside>
+</article>
+{% endblock %}
+{% block scripts %}
+{% for script in ['model','engine','road','instruments','telemetry','cockpit'] %}
+<script defer src="{{ url_for('static', filename='cockpit/' ~ script ~ '.js') }}"></script>
+{% endfor %}
+{% endblock %}

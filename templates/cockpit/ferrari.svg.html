@@ -1,0 +1,627 @@
+<svg class="cp-cluster" data-ci-limit="{{ spec.limit }}" width="1440" height="530" viewBox="0 0 1440 530" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+     style="--ci-accent:#ff5147" fill="#f5f8ff" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="ci-alloy" x2=".37" y2="1">
+      <stop stop-color="#323844"/><stop offset=".07" stop-color="#cbd6e3"/><stop offset=".17" stop-color="#767983"/>
+      <stop offset=".28" stop-color="#f8fcff"/><stop offset=".46" stop-color="#757884"/><stop offset=".57" stop-color="#303541"/>
+      <stop offset=".8" stop-color="#9299a3"/><stop offset=".89" stop-color="#e8ebed"/><stop offset="1" stop-color="#45484d"/>
+    </linearGradient>
+    <linearGradient id="ci-lip" x1="0" y1="1" x2=".45" y2="0">
+      <stop stop-color="#4c4e52"/><stop offset=".23" stop-color="#0f1116"/><stop offset=".62" stop-color="#272b33"/>
+      <stop offset=".83" stop-color="#656973"/><stop offset="1" stop-color="#161923"/>
+    </linearGradient>
+    <linearGradient id="ci-bevel" x1=".64" y1="0" x2=".47" y2="1">
+      <stop stop-color="#08090a"/><stop offset=".4" stop-color="#171920"/><stop offset=".95" stop-color="#474951"/><stop offset="1" stop-color="#717781"/>
+    </linearGradient>
+    <linearGradient id="ci-hub" x2=".1" y2="1">
+      <stop stop-color="#888b93"/><stop offset=".27" stop-color="#45474c"/><stop offset=".51" stop-color="#22242a"/><stop offset="1" stop-color="#06070b"/>
+    </linearGradient>
+    <radialGradient id="ci-face" cx=".5" cy=".52" r=".53">
+      <stop stop-color="#252831"/>
+      <stop offset=".76" stop-color="#111218"/>
+      <stop offset="1" stop-color="#010207"/>
+    </radialGradient>
+    <radialGradient id="ci-gold" cx=".52" cy=".53" r=".54">
+      <stop stop-color="#fff599"/><stop offset=".37" stop-color="#ffdd41"/><stop offset=".8" stop-color="#ffca19"/>
+      <stop offset=".91" stop-color="#f0ac08"/><stop offset="1" stop-color="#81500a"/>
+    </radialGradient>
+    <linearGradient id="ci-glass" x1=".45" x2=".64" y2="1">
+      <stop stop-color="#d9e8ff" stop-opacity=".16"/><stop offset=".3" stop-color="#aabfd8" stop-opacity=".046"/>
+      <stop offset=".53" stop-color="#c1d6ff" stop-opacity=".035"/><stop offset=".533" stop-color="#121622" stop-opacity="0"/>
+      <stop offset=".9" stop-color="#161923" stop-opacity=".07"/><stop offset="1" stop-color="#efffff" stop-opacity=".13"/>
+    </linearGradient>
+    <linearGradient id="ci-dash" x2="0" y2="1">
+      <stop stop-color="#636773"/><stop offset=".09" stop-color="#343740"/><stop offset=".34" stop-color="#171a21"/>
+      <stop offset=".47" stop-color="#0b0c11"/><stop offset=".57" stop-color="#383a40"/><stop offset=".59" stop-color="#171a21"/>
+      <stop offset="1" stop-color="#08090d"/>
+    </linearGradient>
+    <linearGradient id="ci-rim" x2=".05" y2="1">
+      <stop stop-color="#95989f"/><stop offset=".022" stop-color="#575a62"/><stop offset=".083" stop-color="#35383e"/>
+      <stop offset=".23" stop-color="#1c1e23"/><stop offset=".57" stop-color="#101115"/><stop offset="1" stop-color="#040608"/>
+    </linearGradient>
+    <linearGradient id="ci-handle" x1=".04" x2=".94" y1=".9" y2=".98">
+      <stop stop-color="#030406"/><stop offset=".09" stop-color="#16191e"/><stop offset=".34" stop-color="#3b3e44"/>
+      <stop offset=".5" stop-color="#202126"/><stop offset=".68" stop-color="#0c0d10"/><stop offset=".94" stop-color="#020305"/><stop offset="1" stop-color="#222428"/>
+    </linearGradient>
+    <linearGradient id="ci-paddle" x1="0" y1=".1" x2=".95" y2=".27">
+      <stop stop-color="#14161c"/><stop offset=".08" stop-color="#7f8187"/><stop offset=".13" stop-color="#f7f9fc"/>
+      <stop offset=".19" stop-color="#5f636b"/><stop offset=".37" stop-color="#393c44"/><stop offset=".96" stop-color="#17191e"/><stop offset="1" stop-color="#92949d"/>
+    </linearGradient>
+    <linearGradient id="ci-upper" x1=".1" x2=".85" y2=".3">
+      <stop stop-color="#05060a"/><stop offset=".27" stop-color="#191a21"/><stop offset=".39" stop-color="#34363e"/>
+      <stop offset=".8" stop-color="#18191d"/><stop offset=".92" stop-color="#111217"/><stop offset="1" stop-color="#07080b"/>
+    </linearGradient>
+    <linearGradient id="ci-screen" x2="0" y2="1">
+      <stop stop-color="#101520"/><stop offset=".5" stop-color="#070a10"/>
+      <stop offset="1" stop-color="#101720"/>
+    </linearGradient>
+    <linearGradient id="ci-dim" x2="0" y2="1">
+      <stop stop-color="#030406" stop-opacity="0"/><stop offset="1" stop-color="#020305" stop-opacity=".74"/>
+    </linearGradient>
+    <linearGradient id="ci-edge">
+      <stop stop-color="#000" stop-opacity=".57"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".57"/>
+    </linearGradient>
+    <pattern id="ci-carbon" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(27) skewX(-12)">
+      <rect width="7" height="7" fill="#111319"/>
+      <path d="M0 1.5h3.5m0 3.5H7" stroke="#313339" stroke-width="3"/>
+      <path d="M0 0.5h3.5m0 3.5H7" stroke="#575960" stroke-width=".45"/>
+      <path d="M1.5 0v7m4 0V0" stroke="#07080b" stroke-width=".65"/>
+    </pattern>
+    <pattern id="ci-hide" patternUnits="userSpaceOnUse" width="26" height="19" patternTransform="rotate(12)">
+      <path d="m0 0 4 2 6-2 6 2 4-2h6 M0 7l4-2V2 M4 5l7 5 3-6-4-4 M14 4l5 2 6-3-1-3 M0 7l1 7 6-3 4-1 4 6 4-4-1-5 M7 11l2 6 9 2m-16-5 2 4 6 1m9-7 4-2 3 5 M19 19v-7" stroke="#000" stroke-width="1.1" fill="none" opacity=".53"/>
+      <path d="m2 8 2-1 6 5 M13 6l-2 2m5-5 3-2m4 4-3 2m-4 9 2 1m-9-1-1-3" stroke="#fff" stroke-width=".5" opacity=".35" fill="none"/>
+    </pattern>
+    <pattern id="ci-perf" patternUnits="userSpaceOnUse" width="8" height="10" patternTransform="skewY(20)">
+      <path stroke="#ffffff44" stroke-width="3.6" stroke-linecap="round" d="M2 4h.01M6 9h.01"/>
+      <path stroke="#000" stroke-width="3.6" stroke-linecap="round" d="M2 3h.01M6 8h.01"/>
+    </pattern>
+    <pattern id="ci-milling" patternUnits="userSpaceOnUse" width="3" height="3">
+      <path d="M0 0H3" fill="none" stroke-width=".55" stroke="#fff" opacity=".2"/>
+    </pattern>
+    <path id="ci-dash-shape" d="M0 185 Q366 150 720 164 Q1074 150 1440 185V530H0Z"/>
+    <path id="ci-paddle-shape" d="M231 313Q243 258 284 211 L311 204Q326 205 321 221L299 326Q292 369 299 386L353 418 L348 461L240 456Q213 391 231 313Z"/>
+    <path id="ci-dash-seam" d="M0 210Q435 168 720 190 Q1005 168 1440 210"/>
+    <path id="ci-rim-shape" d="M81 555C81 208 320 27 720 27S1359 208 1359 555H1259C1259 240 1093 94 720 94S181 240 181 555Z"/>
+    <path id="ci-rim-line" d="M170 547C170 233 356 76 720 76S1270 233 1270 547"/>
+    <path id="ci-leather" d="M81 550Q71 394 156 256L234 298Q204 341 230 401L266 530Z"/>
+    <path id="ci-top" d="M261 530C274 349 281 202 460 165Q720 102 980 165C1159 202 1166 349 1179 530Z"/>
+    <g id="ci-vent">
+      <circle r="104" fill="#07080b" stroke="#383940" stroke-width="2"/>
+      <circle r="96" fill="url(#ci-alloy)"/>
+      <circle r="93" fill="url(#ci-upper)" stroke="#111218" stroke-width="2"/>
+      <circle r="84" fill="url(#ci-lip)" stroke="#ff5147" stroke-width="2" opacity=".87"/>
+      <circle r="76" fill="#020307" stroke="url(#ci-alloy)" stroke-width="1.5"/>
+      <path transform="rotate(0)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(36)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(72)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(108)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(144)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(180)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(216)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(252)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(288)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <path transform="rotate(324)" fill="url(#ci-hub)" d="M0 -16Q-18 -40 -2 -76L6 -75Q-6 -36 0 -16"/>
+      <circle r="22" fill="url(#ci-hub)" stroke="url(#ci-alloy)" stroke-width="3"/>
+      <path d="M-33 0H33" stroke="url(#ci-alloy)" stroke-width="5"/>
+    </g>
+  </defs>
+  <use href="#ci-dash-shape" fill="url(#ci-dash)"/>
+  <use href="#ci-dash-shape" fill="url(#ci-hide)" opacity=".45"/>
+  <use href="#ci-dash-shape" fill="url(#ci-dim)"/>
+  <use href="#ci-dash-seam" stroke="#07080a" stroke-width="9" fill="none" opacity=".85"/>
+  <use href="#ci-dash-seam" stroke="#ff5147" stroke-width="2" stroke-dasharray="8 3" fill="none" opacity=".71"/>
+  <use href="#ci-dash-seam" stroke="#fff" stroke-width="1" transform="translate(0 -5)" opacity=".24" fill="none"/>
+    <g>
+      <path d="M0 255L348 232V465L0 490Z" fill="url(#ci-carbon)" opacity=".68"/>
+      <path d="M-20 258L348 238M0 493L348 465" fill="none" stroke="url(#ci-alloy)" stroke-width="5"/>
+      <use href="#ci-vent" x="50" y="370"/>
+    </g>
+    <g transform="translate(1440 0) scale(-1 1)">
+      <path d="M0 255L348 232V465L0 490Z" fill="url(#ci-carbon)" opacity=".68"/>
+      <path d="M-20 258L348 238M0 493L348 465" fill="none" stroke="url(#ci-alloy)" stroke-width="5"/>
+      <use href="#ci-vent" x="50" y="370"/>
+    </g>
+  <use href="#ci-top" fill="#020304" stroke="#08090d" stroke-width="42"/>
+  <use href="#ci-top" fill="none" stroke="url(#ci-rim)" stroke-width="38"/>
+  <use href="#ci-top" fill="none" stroke="url(#ci-hide)" stroke-width="32" opacity=".45"/>
+  <use href="#ci-top" fill="none" stroke="#9ba1ab" stroke-opacity=".33" stroke-width="1.5"/>
+  <path d="M195 530Q275 220 399 195Q704 126 1041 195Q1165 220 1245 530Z" fill="url(#ci-upper)"/>
+  <path d="M195 530Q275 220 399 195Q704 126 1041 195Q1165 220 1245 530Z" fill="url(#ci-carbon)" opacity=".38"/>
+  <g class="ci-lit">
+      <g>
+        <path d="M299 265L348 204Q358 191 373 191H572V403H307Q299 403 299 393Z" fill="#07080c" stroke="url(#ci-hub)" stroke-width="9"/>
+        <path d="M307 265L358 201H570V393H307Z" fill="url(#ci-screen)" stroke="#2e3036" stroke-width="2"/>
+        <path d="M358 201H570V289L307 332V267Z" fill="url(#ci-glass)"/>
+        <path d="M316 382H552" stroke="#ff5147" stroke-width="2"/>
+      </g>
+      <g transform="translate(1440 0) scale(-1 1)">
+        <path d="M299 265L348 204Q358 191 373 191H572V403H307Q299 403 299 393Z" fill="#07080c" stroke="url(#ci-hub)" stroke-width="9"/>
+        <path d="M307 265L358 201H570V393H307Z" fill="url(#ci-screen)" stroke="#2e3036" stroke-width="2"/>
+        <path d="M358 201H570V289L307 332V267Z" fill="url(#ci-glass)"/>
+        <path d="M316 382H552" stroke="#ff5147" stroke-width="2"/>
+      </g>
+    <g transform="translate(444 273)">
+      <text y="-38" font-weight="580" font-size="14" text-anchor="middle" fill="#d8dbdf" letter-spacing="2.8">ENGINE</text>
+      <text y="14" font-weight="570" font-size="55" text-anchor="middle" letter-spacing="-2.5" data-ci-value="rpm">0</text>
+      <text y="41" font-weight="560" font-size="15" text-anchor="middle" letter-spacing="2.2" fill="#ff766c">RPM</text>
+  <g transform="translate(-93 75)" font-size="14" font-weight="540">
+    <text fill="#c1ccd8" letter-spacing="1.5">THROTTLE</text>
+    <text x="186" text-anchor="end" data-ci-value="throttle">0%</text>
+    <rect width="186" y="9" height="7" rx="1" fill="#576275" opacity=".37"/>
+    <rect width="186" y="9" height="7" rx="1" fill="#e2f5ff" data-ci-bar="throttle" transform="scale(0 1)"/>
+    <path d="M0 12.5H186" stroke="#0c1118" stroke-width="8" stroke-dasharray="1.5 7.800000000000001"/>
+  </g>
+    </g>
+    <g transform="translate(996 273)">
+      <text y="-38" font-weight="580" font-size="14" text-anchor="middle" fill="#d8dbdf" letter-spacing="2.8">SPEED</text>
+      <text y="14" font-weight="570" font-size="58" text-anchor="middle" letter-spacing="-2.5" data-ci-value="speed">0</text>
+      <text y="41" font-weight="560" font-size="16" text-anchor="middle" letter-spacing="1" fill="#ff766c">km/h</text>
+  <g transform="translate(-93 75)" font-size="14" font-weight="540">
+    <text fill="#c1ccd8" letter-spacing="1.5">BRAKE</text>
+    <text x="186" text-anchor="end" data-ci-value="brake">0%</text>
+    <rect width="186" y="9" height="7" rx="1" fill="#576275" opacity=".37"/>
+    <rect width="186" y="9" height="7" rx="1" fill="#ff665b" data-ci-bar="brake" transform="scale(0 1)"/>
+    <path d="M0 12.5H186" stroke="#0c1118" stroke-width="8" stroke-dasharray="1.5 7.800000000000001"/>
+  </g>
+    </g>
+  <g transform="translate(720 276)" text-anchor="middle">
+  <circle r="177" fill="#020305" stroke="#35373c" stroke-width="2"/>
+  <circle r="171" fill="url(#ci-alloy)"/>
+  <circle r="169" fill="url(#ci-lip)"/>
+  <circle r="162" fill="#06070a" stroke="url(#ci-alloy)" stroke-width="4"/>
+  <circle r="158" fill="url(#ci-bevel)"/>
+  <circle r="153" fill="url(#ci-face)" stroke="#0a0d11" stroke-width="2"/>
+      <circle r="154" fill="url(#ci-gold)"/>
+      <circle r="152" fill="none" stroke="#ffe99b" stroke-width="1"/>
+      <circle r="94" fill="none" stroke="#a96a03" stroke-width="1.6"/>
+      <circle r="87" fill="none" stroke="#fff9c0" stroke-width=".8"/>
+    <g transform="rotate(17.639999999999986)">
+      <circle r="142" pathLength="360" fill="none" stroke="#b91c11"
+        stroke-width="12" stroke-dasharray="30.360000000000014 360"/>
+      <circle r="149" pathLength="360" fill="none" stroke="#ff6445" stroke-width="2" stroke-dasharray="30.360000000000014 360"/>
+    </g>
+  <g fill="#141110" text-anchor="middle" font-size="25" font-weight="620">
+    <g transform="rotate(-138.0)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(138.0)" y="8.75"
+        >0</text>
+    </g>
+    <g transform="rotate(-132.48)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-126.96)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-121.44)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-115.92)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-110.4)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(110.4)" y="8.75"
+        >1</text>
+    </g>
+    <g transform="rotate(-104.88)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-99.36)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-93.84)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-88.32)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-82.8)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(82.8)" y="8.75"
+        >2</text>
+    </g>
+    <g transform="rotate(-77.28)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-71.76)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-66.24)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-60.72)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-55.2)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(55.2)" y="8.75"
+        >3</text>
+    </g>
+    <g transform="rotate(-49.68)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-44.16)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-38.64)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-33.12)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-27.6)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(27.6)" y="8.75"
+        >4</text>
+    </g>
+    <g transform="rotate(-22.08)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-16.56)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-11.04)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(-5.52)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(0.0)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(-0.0)" y="8.75"
+        >5</text>
+    </g>
+    <g transform="rotate(5.52)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(11.04)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(16.56)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(22.08)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(27.6)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(-27.6)" y="8.75"
+        >6</text>
+    </g>
+    <g transform="rotate(33.12)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(38.64)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(44.16)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(49.68)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(55.2)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(-55.2)" y="8.75"
+        >7</text>
+    </g>
+    <g transform="rotate(60.72)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(66.24)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(71.76)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(77.28)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(82.8)">
+      <path d="M0 -147v13" stroke="#141110" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(-82.8)" y="8.75"
+        >8</text>
+    </g>
+    <g transform="rotate(88.32)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(93.84)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(99.36)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(104.88)">
+      <path d="M0 -147v5" stroke="#141110" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(110.4)">
+      <path d="M0 -147v13" stroke="#fff8e6" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(-110.4)" y="8.75"
+        fill="#941e14">9</text>
+    </g>
+    <g transform="rotate(115.92)">
+      <path d="M0 -147v5" stroke="#fff8e6" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(121.44)">
+      <path d="M0 -147v5" stroke="#fff8e6" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(126.96)">
+      <path d="M0 -147v5" stroke="#fff8e6" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(132.48)">
+      <path d="M0 -147v5" stroke="#fff8e6" stroke-width="1.15"/>
+    </g>
+    <g transform="rotate(138.0)">
+      <path d="M0 -147v13" stroke="#fff8e6" stroke-width="3"/>
+      <text transform="translate(0 -116.75) rotate(-138.0)" y="8.75"
+        fill="#941e14">10</text>
+    </g>
+  </g>
+      <g fill="#231d13">
+        <text y="-58" font-size="24" font-weight="790" letter-spacing="-1.3" font-style="italic">812</text>
+        <text y="-38" font-size="11" font-weight="630" letter-spacing=".8">RPM × 1000</text>
+      </g>
+      <path d="M-63 39Q0 26 63 39L42 110Q0 127-42 110Z" fill="#271e11" stroke="#8d620e" stroke-width="2"/>
+      <text y="97" fill="#fff3c7" font-size="65" font-weight="550" data-ci-value="gear">N</text>
+      <text y="137" font-size="12" font-weight="650" letter-spacing="2" fill="#4a350b">GEAR</text>
+  <g data-ci-pointer="rpm" data-ci-max="10000" data-ci-start="-138" data-ci-end="138" transform="rotate(-138)">
+    <path d="M-2 -147L7 20L5 29H-5L-7 20Z" transform="translate(3 4)" fill="#0006"/>
+    <path d="M-1.7 -147H1.7L6 0H-6Z" fill="#161314"/>
+    <path d="M-.85 -146H.85L4 0H-4Z" fill="#ff3c23"/>
+    <path d="M-7 0H7L5 29H-5Z" fill="#17191d"/>
+  </g>
+  <g transform="scale(1)">
+    <circle r="24" fill="#0305084d" cy="3"/>
+    <circle r="21" fill="url(#ci-alloy)"/>
+    <circle r="19" fill="url(#ci-lip)"/>
+    <circle r="14" fill="url(#ci-hub)" stroke="#14161b"/>
+    <circle r="12" stroke="#ffffff21" fill="none" stroke-width=".7"/>
+  </g>
+  <circle r="155" fill="url(#ci-glass)"/>
+  <path d="M-131.75 -74.71A155 155 0 0 1 128.65 -85.25Q0 -89.89999999999999 -131.75 -74.71Z" fill="#d5e4ff" opacity=".035"/>
+  </g>
+  </g>
+  <g data-paddle="-1" transform="">
+    <path d="M55 378H232L331 421L284 458L46 421Z" fill="url(#ci-hub)"/>
+    <path d="M320 418L168 387L158 421L286 472Z" fill="url(#ci-hub)" stroke="#040509" stroke-width="2"/>
+    <use href="#ci-paddle-shape" transform="translate(8 3)" fill="#07080b" stroke="#010204" stroke-width="5"/>
+    <use href="#ci-paddle-shape" fill="url(#ci-paddle)" stroke="url(#ci-alloy)" stroke-width="2"/>
+    <use href="#ci-paddle-shape" fill="url(#ci-carbon)" opacity=".42"/>
+    <path d="M301 262L291 315Q284 353 285 383" fill="none" stroke="#9ba0a5" stroke-width="1.2" opacity=".6"/>
+    <path d="M242 339Q243 306 264 261" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/>
+    <path class="ci-blade" d="M257 306h25" fill="none" stroke="white" stroke-width="4.2"/>
+  </g>
+  <g data-paddle="1" transform="translate(1440 0) scale(-1 1)">
+    <path d="M55 378H232L331 421L284 458L46 421Z" fill="url(#ci-hub)"/>
+    <path d="M320 418L168 387L158 421L286 472Z" fill="url(#ci-hub)" stroke="#040509" stroke-width="2"/>
+    <use href="#ci-paddle-shape" transform="translate(8 3)" fill="#07080b" stroke="#010204" stroke-width="5"/>
+    <use href="#ci-paddle-shape" fill="url(#ci-paddle)" stroke="url(#ci-alloy)" stroke-width="2"/>
+    <use href="#ci-paddle-shape" fill="url(#ci-carbon)" opacity=".42"/>
+    <path d="M301 262L291 315Q284 353 285 383" fill="none" stroke="#9ba0a5" stroke-width="1.2" opacity=".6"/>
+    <path d="M242 339Q243 306 264 261" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/>
+    <path class="ci-blade" d="M257 306h25M269.5 293.5v25" fill="none" stroke="white" stroke-width="4.2"/>
+  </g>
+  <use href="#ci-rim-shape" transform="translate(0 10)" fill="#000" opacity=".62"/>
+  <use href="#ci-rim-shape" fill="url(#ci-rim)" stroke="#151619" stroke-width="2"/>
+  <use href="#ci-rim-shape" fill="url(#ci-hide)" opacity=".43"/>
+  <use href="#ci-rim-shape" fill="url(#ci-carbon)" opacity=".58"/>
+  <use href="#ci-rim-line" fill="none" stroke="#040506" stroke-width="9" opacity=".74"/>
+  <use href="#ci-rim-line" fill="none" stroke="#ff5147" stroke-width="2.7" stroke-dasharray="8 4" opacity=".8"/>
+  <use href="#ci-rim-line" transform="translate(0 5)" fill="none" stroke="#ffffff" stroke-width="1.1" opacity=".27"/>
+  <path d="M81 555C81 208 320 27 720 27S1359 208 1359 555" fill="none" stroke="#ffffff" stroke-width="3" opacity=".22"/>
+  <path d="M181 555C181 240 347 94 720 94S1259 240 1259 555" fill="none" stroke="#030304" stroke-width="7" opacity=".88"/>
+    <g>
+      <path d="M123 381Q151 189 350 102L397 145Q231 195 211 401Z" fill="#0008"/>
+      <path d="M121 381Q151 193 353 99L395 140Q241 198 211 401Z" fill="url(#ci-rim)"/>
+      <path d="M121 381Q151 193 353 99L395 140Q241 198 211 401Z" fill="url(#ci-hide)" opacity=".74"/>
+      <path d="M358 96L398 138" stroke="#06070a" stroke-width="6"/>
+      <path d="M355 98L395 139" stroke="#93949c" stroke-width="2" opacity=".52"/>
+      <path d="M173 368Q222 191 388 132" stroke="#ff5147" opacity=".86" stroke-width="2.1" fill="none" stroke-dasharray="6 4"/>
+      <use href="#ci-leather" fill="url(#ci-handle)" stroke="#181a20" stroke-width="2"/>
+      <use href="#ci-leather" fill="url(#ci-perf)" opacity=".7"/>
+      <path d="M156 256Q197 277 234 298" stroke="#090a0e" stroke-width="6" fill="none"/>
+      <path d="M153 260Q197 281 232 301" stroke="#a1a3a8" opacity=".32" stroke-width="2" fill="none"/>
+      <path d="M209 292Q171 401 208 477" stroke="#060709" stroke-width="8" fill="none"/>
+      <path d="M209 292Q171 401 208 477" stroke="#ff5147" stroke-width="3" stroke-dasharray="8 4" fill="none"/>
+    </g>
+    <g transform="translate(1440 0) scale(-1 1)">
+      <path d="M123 381Q151 189 350 102L397 145Q231 195 211 401Z" fill="#0008"/>
+      <path d="M121 381Q151 193 353 99L395 140Q241 198 211 401Z" fill="url(#ci-rim)"/>
+      <path d="M121 381Q151 193 353 99L395 140Q241 198 211 401Z" fill="url(#ci-hide)" opacity=".74"/>
+      <path d="M358 96L398 138" stroke="#06070a" stroke-width="6"/>
+      <path d="M355 98L395 139" stroke="#93949c" stroke-width="2" opacity=".52"/>
+      <path d="M173 368Q222 191 388 132" stroke="#ff5147" opacity=".86" stroke-width="2.1" fill="none" stroke-dasharray="6 4"/>
+      <use href="#ci-leather" fill="url(#ci-handle)" stroke="#181a20" stroke-width="2"/>
+      <use href="#ci-leather" fill="url(#ci-perf)" opacity=".7"/>
+      <path d="M156 256Q197 277 234 298" stroke="#090a0e" stroke-width="6" fill="none"/>
+      <path d="M153 260Q197 281 232 301" stroke="#a1a3a8" opacity=".32" stroke-width="2" fill="none"/>
+      <path d="M209 292Q171 401 208 477" stroke="#060709" stroke-width="8" fill="none"/>
+      <path d="M209 292Q171 401 208 477" stroke="#ff5147" stroke-width="3" stroke-dasharray="8 4" fill="none"/>
+    </g>
+  <g transform="translate(720 61)">
+    <path d="M-129-5Q-126-19-116-19Q0-25 116-19Q126-19 129-5L123 13Q121 20 108 19Q0 16-108 19Q-121 20-123 13Z" fill="#0d1016" stroke="url(#ci-hub)" stroke-width="5"/>
+    <path d="M-118-8Q0-13 118-8" stroke="#040507" stroke-width="10" fill="none"/>
+      <g transform="translate(-104.39999999999999 0.98)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#6fe5ab"/>
+        <g data-ci-lamp="0" opacity="0">
+          <circle r="13" opacity=".14" fill="#6fe5ab"/>
+          <circle r="7" fill="#6fe5ab"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(-87.0 0.375)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#6fe5ab"/>
+        <g data-ci-lamp="1" opacity="0">
+          <circle r="13" opacity=".14" fill="#6fe5ab"/>
+          <circle r="7" fill="#6fe5ab"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(-69.6 -0.12)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#6fe5ab"/>
+        <g data-ci-lamp="2" opacity="0">
+          <circle r="13" opacity=".14" fill="#6fe5ab"/>
+          <circle r="7" fill="#6fe5ab"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(-52.199999999999996 -0.505)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#6fe5ab"/>
+        <g data-ci-lamp="3" opacity="0">
+          <circle r="13" opacity=".14" fill="#6fe5ab"/>
+          <circle r="7" fill="#6fe5ab"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(-34.8 -0.78)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#6fe5ab"/>
+        <g data-ci-lamp="4" opacity="0">
+          <circle r="13" opacity=".14" fill="#6fe5ab"/>
+          <circle r="7" fill="#6fe5ab"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(-17.4 -0.945)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#ffcd49"/>
+        <g data-ci-lamp="5" opacity="0">
+          <circle r="13" opacity=".14" fill="#ffcd49"/>
+          <circle r="7" fill="#ffcd49"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(0.0 -1.0)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#ffcd49"/>
+        <g data-ci-lamp="6" opacity="0">
+          <circle r="13" opacity=".14" fill="#ffcd49"/>
+          <circle r="7" fill="#ffcd49"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(17.4 -0.945)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#ffcd49"/>
+        <g data-ci-lamp="7" opacity="0">
+          <circle r="13" opacity=".14" fill="#ffcd49"/>
+          <circle r="7" fill="#ffcd49"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(34.8 -0.78)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#ffcd49"/>
+        <g data-ci-lamp="8" opacity="0">
+          <circle r="13" opacity=".14" fill="#ffcd49"/>
+          <circle r="7" fill="#ffcd49"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(52.199999999999996 -0.505)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#ff4942"/>
+        <g data-ci-lamp="9" opacity="0">
+          <circle r="13" opacity=".14" fill="#ff4942"/>
+          <circle r="7" fill="#ff4942"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(69.6 -0.12)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#ff4942"/>
+        <g data-ci-lamp="10" opacity="0">
+          <circle r="13" opacity=".14" fill="#ff4942"/>
+          <circle r="7" fill="#ff4942"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(87.0 0.375)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#ff4942"/>
+        <g data-ci-lamp="11" opacity="0">
+          <circle r="13" opacity=".14" fill="#ff4942"/>
+          <circle r="7" fill="#ff4942"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+      <g transform="translate(104.39999999999999 0.98)">
+        <circle r="7" fill="#090b0f" stroke="#3a3e46"/>
+        <circle r="5.3" fill="url(#ci-hub)"/>
+        <circle r="4.5" opacity=".18" fill="#d8efff"/>
+        <g data-ci-lamp="12" opacity="0">
+          <circle r="13" opacity=".14" fill="#d8efff"/>
+          <circle r="7" fill="#d8efff"/>
+          <circle r="4" fill="#fff" opacity=".7"/>
+        </g>
+      </g>
+  </g>
+  <path d="M229 530L321 462L505 441Q720 422 935 441L1119 462L1211 530Z" fill="url(#ci-lip)" stroke="#030506" stroke-width="6"/>
+  <path d="M305 530Q720 361 1135 530" fill="url(#ci-carbon)"/>
+    <g>
+      <path d="M184 550L191 429Q192 394 230 399L543 456L591 551Z" fill="#060709" stroke="#090a0b" stroke-width="5"/>
+      <path d="M180 554L196 421Q199 399 231 407L558 462L582 550Z" fill="url(#ci-alloy)"/>
+      <path d="M199 549L211 432Q213 415 229 417L557 472V550Z" fill="url(#ci-upper)"/>
+      <path d="M199 549L211 432Q213 415 229 417L557 472V550Z" fill="url(#ci-carbon)" opacity=".6"/>
+      <g transform="translate(241 438) rotate(8)">
+        <rect x="0" y="0" width="180" height="114" rx="27" fill="url(#ci-hub)" stroke="#020307" stroke-width="5"/>
+        <rect x="7" y="6" width="164" height="99" rx="21" fill="#14161b"/>
+        <path d="M8 54H170M60 6V112M115 6V112" stroke="#06070a" stroke-width="3"/>
+        <g fill="none" stroke="#b6bbc1" stroke-width="2">
+          <path d="M25 30H41M25 30L33 22M25 30L33 38M80 34L87 26L94 34M138 24H154M138 30H154M138 36H154"/>
+          <circle cx="32" cy="79" r="7"/><path d="M80 76L87 84L94 76M140 72h12v12h-12z"/>
+        </g>
+      </g>
+      <circle cx="482" cy="504" r="33" fill="#06070a" stroke="url(#ci-alloy)" stroke-width="4"/>
+      <circle cx="482" cy="504" r="27" fill="url(#ci-hub)" stroke="#59606d" stroke-width="1.8"/>
+      <path d="M480 484L484 499" stroke="#ff5147" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(1440 0) scale(-1 1)">
+      <path d="M184 550L191 429Q192 394 230 399L543 456L591 551Z" fill="#060709" stroke="#090a0b" stroke-width="5"/>
+      <path d="M180 554L196 421Q199 399 231 407L558 462L582 550Z" fill="url(#ci-alloy)"/>
+      <path d="M199 549L211 432Q213 415 229 417L557 472V550Z" fill="url(#ci-upper)"/>
+      <path d="M199 549L211 432Q213 415 229 417L557 472V550Z" fill="url(#ci-carbon)" opacity=".6"/>
+      <g transform="translate(241 438) rotate(8)">
+        <rect x="0" y="0" width="180" height="114" rx="27" fill="url(#ci-hub)" stroke="#020307" stroke-width="5"/>
+        <rect x="7" y="6" width="164" height="99" rx="21" fill="#14161b"/>
+        <path d="M8 54H170M60 6V112M115 6V112" stroke="#06070a" stroke-width="3"/>
+        <g fill="none" stroke="#b6bbc1" stroke-width="2">
+          <path d="M25 30H41M25 30L33 22M25 30L33 38M80 34L87 26L94 34M138 24H154M138 30H154M138 36H154"/>
+          <circle cx="32" cy="79" r="7"/><path d="M80 76L87 84L94 76M140 72h12v12h-12z"/>
+        </g>
+      </g>
+      <circle cx="482" cy="504" r="33" fill="#06070a" stroke="url(#ci-alloy)" stroke-width="4"/>
+      <circle cx="482" cy="504" r="27" fill="url(#ci-hub)" stroke="#59606d" stroke-width="1.8"/>
+      <path d="M480 484L484 499" stroke="#ff5147" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  <path d="M510 535Q529 458 610 445Q720 427 830 445Q911 458 930 535Z" fill="url(#ci-hub)" stroke="#111215" stroke-width="5"/>
+  <path d="M520 535Q542 468 610 454Q720 436 830 454Q898 468 920 535Z" fill="url(#ci-bevel)" stroke="url(#ci-alloy)" stroke-width="2.4"/>
+  <path d="M532 535Q567 461 720 458Q873 461 908 535Z" fill="url(#ci-hide)" opacity=".48"/>
+  <rect width="1440" height="204" y="326" fill="url(#ci-dim)" opacity=".66"/>
+  <use href="#ci-dash-shape" fill="url(#ci-edge)"/>
+  <g transform="translate(720 505)" text-anchor="middle">
+      <circle r="39" fill="url(#ci-alloy)" stroke="#0c0d10" stroke-width="3"/>
+      <circle r="35" fill="url(#ci-gold)" stroke="#1a191a" stroke-width="4"/>
+      <path d="M-17 -19H17" stroke-width="4" stroke="#fff"/>
+      <path d="M-17 -19H-6" stroke-width="4" stroke="#008e48"/>
+      <path d="M6 -19H17" stroke-width="4" stroke="#d6381f"/>
+      <text y="10" font-size="24" fill="#16151a" font-weight="840" font-style="italic" letter-spacing="-1.5">V12</text>
+  </g>
+</svg>

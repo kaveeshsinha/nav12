@@ -8,6 +8,18 @@ Anyone can search and filter the car collection (`/collection`), browse brand an
 
 The collection covers 24 cars from 12 marques. Each model links to its matching engine guides and offers three recommendations with a reason for each choice. The suggestions use engine layout, marque, driving character, body style and induction. The 14 guides use the same selectors as the catalogue filters, and link to other guides that share cars.
 
+## Virtual cockpit
+
+Visit `/cockpit` to start in the Ferrari 812 Superfast. The selector also offers the Bugatti Chiron and Porsche 911 GT3. Each car links to its own public `/cars/<car_slug>/cockpit` page. All three use original illustrated instruments, synthesised sounds and simulated performance. The readings and shift points are illustrative.
+
+- **Controls** — Press Start engine, then hold Accelerate (↑) or Brake (↓). Click the wheel paddles or use ← and → for manual shifts. Select Manual to return to automatic shifting. Switch between Cockpit and Exterior during a run.
+- **Telemetry** — Watch speed, RPM, gear, longitudinal G and pedal inputs. Replay the last 30 seconds, pause or scrub the chart, then exit replay to continue. Stopping preserves the run in memory until you restart or leave the page.
+- **Sound studio** — Pick two engines and press A or B to compare them at a shared RPM. The lower rev limit sets the slider maximum. End comparison to resume the cockpit.
+
+Web Audio starts on a user gesture. The page suspends playback when hidden. Reduced motion keeps the road still and skips the ignition sweep. All data stays in the page and guest visits use no account database connections.
+
+Use `node tests/cockpit_model.js` to check all three calibrations and `python tests/cockpit_browser_review.py` with Playwright and Chromium to test the controls, sound comparison, replay and responsive layouts.
+
 ## Time Machine and engineering views
 
 Open `/time-machine` to start with Ferrari, or choose a brand at `/time-machine/<brand_slug>`. Each of the 12 timelines draws five dated stories and credited photographs from the existing brand archive. Scroll on larger screens, choose a year, use the left and right arrow keys or press Play. **Compare eras** places any two milestones from the same brand side by side. Links such as `/time-machine/bugatti#year-2016` open a specific story.
@@ -203,6 +215,7 @@ The tool asks for the username and a hidden, confirmed new password. It changes 
 python -m unittest discover -s tests -v
 find static -type f -name '*.js' -print0 | xargs -0 -n1 node --check
 node tests/engine_mechanism.mjs
+node tests/cockpit_model.js
 ```
 
 For the mechanism checks, use Node 22.7 or newer. To check the interactive guides, install Playwright and Chromium in a development environment. With the local server running, use `NAV12_TEST_URL=http://127.0.0.1:5000 python tests/engine_guides_browser_review.py`. Set `CHROMIUM_PATH` to use a local Chromium executable. This review exercises the desktop and phone layouts, reduced motion, the RPM slider, stroke selection and both fallback views.
