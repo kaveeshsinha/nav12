@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% from 'garage/studio.html' import studio_defs, render_car with context %}
 {% block body_class %}showroom cp-page{% endblock %}
-{% block meta_description %}Start the {{ brand.name }} {{ car.name }}, shift through seven gears and replay simulated telemetry. Compare synthesised engine sounds at matching RPM.{% endblock %}
+{% block meta_description %}Start the {{ brand.name }} {{ car.name }}, shift through {{ spec.gears|length }} gears and replay simulated telemetry. Compare synthesised engine sounds at matching RPM.{% endblock %}
 {% block head_extra %}
 <link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
 {% for style in ['garage/showroom', 'cockpit/cockpit', 'cockpit/instruments', 'cockpit/telemetry'] %}
@@ -10,29 +10,21 @@
 {% endblock %}
 
 {% block content %}
-<article class="cp" data-cockpit="{{ car.brand }}" data-spec="{{ spec|tojson|forceescape }}" style="--tone:{{ spec.tone }};--hue:{{ showrooms[car.slug].hue }}">
+<article class="cp" data-cockpit="{{ car.brand }}" data-car="{{ car.slug }}" data-spec="{{ spec|tojson|forceescape }}" style="--tone:{{ spec.tone }};--hue:{{ showrooms[car.slug].hue }}">
   {{ studio_defs([car.slug], true) }}
   <header class="cp-header">
     <div class="cp-title">
       <p><a href="{{ url_for('collection.car', car_slug=car.slug) }}">{{ brand.name }}</a><span> / </span>{{ spec.voice }}<span> / </span>Virtual cockpit</p>
       <h1>{{ car.name }}</h1>
     </div>
-    <nav aria-label="Select a cockpit" class="cp-models">
-      {% for slug, tuning in cockpits.items() %}
-      {% set model=gallery_cars[slug] %}
-      <a href="{{ url_for('collection.cockpit', car_slug=slug) }}" aria-label="{{ gallery_brands[model.brand].name }} {{ model.name }}"{% if slug == car.slug %} aria-current="page"{% endif %}>
-        <img width="54" height="36" src="{{ url_for('static', filename=gallery_assets[model.images[0]].file ~ '-480.webp') }}" alt="">
-        <span>{{ gallery_brands[model.brand].name }}<small>{{ tuning.voice }}</small></span>
-      </a>
-      {% endfor %}
-    </nav>
+    {% include 'cockpit/selector.html' %}
   </header>
   <noscript>Enable JavaScript for sound, driving controls and telemetry. <a href="{{ url_for('collection.car', car_slug=car.slug) }}">Explore the car →</a></noscript>
   <section class="cp-bay" aria-label="Virtual cockpit" id="cockpit">
     <div class="cp-stage">
       <div class="cp-interior">
         <canvas width="1440" height="315" class="cp-road" aria-hidden="true"></canvas>
-        {% include 'cockpit/' ~ car.brand ~ '.svg.html' %}
+        {% include 'cockpit/' ~ spec.cluster ~ '.svg.html' %}
       </div>
       <div class="cp-exterior" aria-hidden="true">
         <div class="cp-car">{{ render_car(car) }}</div>
@@ -57,7 +49,7 @@
         </button>
         <div class="cp-shift" role="group" aria-label="Transmission">
           <button type="button" data-shift="-1" aria-label="Downshift" aria-keyshortcuts="ArrowLeft"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16"/></svg></button>
-          <button type="button" data-auto aria-pressed="true" aria-label="Automatic shifting"><span>Auto</span><small>7-speed</small></button>
+          <button type="button" data-auto aria-pressed="true" aria-label="Automatic shifting"><span>Auto</span><small>{{ spec.gears|length }}-speed</small></button>
           <button type="button" data-shift="1" aria-label="Upshift" aria-keyshortcuts="ArrowRight"><svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-8-8v16"/></svg></button>
         </div>
         <div class="cp-pedals">

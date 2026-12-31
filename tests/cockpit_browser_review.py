@@ -80,15 +80,24 @@ def sound(page):
     controls('[data-side=B]').click()
     expect(controls('[data-trace]')).to_contain_text('Bugatti')
     expect(controls('[data-frequency]')).to_have_text('3,500')
-    controls('[data-voice=B]').select_option('porsche')
+    controls('[data-voice=B]').select_option('porsche-911-gt3')
     expect(controls('[data-trace]')).to_contain_text('Porsche')
     controls('#cp-test-rpm').press('End')
     expect(controls('[data-frequency]')).to_have_text('8,900')
     # Duplicate selections swap the channels. Bringing the Chiron back clamps both.
-    controls('[data-voice=A]').select_option('porsche')
-    expect(controls('[data-voice=B]')).to_have_value('ferrari')
-    controls('[data-voice=B]').select_option('bugatti')
+    controls('[data-voice=A]').select_option('porsche-911-gt3')
+    expect(controls('[data-voice=B]')).to_have_value('ferrari-812-superfast')
+    controls('[data-voice=B]').select_option('bugatti-chiron')
     expect(controls('[data-frequency]')).to_have_text('6,700')
+    # Same-marque rivals must keep distinct voices, with the lower limit shared.
+    controls('[data-voice=A]').select_option('ferrari-296-gtb')
+    controls('[data-voice=B]').select_option('ferrari-812-superfast')
+    controls('#cp-test-rpm').press('End')
+    expect(controls('[data-frequency]')).to_have_text('8,500')
+    expect(controls('[data-trace]')).to_contain_text('812 Superfast')
+    controls('[data-side=A]').click()
+    expect(controls('[data-trace]')).to_contain_text('296 GTB')
+    expect(controls('[data-frequency]')).to_have_text('8,500')
     controls('[data-compare]').click()
     expect(controls('[data-start]')).to_have_text('Start engine')
     expect(controls('[data-frequency]')).to_have_text('0')
@@ -101,7 +110,7 @@ def synthesis(page):
         const rate = 48000;
         const ctx = new OfflineAudioContext(2, 4 * rate, rate);
         const audio = new EngineSound(ctx);
-        const cars = ['ferrari', 'bugatti', 'porsche'];
+        const cars = ['ferrari-812-superfast', 'bugatti-chiron', 'porsche-911-gt3'];
         cars.forEach((car, i) => audio.update(car, 3500, .57, i));
         audio.stop(3);
         const buffer = await ctx.startRendering();
@@ -128,14 +137,35 @@ def synthesis(page):
     assert min(result['energy']) > .000001, result
 
 
+def selector(page):
+    page.locator('[data-picker]').click()
+    search = page.get_by_role('searchbox')
+    search.fill('missing model')
+    expect(page.locator('.cp-empty')).to_be_visible()
+    search.fill('Huracan')
+    expect(page.locator('.cp-models a:visible')).to_have_count(1)
+    search.fill('W16')
+    expect(page.locator('.cp-models a:visible')).to_have_count(2)
+    search.fill('812')
+    search.press('Escape')
+    page.keyboard.press('Escape')
+    expect(page.locator('#cp-cars')).to_be_hidden()
+    page.locator('.cp-step').first.click()
+    expect(page.locator('[data-car]')).to_have_attribute('data-car', 'jaguar-e-type')
+    page.locator('.cp-step').last.click()
+    expect(page.locator('[data-car]')).to_have_attribute('data-car', 'ferrari-812-superfast')
+
+
 def phones(page):
     page.emulate_media(reduced_motion='reduce')
     for width, brand in [(390, 'bugatti'), (320, 'porsche'), (820, 'ferrari')]:
         page.set_viewport_size(dict(width=width, height=844))
-        page.locator(f'.cp-models a[href^="/cars/{brand}-"]').click()
+        page.locator('[data-picker]').click()
+        assert page.locator('#cp-cars').evaluate('el => el.scrollWidth <= el.clientWidth')
+        page.locator(f'.cp-models a[href^="/cars/{brand}-"]').first.click()
         expect(page.locator('[data-cockpit]')).to_have_attribute('data-cockpit', brand)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        assert page.evaluate('Array.from(document.images).every(img => img.naturalWidth > 0)')
+        assert page.evaluate('Array.from(document.images).every(img => img.loading === "lazy" || img.naturalWidth > 0)')
         gas = page.locator('[data-pedal=throttle]')
         gas.hover()
         page.mouse.down()
@@ -147,6 +177,38 @@ def phones(page):
         expect(gas).to_have_attribute('aria-pressed', 'false')
         expect(page.locator('[data-tel-value=throttle]')).to_have_text('0%')
         page.locator('[data-start]').click()
+
+
+def fleet(page):
+    from cockpit import COCKPITS
+
+    controls = page.locator
+    for index, slug in enumerate(COCKPITS):
+        width = (320, 390, 820, 1360)[index % 4]
+        page.set_viewport_size(dict(width=width, height=860))
+        page.goto(f'/cars/{slug}/cockpit')
+        expect(controls('[data-car]')).to_have_attribute('data-car', slug)
+        expect(controls('.cp-cluster')).to_be_visible()
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), slug
+        expect(controls('[data-voice=A]')).to_have_value(slug)
+        assert controls('[data-voice=B]').input_value() != slug
+        controls('[data-start]').click()
+        expect(controls('[data-ci-value=rpm]').first).to_have_text(re.compile(r'^[1-9]'))
+        controls('[data-shift="1"]').click()
+        expect(controls('[data-ci-value=gear]').first).to_have_text('2')
+        expect(controls('[data-hud=gear]')).to_have_text('2')
+        controls('[data-tel-action=replay]').click()
+        expect(controls('[data-tel-state]')).to_have_text('Replay')
+        controls('[data-tel-scrub]').press('End')
+        expect(controls('[data-tel-value=gear]')).to_have_text('2')
+        controls('[data-tel-action=live]').click()
+        controls('[data-start]').click()
+        controls('[data-side=A]').click()
+        expect(controls('[data-frequency]')).to_have_text('3,500')
+        name = controls('[data-voice=A] option:checked').get_attribute('data-name')
+        expect(controls('[data-trace]')).to_contain_text(name)
+        controls('[data-compare]').click()
+        expect(controls('[data-frequency]')).to_have_text('0')
 
 
 def run():
@@ -166,7 +228,7 @@ def run():
             errors = []
             page.on('pageerror', lambda err: errors.append(str(err)))
             page.goto('/cockpit')
-            for test in (drive, replay, sound, synthesis, phones):
+            for test in (drive, replay, sound, synthesis, selector, phones, fleet):
                 test(page)
                 print(test.__name__, 'passed', flush=True)
             assert not page.context.cookies()

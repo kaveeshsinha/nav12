@@ -1,0 +1,148 @@
+{# The shape of the cowl, wheel crown, vent and centre boss belongs to the car.
+   The transparent upper edge looks through to the moving road. #}
+{% set key = car.slug %}
+{% set badge, crown, vent, grip, hub = {
+  'lamborghini-revuelto': ('REVUELTO', 'hex', 'hex', 'weave', 'shield'),
+  'mercedes-amg-gt-63': ('GT 63', 'touring', 'turbine', 'grain', 'disc'),
+  'bmw-m4-competition': ('M4', 'sport', 'slats', 'holes', 'disc'),
+  'audi-r8-performance': ('R8', 'sport', 'turbine', 'weave', 'bar'),
+  'mclaren-750s': ('750S', 'slim', 'vanes', 'weave', 'disc'),
+  'ferrari-296-gtb': ('296', 'race', 'vanes', 'grain', 'disc'),
+  'lamborghini-huracan-sto': ('STO', 'race', 'hex', 'holes', 'shield'),
+  'porsche-911-turbo-s': ('Turbo S', 'touring', 'slats', 'grain', 'disc'),
+  'audi-rs6-avant': ('RS 6', 'wide', 'slats', 'holes', 'bar'),
+  'lotus-emira-v6-se': ('EMIRA', 'wide', 'vanes', 'grain', 'shield'),
+  'lotus-emira-turbo-se': ('TURBO SE', 'hex', 'vanes', 'holes', 'bar')
+}[key] %}
+{% set tone = spec.tone %}
+{% set red = '#ff4451' %}
+{% set pale = '#bbc9dc' %}
+{% set sto = key == 'lamborghini-huracan-sto' %}
+{% set m4 = key == 'bmw-m4-competition' %}
+{% set turbo = key == 'porsche-911-turbo-s' %}
+{% set hybrid = key == 'ferrari-296-gtb' %}
+{% set lotus = key.startswith('lotus-') %}
+{% set trim = '#ff6925' if sto else '#d9283e' if hybrid or m4 else tone %}
+{% set arch = {
+  'touring': 'M134 554C134 228 332 55 720 55S1306 228 1306 554',
+  'slim': 'M165 554C165 191 309 64 720 64S1275 191 1275 554',
+  'sport': 'M145 554C145 282 233 143 428 88Q506 64 720 64T1012 88C1207 143 1295 282 1295 554',
+  'wide': 'M136 554Q136 64 480 64H960Q1304 64 1304 554',
+  'hex': 'M135 554L162 307Q168 246 233 206L420 83Q456 57 524 57H916Q984 57 1020 83L1207 206Q1272 246 1278 307L1305 554',
+  'race': 'M159 554L159 367C159 167 299 58 496 58H944C1141 58 1281 167 1281 367V554'
+}[crown] %}
+{% set width = 60 if crown=='slim' else 76 if crown in ['race','hex'] else 84 %}
+{% set cowl = {
+ 'hex':'M304 350L365 168L420 130H1020L1075 168L1136 350L1046 439H394Z',
+ 'wide':'M307 200Q310 149 389 147L1051 147Q1130 149 1133 200V377Q1133 419 1094 419H346Q307 419 307 377Z',
+ 'race':'M305 309L338 195Q349 158 403 151L585 130H855L1037 151Q1091 158 1102 195L1135 309V405L1010 442H430L305 405Z',
+ 'slim':'M319 269Q320 204 375 200L579 170Q720 151 861 170L1065 200Q1120 204 1121 269V381L989 414H451L319 381Z',
+ 'touring':'M296 265Q297 149 428 142Q720 110 1012 142Q1143 149 1144 265V381Q1144 427 1078 427H362Q296 427 296 381Z',
+ 'sport':'M294 313L347 207Q361 174 427 159L585 134Q720 110 855 134L1013 159Q1079 174 1093 207L1146 313L1091 417L720 443L349 417Z'
+}[crown] %}
+<svg class="cp-cluster" data-ci-limit="{{ spec.limit }}" width="1440" height="530" viewBox="0 0 1440 530" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+     style="--ci-accent:{{ tone }}" fill="#f5f8ff" stroke-linejoin="round">
+  <defs>
+    {% macro gradient(id, stops, x=0, y=1) %}
+    <linearGradient id="di-{{ id }}" x2="{{ x }}" y2="{{ y }}">
+      {% for pos,col in stops %}<stop offset="{{ pos }}%" stop-color="{{ col }}"/>{% endfor %}
+    </linearGradient>
+    {% endmacro %}
+    {{ gradient('silver', [(0,'#616b78'),(6,'#f6fdff'),(13,'#bdc1c8'),(21,'#6c717a'),(42,'#262c36'),(59,'#5f6269'),(75,'#e3e8f1'),(79,'#777e86'),(96,'#26282f'),(100,'#b8bdcb')], 0.29) }}
+    {{ gradient('edge', [(0,'#05080d'),(10,'#242833'),(23,'#676c77'),(29,'#9ea1a6'),(32,'#31333b'),(51,'#171a24'),(59,'#babec8'),(62,'#6e7282'),(88,'#222732'),(100,'#06090d')], 0.94,0.48) }}
+    {{ gradient('rim', [(0,'#8a8c96'),(1,'#676973'),(5,'#3d414a'),(14,'#292c35'),(38,'#1b1e26'),(69,'#101116'),(100,'#040507')],0.025) }}
+    {{ gradient('leather', [(0,'#040508'),(9,'#15181f'),(29,'#333640'),(43,'#3d4046'),(64,'#15171e'),(92,'#08090d'),(100,'#31333a')],1,0.09) }}
+    {{ gradient('paddle', [(0,'#14171d'),(6,'#868b93'),(11,'#f9fbfe'),(17,'#9da3ae'),(26,'#555a65'),(79,'#232731'),(100,'#10141a')],1,0.26) }}
+    {{ gradient('dash', [(0,'#888c96'),(4,'#474953'),(20,'#21242c'),(33,'#08090b'),(37,'#535462'),(51,'#252730'),(65,'#171921'),(76,'#0a0b11'),(100,'#030407')]) }}
+    {{ gradient('black', [(0,'#030307'),(6,'#171b23'),(55,'#292b35'),(91,'#0c0d14'),(100,'#363a44')],0.14) }}
+    {{ gradient('btn', [(0,'#606573'),(2,'#434755'),(6,'#23272f'),(66,'#0e1016'),(94,'#12141b'),(100,'#040508')],0.11) }}
+    {{ gradient('hub', [(0,'#797d85'),(3,'#40434b'),(27,'#2f333c'),(52,'#202229'),(98,'#0a0b0f')],0.13) }}
+    {{ gradient('flank', [(0,'#04060a'),(18,'#252938'),(30,'#191b22'),(65,'#101115'),(82,'#30323d'),(100,'#06090f')],1,0) }}
+    <linearGradient id="di-glass" x1=".23" x2=".39" y2="1">
+      <stop stop-color="#eff9ff" stop-opacity=".19"/><stop offset=".34" stop-color="#97abca" stop-opacity=".06"/>
+      <stop offset=".52" stop-color="#e0ecff" stop-opacity=".065"/><stop offset=".524" stop-color="#0a1429" stop-opacity="0"/>
+      <stop offset=".95" stop-color="#050910" stop-opacity=".03"/><stop offset="1" stop-color="#f7faff" stop-opacity=".08"/>
+    </linearGradient>
+    <radialGradient id="di-gleam" cx=".5" cy="1" r=".81">
+      <stop stop-color="{{ tone }}" stop-opacity=".28"/><stop offset=".41" stop-color="{{ tone }}" stop-opacity=".09"/>
+      <stop offset="1" stop-color="{{ tone }}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="di-face">
+      <stop stop-color="#292f3e"/><stop offset=".4" stop-color="#121722"/><stop offset=".91" stop-color="#050811"/><stop offset="1" stop-color="#202530"/>
+    </radialGradient>
+    <radialGradient id="di-light">
+      <stop stop-color="#fff"/><stop offset=".32" stop-color="currentColor"/>
+      <stop offset=".47" stop-color="currentColor" stop-opacity=".42"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="di-weave" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(28) skewX(-15)">
+      <rect width="8" height="8" fill="#0a0b10"/>
+      <path d="M0 2H4M4 6H8" stroke="#313440" stroke-width="4"/>
+      <path d="M0 0.7H4M4 4.7H8" stroke="#5a5d64" stroke-width=".52"/>
+      <path d="M1 0V8M3 0V8M5 0V8M7 0V8" stroke="#05070c" stroke-width=".4"/>
+    </pattern>
+    <pattern id="di-holes" patternUnits="userSpaceOnUse" width="8" height="11" patternTransform="rotate(15)">
+      <path d="M2 3.5h.01M6 9h.01" stroke-linecap="round" stroke-width="3.4" stroke="#afb9cc" opacity=".46"/>
+      <path d="M2 2.5h.01M6 8h.01" stroke-linecap="round" stroke-width="3.4" stroke="#010202"/>
+    </pattern>
+    <pattern id="di-grain" patternUnits="userSpaceOnUse" width="27" height="14" patternTransform="rotate(27)">
+      <path d="M0 4L4 5L9 3L14 5L18 3H23L27 4M0 10L4 8L9 11H14L20 9L23 11L27 10M4 8V5M9 3L10 0M9 11L10 14M14 5L12 9M18 3L20 9M23 3L24 0M23 11L24 14" stroke="#010105" stroke-width="1.1" fill="none" opacity=".44"/>
+      <path d="M0 5L4 6L9 4L14 6L18 4H23M4 9L9 12H14L20 10" stroke="#f1f4fe" stroke-width=".52" fill="none" opacity=".22"/>
+    </pattern>
+    <pattern id="di-mill" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 2H4" stroke="#afb9cc" stroke-width=".8" opacity=".35"/>
+    </pattern>
+    <pattern id="di-cells" width="22" height="12.7" patternUnits="userSpaceOnUse">
+      <path d="M3.67 0H11L14.67 6.35L11 12.7H3.67L0 6.35Z M14.67 6.35H22" stroke="{{ tone }}" stroke-width=".7" fill="none"/>
+    </pattern>
+    <path id="di-cowl" d="{{ cowl }}"/>
+    <path id="di-arch" d="{{ arch }}"/>
+    <path id="di-panel" d="M-10 190Q310 142 720 164Q1130 142 1450 190V540H-10Z"/>
+    <path id="di-grip" d="M96 566Q79 389 138 273L234 311Q223 349 261 391L275 540Z"/>
+    <clipPath id="di-window"><use href="#di-cowl"/></clipPath>
+    <clipPath id="di-crown"><rect x="478" y="0" width="484" height="180" rx="60"/></clipPath>
+  </defs>
+  <use href="#di-panel" fill="url(#di-dash)" stroke="#161823" stroke-width="6"/>
+  <use href="#di-panel" fill="url(#di-grain)" opacity=".75"/>
+  <path d="M0 219Q321 176 720 195Q1119 176 1440 219" stroke="#050606" fill="none" stroke-width="8"/>
+  <path d="M0 219Q321 176 720 195Q1119 176 1440 219" stroke="{{ trim }}" fill="none" stroke-width="2.3" stroke-dasharray="7 3"/>
+  {% for mirror in [false,true] %}
+  <g transform="{{ 'translate(1440 0) scale(-1 1)' if mirror }}">
+    <path d="M0 265L350 255V449L0 470Z" fill="url(#di-weave)" opacity=".74"/>
+    <path d="M0 265L350 255M0 470L350 449" stroke="url(#di-silver)" stroke-width="7"/>
+    <path d="M0 257L350 247" stroke="{{ trim }}" stroke-width="3"/>
+    {% if vent=='turbine' %}
+    <g transform="translate(23 362)">
+      <circle r="113" fill="#07090c" stroke="url(#di-silver)" stroke-width="10"/>
+      <circle r="99" fill="url(#di-black)" stroke="{{ trim }}" stroke-width="2"/>
+      <circle r="84" fill="#010204" stroke="url(#di-edge)" stroke-width="12"/>
+      {% for i in range(14) %}
+      <path d="M-11 -19Q-26 -38 -8 -81L-1 -81Q-10 -39 6 -19Z" transform="rotate({{ i * 360 / 14 }})" fill="url(#di-silver)"/>
+      {% endfor %}
+      <circle r="24" fill="url(#di-black)" stroke="url(#di-paddle)" stroke-width="4"/>
+    </g>
+    {% elif vent=='hex' %}
+    <path d="M-8 286H73L118 358L73 435H-8" stroke="url(#di-silver)" fill="#030406" stroke-width="13"/>
+    <path d="M-8 296H68L106 358L68 425H-8" stroke="{{ trim }}" fill="url(#di-cells)" stroke-width="2"/>
+    {% else %}
+    <rect x="-50" y="295" width="176" height="144" rx="{{ 48 if lotus else 14 }}" stroke="url(#di-edge)" fill="#010106" stroke-width="9"/>
+    {% if vent=='vanes' %}
+      {% for i in range(7) %}<rect x="{{ 6 + i*16 }}" y="308" width="7" height="117" rx="4" fill="url(#di-paddle)" transform="skewX(-7) translate(38)"/>{% endfor %}
+    {% else %}
+      {% for i in range(8) %}<rect x="-5" y="{{ 307 + i*16 }}" width="120" height="10" rx="4" fill="url(#di-hub)"/>{% endfor %}
+    {% endif %}
+    <rect x="-10" y="357" width="67" height="14" rx="5" fill="url(#di-silver)"/>
+    {% endif %}
+  </g>
+  {% endfor %}
+  <use href="#di-cowl" fill="#06070d" stroke="#040509" stroke-width="76"/>
+  <use href="#di-cowl" fill="none" stroke="url(#di-rim)" stroke-width="67"/>
+  <use href="#di-cowl" fill="none" stroke="url(#di-{{ 'grain' if crown=='touring' else 'weave' }})" stroke-width="58" opacity=".46"/>
+  <use href="#di-cowl" fill="none" stroke="url(#di-edge)" stroke-width="20"/>
+  <use href="#di-cowl" fill="#040812" stroke="#050609" stroke-width="15"/>
+  <g class="ci-lit" clip-path="url(#di-window)">
+    <use href="#di-cowl" fill="url(#di-gleam)"/>
+    {% include 'cockpit/digital_display.svg.html' %}
+    <use href="#di-cowl" fill="url(#di-glass)"/>
+  </g>
+  {% include 'cockpit/digital_wheel.svg.html' %}
+</svg>

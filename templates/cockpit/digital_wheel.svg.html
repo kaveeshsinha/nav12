@@ -1,0 +1,118 @@
+{# Blades behind the rim, with a generous hit area around the engraved glyphs. #}
+{% set blade = 'M236 412L237 278L271 212H312L302 376L382 451H268Z' if crown in ['hex','race'] else 'M239 402Q206 303 274 221Q282 212 309 211L306 379L381 457H269Z' %}
+{% for mirror in [false,true] %}
+<g transform="{{ 'translate(1440 0) scale(-1 1)' if mirror }}">
+  <path d="M45 361L335 349L421 419L51 412Z" fill="url(#di-black)" stroke="#08090d" stroke-width="4"/>
+  <g data-paddle="{{ 1 if mirror else -1 }}">
+    <path d="{{ blade }}" fill="url(#di-paddle)" stroke="url(#di-silver)" stroke-width="2.5"/>
+    <path d="{{ blade }}" fill="url(#di-{{ 'weave' if grip=='weave' else 'mill' }})" opacity=".34"/>
+    <path d="M297 251L288 355" fill="none" stroke="{{ trim }}" stroke-width="2.3" opacity=".7"/>
+    <path d="M252 309H282{% if mirror %}M267 294V324{% endif %}" class="ci-blade" stroke="white" stroke-width="4.5"/>
+  </g>
+</g>
+{% endfor %}
+<g fill="none">
+  <use href="#di-arch" stroke="#030408" stroke-width="{{ width+12 }}" transform="translate(0 6)"/>
+  <use href="#di-arch" stroke="url(#di-rim)" stroke-width="{{ width+3 }}"/>
+  <use href="#di-arch" stroke="url(#di-{{ grip }})" stroke-width="{{ width-2 }}" opacity="{{ 0.56 if grip=='weave' else 0.38 }}"/>
+  <use href="#di-arch" stroke="#07080b" stroke-width="5" transform="translate(0 {{ width/2-9 }})"/>
+  <use href="#di-arch" stroke="{{ trim }}" stroke-width="2.5" stroke-dasharray="8 3.5" transform="translate(0 {{ width/2-9 }})"/>
+  <use href="#di-arch" stroke="#b2b9c9" opacity=".32" stroke-width="2" transform="translate(0 -{{ width/2-5 }})"/>
+</g>
+{% if crown in ['race','slim'] %}
+<use href="#di-arch" stroke="url(#di-weave)" stroke-opacity=".8" stroke-width="{{ width-6 }}" clip-path="url(#di-crown)" fill="none"/>
+{% endif %}
+{% if crown in ['race','slim','hex'] %}
+<path d="M576 38L588 29H852L864 38V78L854 86H586L576 78Z" fill="url(#di-black)" stroke="url(#di-edge)" stroke-width="3"/>
+{% else %}
+<rect x="590" y="35" width="260" height="42" rx="21" stroke="url(#di-edge)" stroke-width="3" fill="url(#di-btn)"/>
+{% endif %}
+<g transform="translate(720 {{ 59 if crown in ['slim','race','hex'] else 56 }})">
+  {% for i in range(-6,7) %}
+  {% set color = '#63ffc8' if i<0 else '#ffff86' if i<3 else red %}
+  <g transform="translate({{ i*18 }} 0)" color="{{ color }}">
+    {% if crown in ['race','hex','wide'] %}
+    <rect x="-7" y="-11" width="14" height="22" rx="3" fill="#06070a" stroke="#515561"/>
+    <rect x="-5" y="-9" width="10" height="18" rx="2" fill="url(#di-hub)"/>
+    {% else %}
+    <circle r="8" fill="#080b10" stroke="#41424a"/><circle r="6" fill="url(#di-hub)"/>
+    {% endif %}
+    <g data-ci-lamp opacity="0">
+      <circle r="24" fill="url(#di-light)"/>
+      <rect x="-5" y="-{{ 8 if crown in ['race','hex','wide'] else 5 }}" width="10" height="{{ 16 if crown in ['race','hex','wide'] else 10 }}" rx="4" fill="currentColor"/>
+    </g>
+  </g>
+  {% endfor %}
+</g>
+{% for mirror in [false,true] %}
+<g transform="{{ 'translate(1440 0) scale(-1 1)' if mirror }}">
+  {% if m4 %}
+    {% for color in ['#56caec','#3c5fbd','#f53c52'] %}
+    <path d="M{{ 522+loop.index*12 }} 28l12 78" stroke="{{ color }}" stroke-width="11"/>
+    {% endfor %}
+  {% elif crown=='slim' %}
+    <path d="M531 51L543 100M554 49L566 98" stroke="{{ trim }}" stroke-width="7"/>
+  {% elif crown!='touring' %}
+    <path d="M530 23L543 91M553 21L566 90" stroke="{{ trim }}" stroke-width="{{ 11 if sto else 6 }}"/>
+  {% endif %}
+  <g transform="{{ 'translate(48 0) scale(.82 1)' if crown in ['slim','race'] }}">
+    <use href="#di-grip" fill="url(#di-leather)" stroke="#030507" stroke-width="4"/>
+    <use href="#di-grip" fill="url(#di-{{ 'holes' if grip!='grain' else 'grain' }})" opacity=".63"/>
+    <path d="M134 281L224 317Q211 360 250 398" fill="none" stroke="#020205" stroke-width="7"/>
+    <path d="M134 281L224 317Q211 360 250 398" fill="none" stroke="{{ trim }}" stroke-dasharray="6 3" stroke-width="2.4"/>
+  </g>
+  {% if crown=='slim' %}
+    <path d="M221 395Q294 401 455 472L682 515L661 554H252Z" fill="url(#di-edge)" stroke="#08090e" stroke-width="7"/>
+    <path d="M241 413L453 485L597 525L598 567H280Z" fill="url(#di-weave)" stroke="url(#di-silver)" stroke-width="4"/>
+    <path d="M305 452L560 534" stroke="{{ trim }}" stroke-width="4"/>
+  {% else %}
+  <g transform="{{ 'translate(0 12)' if turbo or sto }}">
+    {% set spoke = 'M223 399L244 381L561 443L695 499L646 570L235 554Z' if crown in ['race','hex'] else 'M221 425Q235 386 301 398L656 481L709 566L227 548Z' %}
+    <path d="{{ spoke }}" fill="url(#di-paddle)" stroke="#06080a" stroke-width="8"/>
+    <path d="{{ spoke }}" fill="url(#di-{{ grip }})" opacity=".52"/>
+    <path d="M239 422L258 406L572 467L618 546H240Z" fill="url(#di-btn)" stroke="url(#di-edge)" stroke-width="3"/>
+    <g transform="translate(263 418) rotate(11)">
+      {% if crown=='touring' %}
+      <rect width="246" height="55" rx="25" fill="url(#di-black)" stroke="url(#di-silver)" stroke-width="2"/>
+      <rect y="64" width="246" height="54" rx="23" fill="url(#di-black)" stroke="url(#di-silver)" stroke-width="2"/>
+      {% else %}
+      {% for i in range(3) %}
+      <rect x="{{ i*77 }}" y="0" width="73" height="63" rx="11" fill="url(#di-black)" stroke="#000" stroke-width="2"/>
+      {% endfor %}
+      {% endif %}
+      <g fill="none" stroke="#e3edff" stroke-opacity=".82" stroke-width="2">
+        <path d="M26 34L36 23L46 34M182 24L192 35L202 24"/>
+        <path d="M37 79L51 93H20M102 80H124M102 91H124"/>
+      </g>
+      <rect x="94" y="13" width="39" height="34" rx="8" fill="url(#di-paddle)" stroke="url(#di-black)" stroke-width="6"/>
+      {% for j in range(7) %}<path d="M98 {{ 17+j*4 }}H129" stroke="#0c0d11" stroke-width="1.2"/>{% endfor %}
+    </g>
+    {% if hybrid or sto or m4 or key=='mercedes-amg-gt-63' %}
+    <g transform="translate(521 488) scale(.84)">
+      <circle r="48" fill="url(#di-edge)" stroke="#050609" stroke-width="3"/>
+      <circle r="41" fill="url(#di-black)" stroke="#0f1016" stroke-width="3"/>
+      {% for i in range(-5,6) %}<path d="M0 -36V-29" transform="rotate({{ i*22 }})" stroke="#ddd" stroke-width="2"/>{% endfor %}
+      <circle r="25" fill="{{ trim }}"/><path d="M0 -32V13" stroke="#15161b" stroke-width="11" transform="rotate(40)"/>
+    </g>
+    {% endif %}
+  </g>
+  {% endif %}
+</g>
+{% endfor %}
+{% set boss = 'M457 550L546 451L606 436H834L894 451L983 550Z' if hub=='shield' else 'M431 555L511 474L599 459H841L929 474L1009 555Z' if hub=='bar' else 'M476 565Q537 436 720 438Q903 436 964 565Z' %}
+<path d="{{ boss }}" stroke="#020304" stroke-width="16"/>
+<path d="{{ boss }}" fill="url(#di-hub)" stroke="url(#di-edge)" stroke-width="7"/>
+<path d="{{ boss }}" fill="url(#di-grain)" opacity=".7"/>
+<g transform="translate(720 {{ 501 if hub!='bar' else 505 }})">
+  {% if hub=='disc' %}
+    <circle cy="31" r="75" fill="url(#di-black)" stroke="url(#di-silver)" stroke-width="4"/>
+    <circle cy="31" r="68" fill="url(#di-face)" stroke="{{ tone }}" stroke-width="1"/>
+  {% elif hub=='shield' %}
+    <path d="M-119 -29L-95 -47H95L119 -29L81 56H-81Z" fill="url(#di-btn)" stroke="url(#di-silver)" stroke-width="3"/>
+    <path d="M-59 -37H59" stroke="{{ trim }}" stroke-width="4"/>
+  {% else %}
+    <rect x="-132" y="-29" width="264" height="57" rx="18" fill="url(#di-black)" stroke="url(#di-paddle)" stroke-width="3"/>
+    <path d="M-110 0H-78M78 0H110" stroke="{{ tone }}" stroke-width="3"/>
+  {% endif %}
+  <text text-anchor="middle" y="8" font-weight="760" font-size="{{ 23 if turbo or badge|length>6 else 29 }}" font-style="italic" letter-spacing="{{ 1 if hub=='disc' else 3 }}" fill="{{ tone if hub!='bar' else '#f2f5fc' }}">{{ badge }}</text>
+</g>

@@ -3,12 +3,15 @@
   const root = document.querySelector('[data-cockpit]');
   const find = selector => root.querySelector(selector);
   const all = selector => [...root.querySelectorAll(selector)];
-  const brand = root.dataset.cockpit;
+  const slug = root.dataset.car;
   const spec = JSON.parse(root.dataset.spec);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const drive = new CockpitModel(spec, down => engine?.shift(down));
-  const road = makeRoad(find('.cp-road'), brand);
+  const road = makeRoad(find('.cp-road'), slug);
   const telemetry = new TelemetryPanel(review);
+  const picker = find('#cp-cars');
+  const search = picker.querySelector('input');
+  const models = all('.cp-models a');
   const start = find('[data-start]');
   const auto = find('[data-auto]');
   const pedals = all('[data-pedal]');
@@ -41,6 +44,36 @@
   const activeHint = () => drive.auto
     ? 'Automatic shifting. Hold ↑ to accelerate or ↓ to brake. Use ← and → to shift.'
     : 'Manual shifting. Use − and + or ← and →. Tap Manual to return to Auto.';
+
+  // Filter the server-rendered links locally, including accented model names.
+  const normalize = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const labels = models.map(el => normalize(el.textContent + el.dataset.engine));
+  function filter() {
+    const terms = search.value.trim().split(/\s+/).map(normalize);
+    let count = 0;
+    models.forEach((link, i) => {
+      link.hidden = !terms.every(term => labels[i].includes(term));
+      if (!link.hidden) count++;
+    });
+    write(find('[data-total]'), count + (count === 1 ? ' car' : ' cars'));
+    find('.cp-empty').hidden = count !== 0;
+    picker.scrollTop = 0;
+  }
+  search.addEventListener('input', filter);
+  search.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) models.find(link => !link.hidden)?.click();
+  });
+  find('[data-picker]').addEventListener('click', () => {
+    hide();
+    search.value = '';
+    picker.showModal();
+    filter();
+    if (matchMedia('(pointer:fine)').matches) search.focus();
+  });
+  picker.addEventListener('click', event => {
+    if (event.target === picker) picker.close();
+  });
+  picker.addEventListener('close', show);
 
   function updateVolume() {
     const silent = muted || !volume.valueAsNumber;
@@ -149,7 +182,7 @@
     } else {
       drive.start();
       enableAudio();
-      engine?.start(brand);
+      engine?.start(slug);
     }
     setControls();
   }
@@ -163,7 +196,7 @@
     if (!drive.shift(direction)) {
       const gear = drive.state.gear;
       write(hint, direction < 0 && gear === 1 ? 'Already in first gear.'
-        : direction > 0 && gear === spec.gears.length ? 'Already in seventh gear.'
+        : direction > 0 && gear === spec.gears.length ? 'Already in top gear.'
         : direction < 0 ? 'Slow down before shifting down.' : 'Shift in progress.');
       return;
     }
@@ -200,7 +233,7 @@
     button.addEventListener('contextmenu', event => event.preventDefault());
   }
   document.addEventListener('keydown', e => {
-    if (e.metaKey || e.altKey || e.ctrlKey || replay || comparing ||
+    if (picker.open || e.metaKey || e.altKey || e.ctrlKey || replay || comparing ||
         e.target.closest('input,select,textarea,[contenteditable=true]')) return;
     const action = {ArrowUp:'throttle', ArrowDown:'brake'}[e.key]
       || (['Enter',' '].includes(e.key) && e.target.dataset.pedal);
@@ -258,7 +291,10 @@
     write(find('.cp-audio-speed output'), test.valueAsNumber.toLocaleString('en-US'));
     sides.forEach((button, i) => {
       press(button, i === side);
-      button.parentElement.style.setProperty('--channel', voices[i].selectedOptions[0].dataset.tone);
+      const {name, make, tone, voiceLabel} = voices[i].selectedOptions[0].dataset;
+      button.parentElement.style.setProperty('--channel', tone);
+      write(button.parentElement.querySelector('strong'), name);
+      write(button.parentElement.querySelector('small'), make + ' · ' + voiceLabel);
     });
     redraw();
   }
@@ -286,7 +322,7 @@
   test.addEventListener('input', syncPair);
 
   function redraw() {
-    if (!frame && !document.hidden) frame = requestAnimationFrame(paint);
+    if (!frame && !document.hidden && !picker.open) frame = requestAnimationFrame(paint);
   }
   function paint(now) {
     frame = 0;
@@ -305,7 +341,7 @@
     if (replay?.playing && heardGear && heardGear !== state.gear) engine?.shift(state.gear < heardGear);
     heardGear = state.gear;
     if (comparing) engine?.update(selected().value, rpm, .57);
-    else if (state.running && (!replay || replay.playing)) engine?.update(brand, rpm, state.throttle);
+    else if (state.running && (!replay || replay.playing)) engine?.update(slug, rpm, state.throttle);
     else engine?.stop();
 
     paintCluster(reduced.matches ? {...state, sweep:0} : state);
@@ -320,7 +356,7 @@
         write(hold, replay.playing ? 'Pause' : 'Play');
       }
       write(find('[data-frequency]'), Math.round(rpm).toLocaleString('en-US'));
-      write(trace, comparing ? selected().text : voices[0].querySelector('[value="' + brand + '"]').text);
+      write(trace, comparing ? selected().text : voices[0].querySelector('[value="' + slug + '"]').text);
       write(find('[data-listening]'), !unmute.hidden ? 'Muted' : comparing ? 'Listening to ' + sides[side].dataset.side
         : replay ? 'Replay waveform' : 'Exhaust waveform');
       if (scopeVisible) drawScope();
@@ -345,6 +381,7 @@
     if (context && context.state !== 'closed') context.suspend().catch(() => {});
   }
   function show() {
+    if (picker.open || document.hidden) return;
     if (context?.state === 'suspended' && (drive.state.running || comparing) && !replay) enableAudio();
     setControls();
   }

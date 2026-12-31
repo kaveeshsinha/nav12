@@ -1,0 +1,205 @@
+{# Instrument primitives in display coordinates. The live bar and its background
+   share a path, so both linear and curved scales use the same engine clock. #}
+{% macro label(x,y,caption,size=15,color=pale,spacing=2.4) %}
+<text x="{{ x }}" y="{{ y }}" text-anchor="middle" font-size="{{ size }}" fill="{{ color }}" letter-spacing="{{ spacing }}" font-weight="600">{{ caption }}</text>
+{% endmacro %}
+{% macro read(x,y,signal,size=58,color='#f6faff',unit=true) %}
+<text x="{{ x }}" y="{{ y }}" text-anchor="middle" font-size="{{ size }}" fill="{{ color }}" letter-spacing="-.045em" font-weight="{{ 670 if signal=='gear' else 550 }}" data-ci-value="{{ signal }}">{{ 'N' if signal=='gear' else '0' }}</text>
+{% if unit %}{{ label(x,y+27,{'rpm':'RPM','speed':'km/h','gear':'GEAR'}[signal],16) }}{% endif %}
+{% endmacro %}
+{% macro track(path,signal,w=12,color=tone,maximum=none) %}
+<g fill="none" stroke-width="{{ w }}">
+  <path d="{{ path }}" stroke="#374051" stroke-opacity=".75"/>
+  <path d="{{ path }}" data-ci-track="{{ signal }}" {% if maximum %}data-ci-max="{{ maximum }}"{% endif %} pathLength="1" stroke-dasharray="0 1" stroke="{{ color }}"/>
+</g>
+{% endmacro %}
+{% macro pedal(x,y,signal,w=153) %}
+<g transform="translate({{ x }} {{ y }})">
+  {{ label(0,0,signal|upper,13,pale,1.8) }}
+  {{ track('M' ~ -w/2 ~ ' 16h' ~ w,signal,8,red if signal=='brake' else tone) }}
+  {% for i in range(1,16) %}
+  <path d="M{{ -w/2 + w*i/16 }} 11v10" stroke="#0b0d12" stroke-width="2"/>
+  {% endfor %}
+</g>
+{% endmacro %}
+{% macro dial(x,y,r,signal,step,total,color=tone,hand=false) %}
+{% set radius = r*0.707107 %}
+{% set maximum = total*step %}
+{% set face = 'M' ~ -radius ~ ' ' ~ radius ~ ' A' ~ r ~ ' ' ~ r ~ ' 0 1 1 ' ~ radius ~ ' ' ~ radius %}
+<g transform="translate({{ x }} {{ y }})">
+  <circle r="{{ r+9 }}" fill="url(#di-face)" stroke="url(#di-edge)" stroke-width="3"/>
+  <circle r="{{ r-8 }}" stroke="{{ color }}" stroke-opacity=".3" fill="none"/>
+  {{ track(face,signal,9,color,maximum) }}
+  {% if signal=='rpm' %}
+  <path d="{{ face }}" stroke="{{ red }}" stroke-width="5" pathLength="1" stroke-dasharray="0 {{ spec.limit/maximum }} 1 0" fill="none" opacity=".86"/>
+  {% endif %}
+  {% for i in range(total*5+1) %}
+  {% set angle = -135+i*54/total %}
+  {% set major=i%5==0 %}
+  <g transform="rotate({{ angle }})" fill="{{ red if signal=='rpm' and i*step/5>=spec.limit else '#e3ecfa' }}">
+    <rect x="{{ -1.8 if major else -0.7 }}" y="{{ -r+5 }}" width="{{ 3.6 if major else 1.4 }}" height="{{ 13 if major else 6 }}"/>
+    {% if major %}<text transform="translate(0 {{ -r+30 }}) rotate({{ -angle }})" y="5.5" text-anchor="middle" font-weight="560" font-size="{{ 16 if step==1000 else 14 }}">{{ i//5 if step==1000 else step*i//5 }}</text>{% endif %}
+  </g>
+  {% endfor %}
+  {% if hand %}
+  <g data-ci-pointer="{{ signal }}" data-ci-start="-135" data-ci-end="135" data-ci-max="{{ maximum }}" transform="rotate(-135)">
+    <path d="M-5 -{{ r-17 }}L0 -{{ r+8 }}L5 -{{ r-17 }}Z" fill="#fff" stroke="{{ red }}" stroke-width="2"/>
+  </g>
+  {% endif %}
+</g>
+{% endmacro %}
+{% macro scale(x,y,w,n) %}
+<g transform="translate({{ x }} {{ y }})">
+  {{ track('M0 0H' ~ w,'rpm',19,tone,n*1000) }}
+  {% for i in range(5*n+1) %}
+  <g transform="translate({{ i*w/(5*n) }} 0)">
+    <rect x="-1.3" y="-11" width="2.6" height="22" fill="#05080f"/>
+    {% if i%5==0 %}
+    <path d="M0 11v6" stroke="#b1b9cc" stroke-width="2"/>
+    {{ label(0,36,i//5,17,red if i*200>=spec.limit else pale,0) }}
+    {% endif %}
+  </g>
+  {% endfor %}
+  <path d="M{{ w*spec.limit/(n*1000) }} -13H{{ w }}" stroke="{{ red }}" stroke-width="4"/>
+</g>
+{% endmacro %}
+{% macro wing(x,y,side,signal,color) %}
+<g transform="translate({{ x }} {{ y }}) scale({{ side }} 1)">
+  <path d="M-9 0L-57 -39L-79 -130L-7 -199H178L224 -155H20L-15 -114L0 -55L44 -10Z" fill="{{ color }}" opacity=".07"/>
+  {{ track('M-7 0L-40 -35L-61 -130L4 -190H176',signal,13,color) }}
+  <path d="M-7 0L-40 -35L-61 -130L4 -190H176" fill="none" stroke="#070b10" stroke-width="15" stroke-dasharray="2 8"/>
+  <path d="M-9 -23L-28 -43L-46 -125L10 -178H162" stroke="{{ color }}" stroke-width="2" fill="none"/>
+</g>
+{% endmacro %}
+{% if key=='lamborghini-revuelto' %}
+  {# Angular hybrid display with the gear suspended between two offset chevrons. #}
+  <path d="{{ cowl }}" fill="url(#di-cells)" opacity=".29"/>
+  <path d="M345 318L409 211H563L628 318M812 318L877 211H1031L1095 318" fill="#0a0d16" stroke="{{ tone }}" stroke-width="1.5"/>
+  {{ track('M403 192L441 155H999L1037 192','rpm',14) }}
+  {{ label(720,189,'V12   /   HYBRID',15,tone,4) }}
+  <path d="M595 305L657 208H783L845 305L783 403H657Z" fill="#0c1019" stroke="url(#di-silver)" stroke-width="4"/>
+  {% for mirror in [false,true] %}
+    <g transform="{{ 'translate(1440) scale(-1 1)' if mirror }}" stroke="{{ tone }}" fill="none">
+      <path d="M639 379L592 305L639 231" stroke-width="7"/><path d="M613 366L575 305L613 244" stroke-width="2"/>
+    </g>
+  {% endfor %}
+  {{ read(720,339,'gear',116,tone) }}
+  {{ read(482,299,'speed',65) }}{{ read(958,297,'rpm',48) }}
+  {{ pedal(493,359,'brake',170) }}{{ pedal(947,359,'throttle',170) }}
+{% elif key=='mercedes-amg-gt-63' %}
+  {# Two full turbine rings with a narrow central gear and pedal column. #}
+  {% for x in [479,961] %}
+  <g transform="translate({{ x }} 286)">
+    <circle r="137" fill="url(#di-black)" stroke="url(#di-silver)" stroke-width="2"/>
+    {% for i in range(48) %}
+    <path d="M0 -136L8 -124L12 -124L3 -136Z" fill="url(#di-paddle)" transform="rotate({{ i*7.5 }})"/>
+    {% endfor %}
+  </g>
+  {% endfor %}
+  {{ dial(479,286,113,'speed',50,7,tone,true) }}
+  {{ dial(961,286,113,'rpm',1000,8,'#e1f5ff',true) }}
+  {{ read(479,303,'speed',57) }}{{ read(961,303,'rpm',43) }}
+  {{ label(961,371,'× 1,000',13) }}
+  {{ label(720,184,'GT  63',18,tone,5) }}
+  {{ read(720,269,'gear',85) }}
+  {{ pedal(720,327,'throttle',133) }}{{ pedal(720,376,'brake',133) }}
+{% elif m4 %}
+  {# Mirrored blue and crimson scales slope towards the raised centre marker. #}
+  {{ wing(432,373,1,'speed','#52b7ff') }}
+  {{ wing(1008,373,-1,'rpm','#ff5864') }}
+  {% for color in ['#52b7ff','#6872ec','#ff5864'] %}
+  <path d="M{{ 671+loop.index*18 }} 180l15 -26h15l-15 26Z" fill="{{ color }}"/>
+  {% endfor %}
+  <path d="M613 232L647 192H793L827 232L797 331L720 384L643 331Z" fill="url(#di-face)" stroke="{{ tone }}" stroke-width="1.8"/>
+  <path d="M627 235L654 204H786L813 235" stroke="#c7dbff" stroke-width="2" fill="none"/>
+  {{ read(720,310,'gear',106) }}{{ read(505,286,'speed',62) }}{{ read(935,286,'rpm',48) }}
+  {{ pedal(524,352,'brake') }}{{ pedal(916,352,'throttle') }}
+  {{ label(720,409,'COMPETITION',14,tone,3) }}
+{% elif key=='audi-r8-performance' %}
+  <path d="M307 348L597 191V377H377Z M1133 348L843 191V377H1063Z" fill="{{ tone }}" opacity=".11"/>
+  <path d="M355 352H570L640 401M1085 352H870L800 401" fill="none" stroke="{{ tone }}" stroke-width="3"/>
+  {{ dial(720,283,139,'rpm',1000,10,'#ff5d63',true) }}
+  {{ label(720,223,'V10',16,tone) }}{{ read(720,325,'gear',110,'#f7f9ff',false) }}
+  {{ label(720,368,'RPM × 1,000',14) }}
+  {{ read(467,293,'speed',71) }}{{ read(973,293,'rpm',56) }}
+  {{ pedal(467,378,'brake',127) }}{{ pedal(973,378,'throttle',127) }}
+{% elif key=='mclaren-750s' %}
+  {# Long, low track strip with stepped graduation and a separate gear window. #}
+  <path d="M312 308L620 184H1034L1114 264L1023 412H392Z" fill="#060910"/>
+  <path d="M336 302L603 178H812L917 364L876 409H358Z" fill="url(#di-gleam)"/>
+  {{ track('M358 287L578 201H839L881 250','rpm',21) }}
+  <path d="M358 287L578 201H839L881 250" fill="none" stroke="#0d1018" stroke-width="22" stroke-dasharray="2 10"/>
+  {{ label(684,244,'TWIN TURBO   /   V8',14,tone,4) }}
+  <path d="M869 214H1065L1102 266V367L1018 397H940Z" fill="{{ tone }}"/>
+  {{ read(993,349,'gear',119,'#0c1015',false) }}{{ label(980,252,'GEAR',15,'#10131a') }}
+  {{ read(479,359,'speed',77) }}{{ read(711,328,'rpm',65) }}
+  {{ track('M578 368H834','throttle',7) }}{{ track('M578 384H834','brake',7,red) }}
+{% elif hybrid %}
+  {# A yellow eccentric rev counter flanked by an energy-coloured drive band. #}
+  <path d="M338 211H501L566 280L501 365H312M1102 211H880L808 288L879 365H1128" fill="url(#di-black)" stroke="url(#di-edge)" stroke-width="3"/>
+  <circle cx="670" cy="286" r="147" fill="none" stroke="{{ tone }}" stroke-width="11"/>
+  {{ dial(670,286,127,'rpm',1000,9,tone,true) }}
+  {{ read(670,320,'gear',100,tone,false) }}
+  {{ label(670,353,'RPM × 1,000',13) }}
+  {{ read(436,304,'speed',65) }}{{ read(955,306,'rpm',68) }}
+  <path d="M871 226L861 244H872L867 255L887 236H876L883 226Z" fill="#80edeb"/>
+  {{ label(976,245,'V6  HYBRID',15,'#80edeb',3) }}
+  {{ pedal(455,382,'brake',108) }}{{ pedal(947,382,'throttle',176) }}
+{% elif sto %}
+  {# Contrast gear lozenge and full-width numbered race tach. #}
+  <path d="{{ cowl }}" fill="url(#di-cells)" opacity=".18"/>
+  {{ scale(420,181,600,9) }}
+  <path d="M603 262L646 224H794L837 262V356L785 418H655L603 356Z" fill="{{ tone }}"/>
+  <path d="M595 268L563 305L595 348M845 268L877 305L845 348" stroke="{{ trim }}" stroke-width="8" fill="none"/>
+  {{ read(720,369,'gear',155,'#05161d',false) }}
+  {{ read(463,311,'speed',75) }}{{ read(977,311,'rpm',54) }}
+  {{ pedal(463,369,'brake',140) }}{{ pedal(977,369,'throttle',140) }}
+{% elif turbo %}
+  {# Nested five-pod cluster. The smaller outer dials show pedal input. #}
+  {% for mirror in [false,true] %}
+  <g transform="{{ 'translate(1440) scale(-1 1)' if mirror }}">
+    <circle cx="404" cy="295" r="91" fill="url(#di-face)" stroke="url(#di-silver)" stroke-width="5"/>
+    {{ track('M347 351A80 80 0 0 1 404 215','throttle' if mirror else 'brake',9,tone if mirror else red) }}
+    <path d="M330 297H362" stroke="#d7dce4" stroke-width="2"/>
+  </g>
+  {% endfor %}
+  {% for x in [500,940] %}
+  <circle cx="{{ x }}" cy="291" r="111" fill="url(#di-face)" stroke="url(#di-paddle)" stroke-width="6"/>
+  <circle cx="{{ x }}" cy="291" r="101" fill="none" stroke="#d4e4ef" opacity=".42"/>
+  {% endfor %}
+  {{ read(492,308,'speed',59) }}{{ read(951,308,'rpm',50) }}
+  {{ dial(720,284,132,'rpm',1000,8,'#e8f5ef',true) }}
+  {{ read(720,318,'gear',98,tone,false) }}{{ label(720,355,'RPM × 1,000',14) }}
+  {{ label(491,237,'PDK',14,tone,5) }}{{ label(949,237,'TURBO S',14,tone,3) }}
+{% elif key=='audi-rs6-avant' %}
+  {# Stair-step tach spans the upper left of the wide wagon panel. #}
+  <path d="M336 320L436 179H774L711 250L696 391H336Z" fill="url(#di-gleam)"/>
+  {{ track('M350 319L432 190H716','rpm',22) }}
+  <path d="M350 319L432 190H716" stroke="#0c0d12" stroke-width="24" stroke-dasharray="3 13" fill="none"/>
+  {{ read(544,302,'rpm',68) }}
+  <path d="M762 176H1084L1036 309H714Z" fill="#1b2331" stroke="url(#di-edge)" stroke-width="3"/>
+  <path d="M1012 174H1094L1044 313H962Z" fill="{{ tone }}"/>
+  {{ read(845,264,'speed',90) }}{{ read(1028,270,'gear',65,'#07080d',false) }}
+  {{ pedal(852,353,'throttle',274) }}{{ pedal(539,353,'brake',274) }}
+{% elif key=='lotus-emira-v6-se' %}
+  {# Thin yellow torque arch with the road speed dominant in the middle. #}
+  <path d="M314 350L532 350Q720 180 908 350H1126V424H314Z" fill="#12352c" opacity=".5"/>
+  {{ track('M382 333Q720 -14 1058 333','rpm',14) }}
+  <path d="M382 333Q720 -14 1058 333" stroke="#111718" stroke-width="18" stroke-dasharray="1.5 12" fill="none"/>
+  <path d="M400 351Q720 12 1040 351" stroke="{{ tone }}" fill="none" stroke-width="2" opacity=".74"/>
+  {{ label(720,228,'V6   /   MANUAL',15,tone,3.5) }}
+  {{ read(720,327,'speed',112) }}
+  {{ read(534,338,'gear',75,tone) }}{{ read(903,338,'rpm',47) }}
+  {{ track('M674 386H524','brake',7,red) }}{{ track('M766 386H916','throttle',7) }}
+{% elif key=='lotus-emira-turbo-se' %}
+  {# Off-axis full tach on the left. The right panel carries two input bars. #}
+  <path d="M621 200L737 179H1106V374L949 410H580Z" fill="url(#di-gleam)"/>
+  <path d="M710 182H1037L1095 291M717 382H1022L1064 351" stroke="{{ tone }}" stroke-width="2.5" fill="none"/>
+  {{ dial(570,285,129,'rpm',1000,8,tone,true) }}
+  {{ read(570,301,'rpm',50) }}{{ label(570,363,'× 1,000',13) }}
+  {{ read(810,294,'speed',69) }}
+  <path d="M923 245L949 212H1002L1030 245V309L1007 335H948L923 309Z" fill="#201c33" stroke="{{ tone }}" stroke-width="3"/>
+  {{ read(976,303,'gear',79,tone,false) }}
+  {{ label(812,225,'TURBO SE',15,tone,4) }}
+  {{ track('M750 354H868','brake',7,red) }}{{ track('M882 354H1000','throttle',7) }}
+{% endif %}

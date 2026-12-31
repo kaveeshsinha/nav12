@@ -1,22 +1,110 @@
 // A straight test strip seen through the windscreen. Project markings from their
 // distance down the strip, so they move at the same speed in live view and replay.
 (() => {
+  // Landscape, sun position, zenith, mid-sky, horizon and light. The stationary
+  // scenery is rendered once per cockpit. Only the road furniture moves.
   const skies = {
-    ferrari: ['#252846', '#865162', '#ff9a69', '#ffe0af'],
-    bugatti: ['#060f21', '#103666', '#3663a0', '#9abbdb'],
-    porsche: ['#1c3143', '#526878', '#f2a250', '#fff0cf']
+    'ferrari-812-superfast':        ['ridge', 549, '#252846','#865162','#ff9a69','#ffe0af'],
+    'ferrari-296-gtb':              ['city',  586, '#240f30','#85374d','#fa6452','#ffda85'],
+    'lamborghini-revuelto':         ['city',  902, '#16152a','#784134','#fc8832','#fff6c4'],
+    'lamborghini-huracan-sto':      ['track', 564, '#195185','#418bbf','#addbea','#fffbe8'],
+    'bugatti-chiron':               ['ridge', 549, '#060f21','#103666','#3663a0','#9abbdb'],
+    'bugatti-veyron-16-4':          ['city',  517, '#050e20','#173366','#99699b','#fdc9a4'],
+    'porsche-911-gt3':              ['ridge', 853, '#1c3143','#526878','#f2a250','#fff0cf'],
+    'porsche-911-turbo-s':          ['pines', 562, '#102331','#3a737c','#92bbb6','#f9fde5'],
+    'mclaren-750s':                 ['track', 876, '#302542','#8b4c48','#ff9345','#ffedbb'],
+    'mclaren-f1':                   ['track', 515, '#273141','#6c7b88','#d1c4b6','#fffad0'],
+    'mercedes-amg-gt-63':           ['city',  581, '#041026','#153761','#34719a','#8cd8ff'],
+    'mercedes-sl-65-amg':           ['ridge', 898, '#27435f','#88899c','#ecb1a5','#ffeddb'],
+    'bmw-m4-competition':           ['city',  838, '#110b27','#322157','#9b5794','#ffb7b9'],
+    'bmw-m3-e30':                   ['pines', 514, '#202b48','#6c474d','#e58345','#ffca80'],
+    'audi-r8-performance':          ['track', 550, '#1e131e','#662941','#e73b52','#ffb786'],
+    'audi-rs6-avant':               ['pines', 911, '#11192f','#404460','#af6e7e','#f5c9bc'],
+    'aston-martin-db12':            ['pines', 542, '#193645','#466974','#74b5a6','#fff1c4'],
+    'aston-martin-vanquish':        ['ridge', 505, '#290f29','#772745','#d94751','#ffb687'],
+    'bentley-continental-gt-speed': ['ridge', 878, '#13282e','#366265','#de9c69','#ffdfb0'],
+    'bentley-flying-spur-speed':    ['city',  889, '#221d2e','#68524a','#e3a454','#ffefb3'],
+    'lotus-emira-v6-se':            ['track', 866, '#16404f','#3e858b','#ffdb77','#fffce6'],
+    'lotus-emira-turbo-se':         ['track', 530, '#100b2a','#392a68','#bf80c1','#fee5ff'],
+    'jaguar-f-type-r':              ['ridge', 595, '#242036','#753a3f','#e37645','#ffd588'],
+    'jaguar-e-type':                ['pines', 851, '#324552','#899c8c','#dec996','#fff4cf']
   };
-  function vista(brand) {
+
+  function horizon(c, terrain, random, light) {
+    const line = (x,y,u,v) => {
+      c.beginPath();
+      c.moveTo(x,y);
+      c.lineTo(u,v);
+      c.stroke();
+    };
+    if (terrain === 'city') {
+      // Two receding rows of towers, with shorter silhouettes at the vanishing point.
+      for (const layer of [0,1]) {
+        for (let x = -20; x < 1440;) {
+          const w = 8 + Math.floor(random()*26);
+          const y = 110 - (6 + random()**2 * 100) * Math.min(1, Math.abs(720-x) / 420) + layer*12;
+          c.fillStyle = layer ? '#101621' : '#242735e0';
+          c.fillRect(x, y, w, 115-y);
+          c.fillRect(x+w*.17, y-4, w*.54, 5);
+          if (y < 70 && random() < .25) {
+            c.fillRect(x+w/2, y-19, 1, 16);
+            c.fillStyle='#ff725a';
+            c.fillRect(x+w/2, y-19, 1.5, 1.5);
+          }
+          for (let row = y+3; row < 112; row += 4) {
+            c.fillStyle = random() > .4 ? light + '75' : '#e1f6ffa3';
+            for (let col = x+2; col < x+w-2; col += 4) {
+              if (random() < .34) c.fillRect(col,row,2,1.2);
+            }
+          }
+          x += w + random()*2;
+        }
+      }
+    } else if (terrain === 'pines') {
+      for (let layer=0; layer<3; layer++) {
+        c.fillStyle=['#20313dc0','#18242e','#11191f'][layer];
+        for (let x=0; x<1440; x+=3+random()*8) {
+          const scale=Math.abs(x-720)/720;
+          const height=(1+random()*.52) * (8+scale*(62-18*layer)+4*Math.sin(x/58));
+          c.beginPath();
+          for (let i=0; i<3; i++) {
+            const y=114-height*(1-.24*i), w=height*(.087+.024*i);
+            c.moveTo(x,y);
+            c.lineTo(x-w,y+height*.56);
+            c.lineTo(x+w,y+height*.56);
+          }
+          c.fill();
+        }
+      }
+    } else if (terrain === 'track') {
+      for (const side of [-1,1]) {
+        c.save();
+        c.translate(720,114);
+        c.transform(side,-.13,0,1,0,0);
+        c.fillStyle='#182332';
+        c.fillRect(155,-4,580,118);
+        c.fillStyle='#8696a7';
+        c.fillRect(155,-6,580,2);
+        c.fillStyle=light;
+        c.fillRect(155,-2,580,1.3);
+        c.strokeStyle='#e1edff45';
+        for (let x=161; x<730; x*=1.056) line(x,1,x,x*.125);
+        c.strokeStyle='#d0e0ef33';
+        for (let i=1;i<6;i++) line(155,3*i,730,14*i);
+        c.restore();
+      }
+    }
+  }
+  function vista(slug) {
     const backdrop = document.createElement('canvas');
     backdrop.width = 1440;
     backdrop.height = 315;
     const c = backdrop.getContext('2d');
-    const colors = skies[brand];
+    const [terrain, sun, ...colors] = skies[slug];
     const sky = c.createLinearGradient(0, 0, 0, 114);
     [0, .5, .85, 1].forEach((stop, i) => sky.addColorStop(stop, colors[i]));
     c.fillStyle = sky;
     c.fillRect(0, 0, 1440, 116);
-    const sun = brand === 'porsche' ? 853 : 549;
     const glow = c.createRadialGradient(sun, 98, 1, sun, 98, 255);
     glow.addColorStop(0, colors[3]);
     glow.addColorStop(.19, colors[2] + 'b3');
@@ -28,7 +116,7 @@
     c.arc(sun, 95, 10, 0, Math.PI * 2);
     c.fill();
 
-    let seed = 61;
+    let seed = terrain === 'ridge' ? 61 : sun;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     for (let i = 0; i < 95; i++) {
       c.fillStyle = i % 2 ? '#ffcda018' : '#201c3814';
@@ -51,6 +139,7 @@
       c.lineTo(1440, 117);
       c.fill();
     });
+    horizon(c,terrain,random,colors[3]);
     const asphalt = c.createLinearGradient(0, 112, 0, 273);
     asphalt.addColorStop(0, '#635c65');
     asphalt.addColorStop(.18, '#302f3b');
@@ -69,10 +158,10 @@
     return backdrop;
   }
 
-  window.makeRoad = (canvas, brand) => {
+  window.makeRoad = (canvas, slug) => {
     const c = canvas.getContext('2d');
     if (!c) return () => {};
-    const base = vista(brand);
+    const base = vista(slug);
     let previous = -1;
     const path = (points, color, width) => {
       c.beginPath();

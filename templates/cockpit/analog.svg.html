@@ -1,0 +1,494 @@
+{# Original, model-inspired instruments. Coordinates are relative to the windscreen.
+   The common face has a radius of 150. It can be rescaled or swept in reverse. #}
+{% set model, badge, hide, lining, hand, material = {
+  'jaguar-e-type': ('etype', 'E TYPE', '#684036', '#263e35', '#fff6d8', 'walnut'),
+  'bmw-m3-e30': ('e30', 'M3', '#393a3d', '#222428', '#ff6d18', 'grain'),
+  'mercedes-sl-65-amg': ('sl', 'SL 65', '#526172', '#34424e', '#e33040', 'brushed'),
+  'mclaren-f1': ('f1', 'F1', '#414042', '#262426', '#ff641d', 'carbon'),
+  'bugatti-veyron-16-4': ('veyron', '16.4', '#375381', '#765039', '#ff3e42', 'turned'),
+  'bentley-continental-gt-speed': ('gt', 'GT', '#2e574c', '#1c4837', '#f2f9fa', 'diamond'),
+  'bentley-flying-spur-speed': ('spur', 'SPEED', '#835439', '#664132', '#882226', 'walnut'),
+  'aston-martin-db12': ('db', 'DB12', '#234c49', '#224d49', '#b7fff3', 'brushed'),
+  'aston-martin-vanquish': ('vanquish', 'VANQUISH', '#672c3b', '#422431', '#ff496b', 'carbon'),
+  'jaguar-f-type-r': ('ftype', 'R', '#41444b', '#4d3827', '#ffa55c', 'carbon')
+}[car.slug] %}
+{% set ink = spec.tone %}
+{% set classic = model == 'etype' %}
+{% set early = model in ('etype', 'e30', 'f1') %}
+{% set rich = model in ('gt', 'spur', 'veyron') %}
+{% set race = model in ('f1', 'vanquish', 'ftype') %}
+{% set tach_max = (spec.limit // 1000 + 1) * 1000 %}
+{% set speed_max = ((spec.vmax + 39) // 40) * 40 %}
+
+{% macro dial(key, x, y, radius, legend, finish='dark', reverse=false, sweep=124) %}
+  {% set tacho = key == 'rpm' %}
+  {% set max_value = tach_max if tacho else speed_max %}
+  {% set step = 1000 if tacho else 40 %}
+  {% set stops = max_value // step %}
+  {% set divisions = 5 if tacho else 4 %}
+  {% set start = sweep if reverse else -sweep %}
+  {% set pale = finish in ('silver','ivory') %}
+  {% set numerals = '#172331' if pale else '#ffab5f' if model == 'e30' else '#e5ebd5' if classic else '#eff5fa' %}
+  {% set red = '#c40624' if pale else '#ff5b50' %}
+  {% set rim = 'a-chrome' if rich or classic or model == 'sl' else 'a-gun' %}
+  <g transform="translate({{ x }} {{ y }}) scale({{ radius / 150 }})">
+    <circle r="151" cy="5" fill="#010306" stroke="#000" stroke-width="5"/>
+    <circle r="150" fill="url(#{{ rim }})" stroke="#111419" stroke-width="1.5"/>
+    {% if rich or model == 'sl' %}
+    <circle r="146" fill="none" stroke="#131722" stroke-dasharray="1.3 2.1" stroke-width="6" opacity=".65"/>
+    <circle r="142" fill="none" stroke="#f4fbfe" opacity=".85"/>
+    {% endif %}
+    <circle r="141" fill="url(#a-recess)" stroke="#090a0e" stroke-width="2"/>
+    <circle r="135" fill="url(#a-{{ finish }})" stroke="{{ numerals }}" stroke-opacity=".28"/>
+    {% if model not in ('e30','f1') %}
+    <circle r="130" fill="none" stroke="{{ numerals }}" opacity=".54"/>
+    <circle r="82" fill="none" stroke="{{ numerals }}" opacity=".18"/>
+    <circle r="78" fill="none" stroke="{{ numerals }}" opacity=".08" stroke-dasharray="1 2"/>
+    {% endif %}
+    {% if tacho %}
+    <circle r="122" fill="none" stroke="{{ red }}" stroke-width="10"
+        transform="scale({{ -1 if reverse else 1 }} 1) rotate({{ sweep - 90 }}) scale(1 -1)"
+        pathLength="360" stroke-dasharray="{{ 2*sweep*(1 - spec.limit/max_value) }} 360" opacity=".8"/>
+    {% endif %}
+    {% for i in range(stops * divisions + 1) %}
+      {% set major = i % divisions == 0 %}
+      {% set angle = (start * (1 - 2 * i / (stops * divisions)))|round(3) %}
+      {% set hot = tacho and i * step >= spec.limit * divisions %}
+      <g transform="rotate({{ angle }})">
+        <path d="M0 -127v{{ 16 if major else 8 if not tacho and i%2 == 0 else 5 }}"
+              stroke="{{ '#ffe9df' if hot else numerals }}" stroke-width="{{ 4 if major else 1.6 }}"/>
+        {% if major %}
+        <text transform="translate(0 -96) rotate({{ -angle }})" y="7" fill="{{ red if hot else numerals }}"
+          font-weight="{{ 470 if classic or rich else 650 }}" font-size="{{ 23 if tacho else 18 }}" letter-spacing="-.8">{{ i // divisions * (1 if tacho else step) }}</text>
+        {% endif %}
+      </g>
+    {% endfor %}
+    <text y="-49" fill="{{ numerals }}" font-weight="590" font-size="13" letter-spacing="1.8">{{ legend }}</text>
+    <text y="-30" fill="{{ numerals }}" font-weight="480" font-size="13" opacity=".8">{{ 'RPM × 1000' if tacho else 'km/h' }}</text>
+    <g data-ci-pointer="{{ key }}" data-ci-start="{{ start }}" data-ci-end="{{ -start }}" data-ci-max="{{ max_value }}" transform="rotate({{ start }})">
+      <path d="M-5 25L1 -124L8 25Z" fill="#010103" opacity=".48" transform="translate(1 3)"/>
+      <path d="M-4 26L-1.6 -124H1.6L4 26Z" fill="{{ hand }}" stroke="{{ '#64121c' if pale else '#121522' }}" stroke-width=".7"/>
+      <path d="M-1.4 21L0 -123L1 21Z" fill="#fff" opacity=".5"/>
+    </g>
+    <circle r="16" cy="2" fill="#06070d" opacity=".75"/>
+    <circle r="14.5" fill="url(#a-gun)" stroke="url(#a-chrome)" stroke-width="2"/>
+    <circle r="10" fill="url(#a-recess)"/>
+    <rect x="{{ -64 if tacho else -48 }}" y="39" width="{{ 128 if tacho else 96 }}" height="55" rx="{{ 3 if early else 12 }}"
+          fill="#04080d" fill-opacity="{{ 0.14 if pale else 0.58 }}" stroke="{{ numerals }}" stroke-opacity=".14"/>
+    <text data-ci-value="{{ key }}" y="80" fill="{{ numerals }}" font-size="{{ 38 if tacho else 41 }}" letter-spacing="-1.8" font-weight="580">0</text>
+    <circle r="135" fill="url(#a-glass)"/>
+  </g>
+{% endmacro %}
+
+{% macro lights(x, y, count=11, width=15, square=false) %}
+  <g transform="translate({{ x }} {{ y }})">
+    {% for i in range(count) %}
+      {% set color = '#ff3a34' if i >= count - 3 else '#ffb344' if i >= count - 6 else ink %}
+      <g transform="translate({{ (i-(count-1)/2) * width }} 0)">
+        <rect x="-6.5" y="-6" width="13" height="12" rx="{{ 2 if square else 6 }}" fill="#090c10" stroke="url(#a-gun)" stroke-width="1.6"/>
+        <rect x="-5" y="-4.5" width="10" height="9" rx="{{ 1 if square else 5 }}" fill="{{ color }}" opacity=".16"/>
+        <g opacity="0" data-ci-lamp>
+          <circle r="10" fill="{{ color }}" opacity=".2"/>
+          <rect x="-5" y="-4.5" width="10" height="9" rx="{{ 1 if square else 5 }}" fill="{{ color }}"/>
+          <path d="M-2 -2H2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </g>
+      </g>
+    {% endfor %}
+  </g>
+{% endmacro %}
+
+{% macro number(key, x, y, label, size=60, color='#f3f8ff') %}
+  <g transform="translate({{ x }} {{ y }})">
+    <text y="{{ -(size*0.49)|int }}" font-size="15" font-weight="610" letter-spacing="2.7" fill="{{ ink }}">{{ label }}</text>
+    <text data-ci-value="{{ key }}" y="{{ (size*0.43)|int }}" font-size="{{ size }}" letter-spacing="-1.8" fill="{{ color }}" font-weight="570">{{ 'N' if key == 'gear' else 0 }}</text>
+  </g>
+{% endmacro %}
+
+{% macro pedal(key, x, y, width=142) %}
+  {% set color = '#ff725d' if key == 'brake' else ink %}
+  <g transform="translate({{ x }} {{ y }})">
+    <text font-size="13" font-weight="510" fill="#dae3ed" letter-spacing="1.7">{{ key|upper }}</text>
+    <g transform="translate({{ -width/2 }} 9)">
+      <rect width="{{ width }}" height="8" rx="2" fill="{{ color }}" opacity=".18"/>
+      <rect data-ci-bar="{{ key }}" width="{{ width }}" height="8" rx="2" fill="{{ color }}" transform="scale(0 1)"/>
+      <rect width="{{ width }}" height="8" fill="url(#a-segments)"/>
+    </g>
+  </g>
+{% endmacro %}
+
+{% macro pedals(x, y, width=142) %}
+  {{ pedal('throttle', x, y, width) }}
+  {{ pedal('brake', x, y+43, width) }}
+{% endmacro %}
+
+{% macro capsule(x, y, width, height, curve=16) %}
+  <rect x="{{ x-width/2 }}" y="{{ y-height/2 }}" width="{{ width }}" height="{{ height }}" rx="{{ curve }}" fill="url(#a-screen)" stroke="url(#a-gun)" stroke-width="5"/>
+{% endmacro %}
+
+<svg class="cp-cluster" data-ci-limit="{{ spec.limit }}" width="1440" height="530" viewBox="0 0 1440 530" xmlns="http://www.w3.org/2000/svg"
+     aria-hidden="true" style="--ci-accent:{{ ink }}" text-anchor="middle" fill="#f5f8ff" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="a-chrome" x1=".15" y1="0" x2=".45" y2="1">
+      <stop stop-color="#778086"/><stop offset=".12" stop-color="#fbfbeb"/><stop offset=".26" stop-color="#8997a2"/>
+      <stop offset=".31" stop-color="#eff6ff"/><stop offset=".5" stop-color="#545b63"/><stop offset=".53" stop-color="#23272e"/>
+      <stop offset=".71" stop-color="#87929e"/><stop offset=".9" stop-color="#f8f6e4"/><stop offset="1" stop-color="#505770"/>
+    </linearGradient>
+    <linearGradient id="a-gun" x1=".1" x2=".58" y2=".94">
+      <stop stop-color="#a4acba"/><stop offset=".12" stop-color="#585c63"/><stop offset=".4" stop-color="#15191f"/>
+      <stop offset=".63" stop-color="#06090c"/><stop offset=".87" stop-color="#333845"/><stop offset="1" stop-color="#5d6267"/>
+    </linearGradient>
+    <linearGradient id="a-recess" x2="0" y2="1">
+      <stop stop-color="#020305"/><stop offset=".33" stop-color="#101319"/><stop offset="1" stop-color="#454a51"/>
+    </linearGradient>
+    <linearGradient id="a-veneer" x2=".04" y2=".94">
+      <stop stop-color="#8b4c23"/><stop offset=".12" stop-color="#da9b55"/><stop offset=".19" stop-color="#673516"/>
+      <stop offset=".6" stop-color="#34170b"/><stop offset=".8" stop-color="#78411a"/><stop offset=".92" stop-color="#be8244"/><stop offset="1" stop-color="#311407"/>
+    </linearGradient>
+    <linearGradient id="a-hide" x2=".03" y2="1">
+      <stop stop-color="#777579"/><stop offset=".045" stop-color="{{ hide }}"/><stop offset=".24" stop-color="#1c1f25"/><stop offset="1" stop-color="#020305"/>
+    </linearGradient>
+    <linearGradient id="a-dash" x2="0" y2="1">
+      <stop stop-color="#484c53"/><stop offset=".14" stop-color="{{ lining }}"/><stop offset=".4" stop-color="#111419"/>
+      <stop offset=".56" stop-color="#07090c"/><stop offset=".63" stop-color="#292a2e"/><stop offset="1" stop-color="#090a0e"/>
+    </linearGradient>
+    <linearGradient id="a-grip" x1="0" y1=".55" x2="1" y2=".34">
+      <stop stop-color="#030509"/><stop offset=".15" stop-color="#12151c"/><stop offset=".37" stop-color="#34383d"/>
+      <stop offset=".51" stop-color="#1d2027"/><stop offset=".78" stop-color="#101114"/><stop offset=".95" stop-color="#040406"/><stop offset="1" stop-color="#373942"/>
+    </linearGradient>
+    <linearGradient id="a-glass" x1=".4" x2=".7" y2="1">
+      <stop stop-color="#b8d8ff" stop-opacity=".14"/><stop offset=".32" stop-color="#e4edff" stop-opacity=".045"/>
+      <stop offset=".51" stop-color="#d5e7fc" stop-opacity=".054"/><stop offset=".515" stop-color="#324463" stop-opacity=".03"/>
+      <stop offset=".83" stop-color="#182332" stop-opacity=".07"/><stop offset="1" stop-color="#e2e8f6" stop-opacity=".16"/>
+    </linearGradient>
+    <linearGradient id="a-screen" x2=".15" y2="1">
+      <stop stop-color="#141c26"/><stop offset=".45" stop-color="#03070b"/><stop offset=".75" stop-color="#0e1218"/><stop offset="1" stop-color="#04070b"/>
+    </linearGradient>
+    <radialGradient id="a-dark">
+      <stop stop-color="#20242a"/><stop offset=".76" stop-color="#101217"/><stop offset="1" stop-color="#030406"/>
+    </radialGradient>
+    <radialGradient id="a-tint">
+      <stop stop-color="#090d13"/><stop offset=".55" stop-color="#0b111a"/><stop offset=".9" stop-color="{{ ink }}" stop-opacity=".42"/><stop offset="1" stop-color="#020309"/>
+    </radialGradient>
+    <radialGradient id="a-silver">
+      <stop stop-color="#d0d7df"/><stop offset=".5" stop-color="#eff6fa"/><stop offset=".88" stop-color="#c7ced5"/><stop offset="1" stop-color="#74777c"/>
+    </radialGradient>
+    <radialGradient id="a-ivory">
+      <stop stop-color="#ded4bd"/><stop offset=".45" stop-color="#fff6e0"/><stop offset=".87" stop-color="#e7d5b7"/><stop offset="1" stop-color="#948573"/>
+    </radialGradient>
+    <pattern id="a-grain" width="18" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(17)">
+      <path d="M0 0L4 4L11 1L14 5L18 4M4 4L5 8L1 10L0 9M5 8L11 10L14 5M11 10V13M18 9L14 10L13 13" fill="none" stroke="#020305" stroke-width=".7" opacity=".7"/>
+      <path d="M1 2L4 5M12 10L14.5 6M6 9L10 11" fill="none" stroke="#cacbcc" stroke-width=".55" opacity=".38"/>
+    </pattern>
+    <pattern id="a-diamond" width="68" height="40" patternUnits="userSpaceOnUse" patternTransform="skewX(-10)">
+      <path d="M0 0L68 40M0 40L68 0" stroke="#000" stroke-width="8" opacity=".55"/>
+      <path d="M0 1L68 41M0 41L68 1" stroke="#fff9eb" stroke-width="1.5" stroke-dasharray="6 3" opacity=".6"/>
+    </pattern>
+    <pattern id="a-walnut" width="326" height="39" patternUnits="userSpaceOnUse" patternTransform="skewX(18) rotate(-5)">
+      {% for i in range(15) %}
+      <path d="M0 {{ i*2.6 }}q51 {{ (i%7)-5 }} 100 {{ 4-(i%4) }}t110 1Q280 {{ i*2.6-7 }} 326 {{ i*2.6 }}" stroke="{{ '#edb673' if i % 3 else '#120601' }}" fill="none" stroke-width="{{ 1 if i%4 else 2 }}" opacity=".42"/>
+      {% endfor %}
+    </pattern>
+    <pattern id="a-carbon" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(36) skewX(-13)">
+      <rect width="9" height="9" fill="#11131b"/>
+      <path d="M0 2h4.5m0 4.5H9" stroke="#343740" stroke-width="4"/>
+      <path d="M0 0h4.5m0 4.5H9" stroke="#686d7c" stroke-width=".7"/>
+    </pattern>
+    <pattern id="a-turned" width="13" height="10" patternUnits="userSpaceOnUse">
+      <circle cx="6.5" cy="5" r="6" stroke="url(#a-chrome)" stroke-width="2" fill="none"/>
+      <circle cx="6.5" cy="5" r="3.5" stroke="url(#a-chrome)" fill="none"/>
+    </pattern>
+    <pattern id="a-brushed" width="6" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 0H6M2 2H6" stroke="#c7ccd3" stroke-width=".75" opacity=".55"/>
+    </pattern>
+    <pattern id="a-perf" width="9" height="10" patternUnits="userSpaceOnUse">
+      <path d="M2 4h.1M6 9h.1" stroke="#999" stroke-width="4" stroke-linecap="round" opacity=".24"/>
+      <path d="M2 3h.1M6 8h.1" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+    </pattern>
+    <pattern id="a-segments" width="7" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 0V10" stroke="#030406" stroke-width="2"/>
+    </pattern>
+    <path id="a-console" d="M0 181Q720 109 1440 181V530H0Z"/>
+    <path id="a-seam" d="M0 212Q710 140 1440 212"/>
+    <path id="a-shroud" d="{% if early and not race %}M222 528L258 232Q300 116 454 116H986Q1140 116 1182 232L1218 528Z
+      {% elif race %}M190 531L253 238L370 160L537 142L601 92H839L903 142L1070 160L1187 238L1250 531Z
+      {% elif rich %}M198 534Q225 172 420 163Q510 157 592 111Q720 46 848 111Q930 157 1020 163Q1215 172 1242 534Z
+      {% else %}M190 534Q238 144 405 132Q720 60 1035 132Q1202 144 1250 534Z{% endif %}"/>
+    <path id="a-rim" d="{% if classic %}M144 575C144 240 392 52 720 52S1296 240 1296 575
+      {% elif model == 'e30' %}M121 575Q120 160 462 81Q721 19 978 81Q1320 160 1319 575
+      {% elif race %}M135 555Q135 174 472 83Q556 56 666 56H774Q884 56 968 83Q1305 174 1305 555
+      {% elif rich %}M123 570C123 199 398 52 720 52S1317 199 1317 570
+      {% else %}M116 550C117 159 392 46 720 46S1323 159 1324 550{% endif %}"/>
+    <path id="a-spoke" d="{% if model == 'e30' %}M182 427L665 451L691 557H177Z
+      {% elif rich %}M175 402Q420 457 644 444L704 560H277Z
+      {% elif race %}M166 380L525 457L660 452L722 545H247Z
+      {% else %}M168 400L361 431Q464 450 640 462L703 540H218Z{% endif %}"/>
+    <g id="a-vent">
+      {% if early or model == 'db' %}
+        <rect width="250" height="139" x="-125" y="-70" rx="{{ 13 if early else 39 }}" fill="#030408" stroke="url(#a-gun)" stroke-width="9"/>
+        {% for n in range(-4,5) %}
+          <path d="M-116 {{ n*12 }}H116" stroke="url(#a-gun)" stroke-width="7"/>
+          <path d="M-116 {{ n*12 }}H116" stroke="#585960" stroke-width="2"/>
+        {% endfor %}
+        <rect x="-14" y="-65" width="28" height="127" fill="url(#a-grip)" rx="6"/>
+      {% else %}
+        <circle r="100" fill="url(#a-gun)" stroke="#000" stroke-width="3"/>
+        <circle r="91" fill="url(#a-recess)" stroke="url(#a-chrome)" stroke-width="7"/>
+        <circle r="80" fill="#020308" stroke="{{ ink }}" stroke-width="2"/>
+        {% for n in range(12) %}
+        <path transform="rotate({{ n*30 }})" d="M-3 -18Q-25 -50 -9 -78L1 -79Q-11 -52 5 -18Z" fill="url(#a-gun)"/>
+        {% endfor %}
+        <circle r="26" fill="url(#a-grip)" stroke="url(#a-chrome)" stroke-width="2"/>
+        <rect x="-27" y="-4" width="54" height="8" fill="url(#a-chrome)"/>
+      {% endif %}
+    </g>
+  </defs>
+  {# Screen surround, instrument hood and side vents. #}
+  <use href="#a-console" fill="url(#a-dash)"/>
+  <use href="#a-console" fill="url(#a-grain)" opacity=".6"/>
+  <use href="#a-seam" stroke="#030407" fill="none" stroke-width="8"/>
+  <use href="#a-seam" stroke="{{ ink }}" fill="none" stroke-width="1.9" stroke-dasharray="10 4" opacity=".87"/>
+  {% for side in [0,1] %}
+  <g transform="translate({{ 1440*side }} 0) scale({{ 1-2*side }} 1)">
+    <path d="M0 250L420 213V486L0 516Z" fill="{{ 'url(#a-veneer)' if material=='walnut' else 'url(#a-hide)' }}" stroke="url(#a-chrome)" stroke-width="4"/>
+    <path d="M0 250L420 213V486L0 516Z" fill="url(#a-{{ material }})" opacity=".6"/>
+    {% if classic %}
+      {% for x in [21,81] %}
+      <circle cx="{{ x }}" cy="365" r="23" fill="url(#a-chrome)"/>
+      <circle cx="{{ x }}" cy="365" r="19" fill="url(#a-grip)"/>
+      <path d="M{{ x }} 367l-5 -16" stroke="#ddd" stroke-width="3"/>
+      {% endfor %}
+      <path d="M0 278L145 264M0 466L145 452" stroke="#f6d98a" stroke-width="2"/>
+    {% else %}
+      <use href="#a-vent" x="{{ 39 if not early else 20 }}" y="364"/>
+    {% endif %}
+  </g>
+  {% endfor %}
+  <use href="#a-shroud" fill="url(#a-dark)" stroke="#020305" stroke-width="48"/>
+  <use href="#a-shroud" fill="none" stroke="url(#a-hide)" stroke-width="43"/>
+  <use href="#a-shroud" fill="none" stroke="url(#a-grain)" stroke-width="40" opacity=".52"/>
+  <use href="#a-shroud" fill="none" stroke="{{ ink }}" stroke-width="1.6" stroke-dasharray="7 3" opacity=".6"/>
+  <use href="#a-shroud" fill="url(#a-{{ material }})" stroke="url(#a-gun)" stroke-width="2" opacity=".36" transform="translate(0 23)"/>
+  <g class="ci-lit">
+    {% if classic %}
+      {# Two large Bakelite instruments and vertical console between them. #}
+      <path d="M291 211Q431 100 720 126T1149 211V459H291Z" fill="#14201b"/>
+      <path d="M291 211Q431 100 720 126T1149 211V459H291Z" fill="url(#a-grain)" opacity=".7"/>
+      {{ dial('rpm',506,273,159,'3.8 L') }}
+      {{ dial('speed',934,273,159,'E TYPE') }}
+      <circle cx="720" cy="253" r="50" fill="url(#a-dark)" stroke="url(#a-chrome)" stroke-width="6"/>
+      {{ number('gear',720,260,'GEAR',57,'#fdf0cf') }}
+      {{ lights(720,168,5,21) }}
+      {{ pedals(720,343,102) }}
+      <path stroke="url(#a-chrome)" stroke-width="3" d="M679 188h82m-82 128h82"/>
+    {% elif model == 'e30' %}
+      {# Warm amber numerals and square service lights under a narrow brow. #}
+      <path d="M258 413L308 190Q316 170 352 168L720 137L1088 168Q1124 170 1132 190L1182 413Z" fill="#0b0e11" stroke="url(#a-gun)" stroke-width="9"/>
+      {{ dial('speed',504,294,141,'E30','dark',false,112) }}
+      {{ dial('rpm',936,294,141,'2.3 L','dark',false,112) }}
+      {{ capsule(720,283,134,258,2) }}
+      {{ lights(720,187,7,16,true) }}
+      {{ number('gear',720,268,'GEAR',78,ink) }}
+      {{ pedals(720,335,102) }}
+      {% for x in [327,1113] %}
+        <path d="M{{ x }} 271v88" stroke="#2c2e32" stroke-width="15" stroke-dasharray="4 3"/>
+        <path d="M{{ x }} 295v64" stroke="{{ ink }}" opacity=".65" stroke-width="15" stroke-dasharray="4 3"/>
+      {% endfor %}
+    {% elif model == 'sl' %}
+      {# Staggered silver faces, vertical five-speed gear display. #}
+      {{ dial('rpm',472,291,133,'V12','silver') }}
+      {{ dial('speed',929,271,164,'SL 65','silver') }}
+      {{ capsule(685,289,144,241,32) }}
+      <path d="M624 293H746M624 308H746" stroke="#aeb3c9" opacity=".54"/>
+      {{ lights(685,195,7,16) }}
+      {{ number('gear',685,254,'5 SPEED',67) }}
+      {{ pedals(685,331,110) }}
+    {% elif model == 'f1' %}
+      {# A centred racing tachometer flanked by two small offset pods. #}
+      {{ dial('speed',432,307,117,'V12') }}
+      {{ capsule(1004,303,205,208,51) }}
+      <path d="M921 218H1087" stroke="{{ ink }}" stroke-width="4"/>
+      {{ number('gear',1004,271,'GEAR',73) }}
+      {{ pedals(1004,332) }}
+      {{ dial('rpm',720,270,171,'6.1 L') }}
+    {% elif model == 'veyron' %}
+      {# Central 440 scale with a machined surround and two inset satellites. #}
+      {{ dial('rpm',437,302,119,'W16','dark',false,109) }}
+      <g transform="translate(1003 302)">
+        <circle r="118" fill="url(#a-chrome)" stroke="#0a101b" stroke-width="3"/>
+        <circle r="111" fill="#05070a"/>
+        <circle r="111" fill="url(#a-tint)" stroke="url(#a-gun)" stroke-width="5"/>
+        <circle r="104" fill="none" stroke="#d5edff" stroke-dasharray="2 7" stroke-width="3"/>
+        {{ lights(0,-80,7,15) }}
+        {{ number('gear',0,-23,'GEAR',67) }}
+        {{ pedal('throttle',0,21,127) }}
+        {{ pedal('brake',0,60,104) }}
+      </g>
+      {{ dial('speed',720,268,170,'16.4','tint') }}
+    {% elif model == 'gt' %}
+      {# Satin emerald twins with a faceted central selector and milled bezels. #}
+      <path d="M321 272Q360 91 544 112L720 148L896 112Q1080 91 1119 272V450H321Z" fill="#040d0b" stroke="url(#a-chrome)" stroke-width="3"/>
+      {{ dial('rpm',486,282,148,'W12','tint') }}
+      {{ dial('speed',954,282,148,'GT','tint') }}
+      <path d="M720 169L797 201V289L720 323L643 289V201Z" fill="url(#a-grip)" stroke="url(#a-chrome)" stroke-width="3.5"/>
+      {{ number('gear',720,250,'GEAR',82) }}
+      {{ lights(720,153,9,16) }}
+      {{ pedals(720,348,145) }}
+    {% elif model == 'spur' %}
+      {# Champagne enamel and walnut inlays. The smaller gauges flank the speed dial. #}
+      <rect x="294" y="178" width="852" height="243" rx="104" fill="url(#a-veneer)" stroke="url(#a-chrome)" stroke-width="5"/>
+      <rect x="294" y="178" width="852" height="243" rx="104" fill="url(#a-walnut)" opacity=".5"/>
+      {{ capsule(435,299,224,198,80) }}
+      {{ capsule(1005,299,224,198,80) }}
+      {{ lights(435,223,7,14) }}
+      {{ number('rpm',435,282,'RPM',54) }}
+      {{ number('gear',1005,275,'GEAR',64) }}
+      {{ pedal('throttle',435,342) }}
+      {{ pedal('brake',1005,342) }}
+      {{ dial('speed',720,273,169,'W12','ivory') }}
+    {% elif model == 'db' %}
+      {# Counter-rotating hands and the slender glass bridge between them. #}
+      <rect x="307" y="152" width="826" height="280" rx="140" fill="url(#a-screen)" stroke="url(#a-chrome)" stroke-width="6"/>
+      <rect x="322" y="164" width="796" height="256" rx="128" fill="url(#a-glass)" stroke="{{ ink }}" opacity=".65"/>
+      {{ dial('speed',473,289,136,'DB12','dark',false,116) }}
+      {{ dial('rpm',967,289,136,'V8','dark',true,116) }}
+      {{ lights(720,180,11,17) }}
+      {{ number('gear',720,253,'GEAR',95) }}
+      <path d="M596 293H644L667 314H773L796 293H844" stroke="{{ ink }}" stroke-width="2" fill="none"/>
+      {{ pedals(720,345,176) }}
+    {% elif model == 'vanquish' %}
+      {# A redline-centred dial over a pair of tapered outer displays. #}
+      {% for side in [0,1] %}
+      <g transform="translate({{ 1440*side }} 0) scale({{ 1-2*side }} 1)">
+        <path d="M291 301L350 204L605 157V417L338 392Z" fill="url(#a-screen)" stroke="url(#a-gun)" stroke-width="8"/>
+        <path d="M314 294L366 219L541 189M348 377L561 395" fill="none" stroke="{{ ink }}" stroke-width="3"/>
+      </g>
+      {% endfor %}
+      {{ number('speed',434,282,'KM/H',78) }}
+      {{ number('gear',1006,282,'GEAR',78) }}
+      {{ pedal('throttle',434,346) }}
+      {{ pedal('brake',1006,346) }}
+      {{ dial('rpm',720,270,170,'V12','tint') }}
+    {% elif model == 'ftype' %}
+      {# Asymmetric twin cowls and a copper accent around the rev counter. #}
+      {{ dial('speed',471,299,132,'V8') }}
+      <circle cx="940" cy="274" r="162" stroke="{{ ink }}" stroke-width="5"/>
+      {{ dial('rpm',940,274,160,'5.0 L','tint') }}
+      <path d="M587 176L605 160H777L794 176L767 375L755 404H627L615 375Z" fill="url(#a-screen)" stroke="url(#a-gun)" stroke-width="4"/>
+      {{ number('gear',691,251,'GEAR',87) }}
+      {{ lights(691,186,9,16,true) }}
+      {{ pedals(691,328,123) }}
+    {% endif %}
+  </g>
+  {# The same controls are available by clicking the paddles or the two shifter buttons.
+     On older interiors the paddles are presented as small add-on buttons. #}
+  {% for side in [0,1] %}
+  <g transform="translate({{ 1440*side }} 0) scale({{ 1-2*side }} 1)">
+    <path d="M136 381L267 358L318 396L119 431Z" fill="url(#a-gun)" stroke="#010205" stroke-width="6"/>
+    <g data-paddle="{{ 1 if side else -1 }}">
+      {% if early %}
+        <circle cx="277" cy="309" r="40" fill="#08090b" stroke="url(#a-chrome)" stroke-width="4"/>
+        <circle cx="277" cy="309" r="34" fill="url(#a-grip)"/>
+      {% else %}
+        <path d="M248 378Q237 263 306 209L327 203L305 348L333 398L282 420Z" fill="url(#a-gun)" stroke="url(#a-chrome)" stroke-width="2.5"/>
+        <path d="M259 302Q265 254 311 225" stroke="#dadfe6" fill="none" stroke-width="2" opacity=".6"/>
+        <path d="M259 342L295 353L316 388L281 382Z" fill="url(#a-perf)" opacity=".52"/>
+      {% endif %}
+      <path class="ci-blade" d="M264 309H290{% if side %}M277 296V322{% endif %}" stroke="white" stroke-width="4.5" fill="none"/>
+    </g>
+  </g>
+  {% endfor %}
+  {# Steering wheel. #}
+  {% set thickness = 43 if classic else 71 if model in ('e30','f1') else 85 if rich else 91 %}
+  <g fill="none">
+    <use href="#a-rim" stroke="#020305" stroke-width="{{ thickness + 5 }}" transform="translate(0 5)" opacity=".72"/>
+    <use href="#a-rim" stroke="{{ 'url(#a-veneer)' if classic else 'url(#a-hide)' }}" stroke-width="{{ thickness }}"/>
+    <use href="#a-rim" stroke="url(#a-{{ 'walnut' if classic else 'grain' }})" opacity=".6" stroke-width="{{ thickness - 3 }}"/>
+    {% if classic %}
+    <use href="#a-rim" transform="translate(0 -10)" stroke="#ffcf89" stroke-width="6" opacity=".36"/>
+    <use href="#a-rim" stroke="#170906" stroke-width="3.5" stroke-dasharray="1 70" stroke-linecap="round"/>
+    {% else %}
+    <use href="#a-rim" transform="translate(0 {{ thickness*0.3 }})" stroke="#020405" stroke-width="6" opacity=".7"/>
+    <use href="#a-rim" transform="translate(0 {{ thickness*0.3 }})" stroke="{{ ink }}" stroke-width="2" opacity=".6" stroke-dasharray="7 4"/>
+    <use href="#a-rim" transform="translate(0 {{ thickness*0.23 }})" stroke="#dedfe7" stroke-width="1" opacity=".28"/>
+    {% endif %}
+    {% if model == 'spur' %}
+      <path d="M459 85Q720 15 981 85" stroke="url(#a-chrome)" stroke-width="33"/>
+      <path d="M459 85Q720 15 981 85" stroke="url(#a-veneer)" stroke-width="28"/>
+      <path d="M459 85Q720 15 981 85" stroke="url(#a-walnut)" stroke-width="25" opacity=".48"/>
+    {% elif model in ('f1','vanquish') %}
+      <rect x="596" y="35" width="248" height="35" rx="10" stroke="#07080b" fill="url(#a-grip)" stroke-width="3"/>
+      <path d="M603 43V61M837 43V61" stroke="{{ ink }}" stroke-width="4"/>
+      {{ lights(720,52,13,17,model == 'f1') }}
+    {% elif model in ('e30','ftype') %}
+      {% if model == 'e30' %}
+      <path d="M698 28V84" stroke="#7bbdf6" stroke-width="12"/>
+      <path d="M712 28V84" stroke="#413cb0" stroke-width="12"/>
+      <path d="M726 28V84" stroke="#eb4841" stroke-width="12"/>
+      {% else %}
+      <path d="M708 13V77H732V13Z" fill="{{ ink }}" stroke="#050608" stroke-width="2"/>
+      <path d="M713 15V75" stroke="#fff" stroke-width="2" opacity=".5"/>
+      {% endif %}
+    {% endif %}
+  </g>
+  {% for side in [0,1] %}
+  <g transform="translate({{ 1440*side }} 0) scale({{ 1-2*side }} 1)">
+    {% if classic %}
+      <path d="M147 360Q298 417 569 444L698 453L710 536Q441 470 142 389Z" fill="url(#a-chrome)" stroke="#372220" stroke-width="3"/>
+      <path d="M147 360Q298 417 569 444L698 453L710 536Q441 470 142 389Z" fill="url(#a-brushed)" opacity=".6"/>
+      {% for x,y,r in [(237,399,7),(286,411,8),(341,423,9),(400,436,11),(466,448,13),(545,463,16),(628,480,19)] %}
+      <circle cx="{{ x }}" cy="{{ y }}" r="{{ r }}" fill="url(#a-recess)" stroke="#ecf2fa" stroke-width="1.6"/>
+      {% endfor %}
+    {% else %}
+      <path d="M97 528Q82 376 151 256L214 290Q199 343 221 383L255 530Z" fill="url(#a-grip)" stroke="#090a0d" stroke-width="3"/>
+      <path d="M97 528Q82 376 151 256L214 290Q199 343 221 383L255 530Z" fill="url(#a-{{ 'perf' if race or model in ('e30','sl') else 'grain' }})" opacity=".64"/>
+      <use href="#a-spoke" fill="{{ 'url(#a-chrome)' if rich or model=='sl' else 'url(#a-gun)' }}" stroke="#040508" stroke-width="6"/>
+      <use href="#a-spoke" fill="url(#a-{{ material }})" opacity=".45"/>
+      {% if model == 'e30' %}
+        <path d="M203 432L522 450L555 530H234Z" fill="url(#a-hide)" stroke="#06080c" stroke-width="3"/>
+        <path d="M203 432L522 450L555 530H234Z" fill="url(#a-grain)"/>
+        <path d="M261 460L453 472M276 474L467 486M291 488L482 500" stroke="#08090c" stroke-width="5" fill="none"/>
+      {% elif model == 'f1' %}
+        <path d="M249 415L495 469L523 524L312 510Z" fill="url(#a-carbon)" stroke="#050508" stroke-width="3"/>
+        {% for x,y in [(312,458),(375,471),(438,485)] %}
+        <circle cx="{{ x }}" cy="{{ y }}" r="17" fill="#040509" stroke="url(#a-gun)" stroke-width="4"/>
+        {% endfor %}
+      {% elif rich %}
+        <g transform="translate(290 442) rotate(6)">
+          <rect x="-12" y="-6" width="236" height="90" rx="44" fill="url(#a-grip)" stroke="#050608" stroke-width="4"/>
+          <circle cx="31" cy="38" r="34" fill="url(#a-chrome)" stroke="#030509" stroke-width="3"/>
+          <circle cx="31" cy="38" r="28" fill="url(#a-dark)" stroke="#050508" stroke-width="2"/>
+          <circle cx="31" cy="38" r="23" fill="none" stroke="{{ ink }}" stroke-dasharray="1 4" stroke-width="5"/>
+          <path d="M31 15V24" stroke="{{ ink }}" stroke-width="4"/>
+          <rect x="80" y="12" width="118" height="51" rx="24" fill="url(#a-dark)" stroke="url(#a-chrome)" stroke-width="2"/>
+          <path d="M113 27L100 38L113 49M166 27L179 38L166 49M139 22V54" stroke="#e5ecf3" stroke-width="2.5" fill="none"/>
+        </g>
+      {% else %}
+        <g transform="translate(305 443) rotate({{ 11 if race else 7 }})">
+          <rect x="-22" y="0" width="225" height="105" rx="25" fill="url(#a-hide)" stroke="#030406" stroke-width="5"/>
+          {% for i in range(3) %}
+          <rect x="{{ -8 + i*67 }}" y="9" width="61" height="47" rx="11" fill="url(#a-dark)" stroke="#585f67"/>
+          {% endfor %}
+          <path d="M31 23L19 32L31 41M145 23L157 32L145 41M79 25H101M79 32H101M79 39H101" stroke="#e5ecf3" stroke-width="2" fill="none" opacity=".83"/>
+        </g>
+      {% endif %}
+    {% endif %}
+  </g>
+  {% endfor %}
+  {% if classic %}
+    <circle cx="720" cy="525" r="84" fill="url(#a-chrome)" stroke="#0a0b0c" stroke-width="5"/>
+    <circle cx="720" cy="525" r="74" fill="url(#a-dark)" stroke="#080a0c" stroke-width="3"/>
+    <circle cx="720" cy="525" r="66" fill="#0c3024" stroke="#b6a877" stroke-width="2.5"/>
+  {% else %}
+    <path d="M489 536L560 465Q720 413 880 465L951 536Z" fill="url(#a-hide)" stroke="#050609" stroke-width="6"/>
+    <path d="M489 536L560 465Q720 413 880 465L951 536Z" fill="url(#a-grain)" opacity=".68"/>
+    {% if model == 'veyron' or model == 'sl' %}
+      <ellipse cx="720" cy="509" rx="75" ry="39" fill="url(#a-grip)" stroke="url(#a-chrome)" stroke-width="4"/>
+    {% elif rich %}
+      {% for n in range(4) %}
+      <path d="M{{ 591+8*n }} {{ 473+10*n }}L642 {{ 485+9*n }}M{{ 849-8*n }} {{ 473+10*n }}L798 {{ 485+9*n }}" stroke="url(#a-chrome)" stroke-width="4"/>
+      {% endfor %}
+    {% endif %}
+  {% endif %}
+  <text x="720" y="516" font-size="{{ 25 if badge|length >= 5 else 36 }}" fill="{{ ink if early or race else '#e7edf4' }}"
+      font-weight="{{ 730 if race or model == 'e30' else 550 }}" letter-spacing="{{ 3 if rich or classic else 1 }}" font-style="{{ 'italic' if race else 'normal' }}">{{ badge }}</text>
+</svg>
