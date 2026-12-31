@@ -1,0 +1,12 @@
+.cp-cluster {
+  display:block; width:100%; height:auto; font-family:Inter,Arial,sans-serif;
+  font-variant-numeric:tabular-nums; pointer-events:none; user-select:none;
+}
+.cp-cluster .ci-lit {filter:brightness(.83)}
+.cp-cluster.ci-running .ci-lit {filter:none}
+.cp-cluster .ci-blade.ci-pulse {stroke:var(--ci-accent)}
+@media (prefers-reduced-motion:no-preference) {
+  .cp-cluster .ci-lit {transition:filter .4s ease}
+  .cp-cluster .ci-blade {transition:stroke .22s}
+  .cp-cluster .ci-blade.ci-pulse {transition:none}
+}

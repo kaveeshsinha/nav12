@@ -4,6 +4,7 @@ from collections import Counter
 from pathlib import Path
 from flask import Blueprint, abort, render_template, request
 
+from cockpit import COCKPITS
 from model_layouts import LAYOUTS, STUDIO_LAYOUTS
 
 CATALOGUE_DIR = Path(__file__).resolve().parent / 'catalogue'
@@ -145,6 +146,17 @@ def register_collection(app, login_required=None):
                                characters=sorted({c['character'] for c in CARS.values()}),
                                featured=CARS['lamborghini-revuelto'])
 
+    @catalogue.get('/cockpit')
+    @catalogue.get('/cars/<car_slug>/cockpit')
+    def cockpit(car_slug='ferrari-812-superfast'):
+        if car_slug not in COCKPITS:
+            abort(404)
+        car = CARS[car_slug]
+        brand = BRANDS[car['brand']]
+        return render_template('cockpit/index.html', title=f"{brand['name']} {car['name']} · Virtual cockpit",
+                               car=car, brand=brand, spec=COCKPITS[car_slug], cockpits=COCKPITS,
+                               showrooms=SHOWROOMS)
+
     @catalogue.get('/time-machine')
     @catalogue.get('/time-machine/<brand_slug>')
     def time_machine(brand_slug='ferrari'):
@@ -171,7 +183,7 @@ def register_collection(app, login_required=None):
         return render_template('studio/lab.html', title=f"{brand['name']} {car['name']} · {label}",
                                mode=mode, label=label, car=car, brand=brand, palette=SHOWROOMS[car_slug],
                                layout=layout, art=vehicle_art(car, layout), story=MODEL_STORIES.get(car_slug),
-                               engineering=engineering, year=milestone_year(car),
+                               engineering=engineering, year=milestone_year(car), has_cockpit=car_slug in COCKPITS,
                                cylinders=CYLINDERS[car['engine_layout']])
 
     @catalogue.get('/cars/<car_slug>/wind-tunnel')
@@ -218,6 +230,7 @@ def register_collection(app, login_required=None):
         template = FEATURE_TEMPLATES.get(car_slug, 'collection/model.html' if story else 'collection/car.html')
         return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
                                story=story, layout=LAYOUTS.get(car_slug), milestone_year=milestone_year(car),
+                               has_cockpit=car_slug in COCKPITS,
                                car=car, brand=BRANDS[car['brand']], related=recommendations(car),
                                guides=[ENGINES[key] for key in GUIDES_BY_CAR[car_slug]])
 

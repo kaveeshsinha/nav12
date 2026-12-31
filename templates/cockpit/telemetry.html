@@ -1,0 +1,60 @@
+<div class="tel" data-telemetry data-vmax="{{ spec.vmax }}" data-limit="{{ spec.limit }}">
+  <div class="tel-head">
+    <h2>Telemetry</h2>
+    <span class="tel-state" data-tel-state>Ready</span>
+    <div class="tel-controls">
+      <button type="button" data-tel-action="replay" disabled>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3v5h5M3 8a7.3 7.3 0 1 1 .6 5.5"/></svg>
+        Replay
+      </button>
+      <button type="button" data-tel-action="toggle" aria-label="Play replay" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="tel-play" d="M5 3v14l12-7z"/><path class="tel-pause" d="M5 3h3v14H5zm7 0h3v14h-3z"/></svg>
+      </button>
+      <button type="button" data-tel-action="live" aria-label="Exit replay" hidden>Exit replay</button>
+    </div>
+  </div>
+  <div class="tel-console">
+    <div class="tel-instruments">
+      <div class="tel-meter">
+        <svg viewBox="0 0 244 140" aria-hidden="true">
+          <path class="tel-dial" d="M22 119A100 100 0 0 1 222 119"/>
+          <path class="tel-arc" data-tel-arc pathLength="150" d="M122 19A100 100 0 0 1 222 119"/>
+          {% for i in range(-15, 16) %}
+          <path transform="rotate({{ i * 6 }} 122 119)" class="tel-tick{% if i % 5 == 0 %} tel-major{% endif %}" d="M122 29v{{ 10 if i % 5 == 0 else 5 }}"/>
+          {% endfor %}
+          <g data-tel-needle><circle cx="122" cy="19" r="10" fill="var(--tone)" opacity=".16"/><circle cx="122" cy="19" r="5" fill="var(--tone)" stroke="#fff" stroke-width="2"/></g>
+          <text x="22" y="136">−1.5</text><text x="222" y="136">+1.5</text>
+        </svg>
+        <div class="tel-force"><strong data-tel-force>0.00</strong><span>Longitudinal G</span></div>
+      </div>
+      <div class="tel-inputs">
+        <div class="tel-throttle">
+          <div>Throttle <span data-tel-value="throttle">0%</span></div>
+          <div class="tel-track"><i data-tel-bar="throttle"></i></div>
+        </div>
+        <div class="tel-brake">
+          <div>Brake <span data-tel-value="brake">0%</span></div>
+          <div class="tel-track"><i data-tel-bar="brake"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="tel-main">
+      <dl class="tel-signals">
+        <div class="tel-speed"><dt>Speed</dt><dd><span data-tel-value="speed">0</span> <small>km/h</small></dd></div>
+        <div class="tel-rpm"><dt>Engine</dt><dd><span data-tel-value="rpm">0</span> <small>rpm</small></dd></div>
+        <div class="tel-g"><dt>Accel.</dt><dd><span data-tel-value="g">0.00</span> <small>g</small></dd></div>
+        <div class="tel-gear"><dt>Gear</dt><dd><span data-tel-value="gear">N</span> <small></small></dd></div>
+      </dl>
+      <div class="tel-chart">
+        <canvas data-tel-plot role="img" aria-label="Speed, engine RPM and acceleration over time. Dots show gear changes."></canvas>
+        <div class="tel-empty">Start the engine to begin recording.</div>
+      </div>
+      <div class="tel-review" hidden>
+        <span data-tel-time>0.0 s</span>
+        <input type="range" data-tel-scrub min="0" max="1000" value="0" aria-label="Replay position">
+        <span data-tel-duration>0.0 s</span>
+      </div>
+    </div>
+  </div>
+  <p class="tel-note">Last 30 seconds · Speed 0–{{ spec.vmax }} km/h · Engine 0–{{ spec.limit }} rpm · Acceleration ±1.5 g. Restarting clears the recording.</p>
+</div>

@@ -1,0 +1,115 @@
+.tel {
+  --tel-muted:#acafb9;
+  --tel-line:#ffffff17;
+  --tel-speed:#78d6ff;
+  --tel-rpm:#ffbe69;
+  --tel-g:#f1f3fa;
+  color:#fafafd;
+  font-variant-numeric:tabular-nums;
+}
+.tel [hidden] {display:none!important}
+.tel-head, .tel-controls, .tel-head button, .tel-review {display:flex; align-items:center}
+.tel-head {gap:18px; margin-bottom:19px}
+.tel-head h2 {margin:0; font-size:clamp(27px,2.5vw,40px); font-weight:550; line-height:1.14; letter-spacing:-.055em}
+.tel-state {display:flex; align-items:center; gap:7px; color:var(--tel-muted); font-size:11px; font-weight:540}
+.tel-state::before {content:""; width:6px; height:6px; background:currentColor; border-radius:50%}
+.tel.is-recording .tel-state {color:#81e8b5}
+.tel.is-replaying .tel-state {color:var(--light)}
+.tel-controls {margin-left:auto; gap:8px}
+.tel-head button {
+  gap:8px; justify-content:center; min-height:42px; padding:10px 17px; border:1px solid #ffffff36;
+  border-radius:30px; background:#ffffff08; font:inherit; font-size:13px; font-weight:550; color:#f8f8fa;
+  transition:background .25s, border-color .25s;
+}
+.tel-head button:disabled {cursor:default; color:#989ca6; background:none; border-color:#ffffff1f}
+.tel-head button:not(:disabled):hover {border-color:#ffffff73; background:#ffffff15}
+.tel-head button svg {width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:1.65; stroke-linecap:round; stroke-linejoin:round}
+.tel-head [data-tel-action="toggle"] {padding:0; width:42px; background:#f1f3fa; color:#101115}
+.tel-head [data-tel-action="toggle"]:not(:disabled):hover {background:var(--light)}
+.tel-head [data-tel-action="toggle"] svg {fill:currentColor; stroke:none}
+.tel:not(.is-playing) .tel-pause, .tel.is-playing .tel-play {display:none}
+.tel-console {
+  display:grid; grid-template-columns:minmax(218px,24%) minmax(0,1fr);
+  padding:clamp(20px,2.4vw,34px); border:1px solid var(--tel-line); border-radius:24px;
+  background:linear-gradient(135deg,#16181e,#0e0f13 64%);
+}
+.tel-instruments {
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  gap:22px; padding-right:clamp(20px,2.7vw,40px); border-right:1px solid var(--tel-line)
+}
+.tel-meter {width:min(100%,248px); position:relative}
+.tel-meter svg {width:100%; display:block; fill:none}
+.tel-meter text {text-anchor:middle; font-size:11px; font-weight:520; fill:var(--tel-muted)}
+.tel-dial, .tel-arc {stroke:#ffffff1a; stroke-width:5; stroke-linecap:round}
+.tel-arc {stroke:var(--tone); stroke-dasharray:0 150}
+.tel-tick {stroke:#ffffff61; stroke-width:1}
+.tel-major {stroke:#dce1ee; stroke-width:1.6}
+.tel-force {position:absolute; width:100%; bottom:8%; display:grid; gap:5px; text-align:center}
+.tel-force strong {font-weight:530; font-size:clamp(30px,3.1vw,46px); letter-spacing:-.06em; line-height:1.1}
+.tel-force span {font-size:12px; color:var(--tel-muted)}
+.tel-inputs {display:grid; gap:17px; width:min(100%,260px)}
+.tel-inputs > div {display:grid; gap:8px}
+.tel-inputs > div > div:first-child {display:flex; justify-content:space-between; font-size:12px; font-weight:480; color:#e3e4ee}
+.tel-track {height:6px; background:#ffffff14; border-radius:4px; overflow:hidden}
+.tel-track i {display:block; height:100%; transform:scaleX(0); transform-origin:left; background:#77e1b1}
+.tel-brake .tel-track i {background:#ff736c}
+.tel-main {min-width:0; padding-left:clamp(20px,2.7vw,40px); display:flex; flex-direction:column}
+.tel-signals {margin:0; display:grid; grid-template-columns:1fr 1.08fr 1fr auto; gap:10px}
+.tel-speed {--trace:var(--tel-speed)} .tel-rpm {--trace:var(--tel-rpm)} .tel-g {--trace:var(--tel-g)}
+.tel-signals dt {display:flex; align-items:center; gap:7px; font-size:12px; font-weight:480; color:var(--tel-muted)}
+.tel-signals dt::before {content:""; width:14px; height:2px; border-radius:2px; background:var(--trace,#a4a9b9)}
+.tel-signals .tel-gear dt::before {height:7px; width:7px; border-radius:50%}
+.tel-signals dd {font-size:clamp(23px,2.3vw,34px); font-weight:520; line-height:1.15; letter-spacing:-.045em; white-space:nowrap; margin:7px 0 0}
+.tel-signals small {font-size:12px; color:var(--tel-muted); letter-spacing:0; font-weight:460}
+.tel-chart {margin-top:16px; flex:1; min-height:186px; position:relative}
+.tel-chart canvas {position:absolute; inset:0; width:100%; height:100%; display:block}
+.is-replaying .tel-chart canvas {cursor:crosshair; touch-action:pan-y}
+.tel-empty {position:absolute; inset:0; display:grid; place-items:center; text-align:center; font-size:13px; line-height:1.5; color:#bfc2cc}
+.tel-review {gap:10px; justify-content:space-between; margin-top:5px; font-size:11px; color:var(--tel-muted)}
+.tel-review input {min-width:0; margin:0; flex:1; height:36px; accent-color:var(--tone); cursor:pointer}
+.tel-review span {min-width:36px}
+.tel-note {margin:14px 0 0; font-size:12px; line-height:1.55; color:var(--tel-muted)}
+@media(max-width:850px) {
+  .tel-console {grid-template-columns:minmax(0,1fr); padding:18px; border-radius:20px}
+  .tel-instruments {flex-direction:row; gap:5vw; padding:0 0 18px; border:0; border-bottom:1px solid var(--tel-line)}
+  .tel-meter {width:42%; max-width:215px}
+  .tel-force strong {font-size:clamp(18px,5.4vw,34px)}
+  .tel-force span {font-size:clamp(9px,2.4vw,12px)}
+  .tel-inputs {flex:1}
+  .tel-main {padding:20px 0 0}
+  .tel-signals dd {font-size:clamp(18px,3.9vw,25px)}
+  .tel-chart {min-height:160px}
+}
+@media(max-width:540px) {
+  .tel-head {gap:11px; margin-bottom:15px}
+  .tel-head button {padding:9px 13px; font-size:12px}
+  .tel-head h2 {font-size:24px}
+  .tel-console {padding:14px}
+  .tel-signals {gap:6px}
+  .tel-signals dt {font-size:11px; gap:5px}
+  .tel-signals dt::before {width:9px}
+  .tel-signals small {font-size:10px}
+  .tel-signals dd {font-size:clamp(16px,4.4vw,22px)}
+  .tel-chart {margin-top:11px}
+  .tel-note {font-size:11px}
+  .tel-force {bottom:8%; gap:3px}
+  .tel-meter text {font-size:16px}
+  .tel-inputs {gap:13px}
+  .tel-inputs > div {gap:6px}
+  .tel-inputs > div > div:first-child {font-size:11px}
+  .tel-track {height:5px}
+}
+@media(max-width:420px) {
+  .tel.is-replaying .tel-state {display:none}
+  .tel-review input {height:40px}
+}
+@media(max-width:365px) {
+  .tel-head h2 {font-size:22px}
+  .tel-head button {padding:9px 11px}
+  .tel-head, .tel-controls {gap:6px}
+  .tel-signals small {display:block; margin-top:2px}
+  .tel-meter text {font-size:18px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .tel-head button {transition:none}
+}
