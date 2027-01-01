@@ -1,0 +1,7 @@
+{# Opt in before the first render, including on pages with a script-free CSP. #}
+<style>
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    @view-transition { navigation: auto; }
+  }
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/motion.css') }}">

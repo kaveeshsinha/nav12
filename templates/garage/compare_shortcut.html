@@ -6,10 +6,10 @@
   </div>
   {% if not session.get('username') %}
   <a href="{{ url_for('login', next=url_for('collection.car', car_slug=car.slug, _anchor='compare')) }}">Log in to compare {{ arrow() }}</a>
-  {% elif car.slug in saved_car_slugs %}
-  <a href="{{ destination }}">Choose cars in My Garage {{ arrow() }}</a>
   {% else %}
-  <form method="post" action="{{ url_for('garage.add', car_slug=car.slug) }}">
+  {% set saved = car.slug in saved_car_slugs %}
+  <a href="{{ destination }}" data-saved-link="{{ car.slug }}"{% if not saved %} hidden{% endif %}>Choose cars in My Garage {{ arrow() }}</a>
+  <form data-compare-save="{{ car.slug }}"{% if saved %} hidden{% endif %} method="post" action="{{ url_for('garage.add', car_slug=car.slug) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="next" value="{{ destination }}">
     <button type="submit">Save and compare {{ arrow() }}</button>

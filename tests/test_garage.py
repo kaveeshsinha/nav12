@@ -14,7 +14,7 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.schema import CreateTable
 
 from accounts import AccountStore, StorageUnavailable
-from collection import CARS, ENGINES, ENGINE_STORIES, MODEL_STORIES
+from collection import CARS, ENGINES, ENGINE_STORIES
 from garage import GarageStore, favourites
 
 
@@ -125,7 +125,7 @@ class GarageTests(unittest.TestCase):
         self.assertIn('action="/garage/add/ferrari-812-superfast"', html)
 
     def test_model_shortcuts_save_the_current_car_with_csrf(self):
-        for slug in MODEL_STORIES:
+        for slug in CARS:
             with self.subTest(slug=slug):
                 page = self.client.get('/cars/' + slug).get_data(as_text=True)
                 compare = page.split('id="compare"', 1)[1].split('</section>', 1)[0]

@@ -115,3 +115,72 @@
   .nv-favourite-button, .nv-favourite-button svg, .nv-garage-link { transition: none; }
   .nv-favourite-button:is(:hover, :focus-visible) svg { transform: none; }
 }
+
+/* The return link from the sign-in form lands just below the car photograph. */
+.nv-favourite-form button { scroll-margin-block-start: 68svh; }
+.nv-favourite-form[aria-busy] button { cursor: progress; }
+.nv-favourite-form[aria-busy] svg { opacity: .6; }
+.nv-favourite-form svg { transform-origin: center; }
+.nv-favourite-form .is-saved svg { fill: currentColor; }
+.nv-card .nv-favourite-button,
+.ms-model .nv-favourite-button { border-radius: 9px; font-size: 13px; font-weight: 540; letter-spacing: -.015em; }
+.nv-card .nv-favourite-button:not(.is-saved),
+.ms-model .nv-favourite-button:not(.is-saved) { color: #d8dcdf; }
+.nv-card .nv-favourite-button:is(:focus-visible,:hover),
+.ms-model .nv-favourite-button:is(:focus-visible,:hover) { color: #ff858a; }
+.sf .sf-compare [hidden], .nv-feedback[hidden], .nv-feedback [hidden] { display: none; }
+
+.nv-feedback {
+  position: fixed;
+  inset: auto 0 max(24px, env(safe-area-inset-bottom)) 0;
+  margin: auto;
+  z-index: 1500;
+  width: fit-content;
+  min-width: min(360px, 100% - 28px);
+  max-width: min(480px, 100% - 28px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 6px 10px 10px;
+  border: 1px solid #ffffff32;
+  border-radius: 20px;
+  background: #191b20f5;
+  background: linear-gradient(110deg, #292b30f7, #17191efa);
+  box-shadow: 0 12px 50px #0008, 0 2px 6px #0003, inset 0 1px 0 #ffffff09;
+  color: #fafafa;
+  font: 500 13px/1.35 var(--nv-font, system-ui, sans-serif);
+  text-align: left;
+  letter-spacing: -.01em;
+}
+.nv-feedback img { width: 68px; height: 50px; object-fit: cover; border-radius: 12px; }
+.nv-feedback [role=status] { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nv-feedback strong { display: block; font-weight: 620; font-size: 14px; letter-spacing: -.02em; }
+.nv-feedback span { display: block; margin-top: 3px; color: #c7cbd1; font-size: 12px; }
+.nv-feedback :is(button,a) {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; color: inherit; text-decoration: none; border: 0;
+  padding: 0 14px; min-height: 44px; min-width: 44px; border-radius: 30px;
+  font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.nv-feedback :is([data-undo],a) { background: #ffffff13; box-shadow: inset 0 0 0 1px #ffffff12; }
+.nv-feedback [data-dismiss] { color: #c7cbd1; margin-left: -10px; padding: 0; }
+.nv-feedback :is(button,a):hover { background: #ffffff21; color: white; }
+.nv-feedback :is(button,a):focus-visible { outline: 2px solid white; outline-offset: 1px; }
+@media (max-width: 520px) {
+  .nv-feedback { gap: 10px; width: calc(100% - 28px); bottom: max(14px, env(safe-area-inset-bottom)); }
+  .nv-feedback img { width: 52px; height: 46px; }
+  .nv-feedback strong { font-size: 13px; }
+  .nv-feedback :is([data-undo],a) { padding-inline: 12px; }
+}
+@media (max-width: 359px) {
+  .nv-feedback { padding-left: 16px; }
+  .nv-feedback img { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nv-feedback { transition: opacity .18s ease, transform .22s ease, display .22s allow-discrete; }
+  .nv-feedback[hidden] { opacity: 0; transform: translateY(8px) scale(.985); }
+  .nv-feedback :is(button,a) { transition: background .18s ease, scale .2s ease; }
+  .nv-feedback :is(button,a):active { scale: .94; }
+  .nv-favourite-button:active svg { scale: .9; }
+}
+.nv-feedback-high { top: max(100px, env(safe-area-inset-top)); bottom: auto; }

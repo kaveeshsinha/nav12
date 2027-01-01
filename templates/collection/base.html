@@ -9,7 +9,7 @@
   {{ explore_nav('nav') }}
   <nav class="nv-path-line" aria-label="Breadcrumb">
     {% if session.get('username') %}
-    <a href="{{ url_for('dashboard') }}">Your garage</a>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
     {% else %}
     <a href="{{ url_for('index') }}">Home</a>
     {% endif %}

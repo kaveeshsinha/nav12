@@ -81,6 +81,44 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, route)
         return response, Markup(response.get_data(as_text=True))
 
+    def header(self, route, current):
+        response, _ = self.markup(route)
+        html = response.get_data(as_text=True).split('</header>', 1)[0]
+        links = [attrs for tag, attrs in Markup(html).tags if tag == 'a']
+        self.assertEqual([a['href'] for a in links if a.get('aria-current') == 'page'], [current])
+        self.assertTrue({'/collection', '/engines', '/quotes'} <= {a['href'] for a in links})
+        return response, html
+
+    def test_guest_navigation_distinguishes_engines_from_collection(self):
+        for path, active in (('/', '/'), ('/brands/ferrari', '/collection'),
+                             ('/engines/w16', '/engines'), ('/quotes', '/quotes')):
+            with self.subTest(path=path):
+                response, header = self.header(path, active)
+                self.assertNotIn('Set-Cookie', response.headers)
+                self.assertNotIn('nv-profile', header)
+                self.assertNotIn('csrf_token', header)
+                self.assertNotIn(b'/static/navigation.js', response.data)
+        self.assertIn(b'href="/engine"', self.client.get('/engines').data)
+
+    def test_profile_links_and_logout_work_with_the_page_script_policy(self):
+        self.member()
+        for path, enhanced in (('/dashboard', True), ('/garage', True),
+                               ('/account/security', False), ('/quotes', False)):
+            with self.subTest(path=path):
+                response, header = self.header(path, path)
+                panel = header.split('<details class="nv-profile">', 1)[1].split('</details>', 1)[0]
+                self.assertIn('<summary>', panel)
+                self.assertIn('Profile', panel)
+                self.assertIn('href="/dashboard"', panel)
+                self.assertIn('href="/account/security"', panel)
+                self.assertIn('<form method="post" action="/logout">', panel)
+                self.assertIn('name="csrf_token"', panel)
+                self.assertNotIn('href="/garage"', panel)
+                self.assertIn('href="/garage"', header)
+                self.assertEqual(b'/static/navigation.js' in response.data, enhanced)
+                policy = "script-src 'self'" if enhanced else "script-src 'none'"
+                self.assertIn(policy, response.headers['Content-Security-Policy'])
+
     def test_all_engine_routes_are_public_with_strict_csp(self):
         for route in ['/engines'] + [f'/engines/{slug}' for slug in ENGINES]:
             with self.subTest(route=route):
@@ -245,6 +283,9 @@ class NavigationTests(unittest.TestCase):
             with self.subTest(route=route):
                 response, markup = self.markup(route)
                 self.assertEqual(len(markup.with_class('nv-explore-nav')), 1)
+                self.assertEqual(len(markup.with_class('nv-profile')), 1)
+                self.assertEqual(len(markup.with_class('nv-garage-link')), 1)
+                self.assertNotIn(b'href="/dashboard">Your garage</a>', response.data)
                 self.assertEqual(len(markup.with_class('nv-nav-track')), 1)
                 menus = [(tag, attrs) for tag, attrs in markup.tags if 'data-explore-menu' in attrs]
                 self.assertEqual(len(menus), 5)

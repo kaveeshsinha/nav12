@@ -187,10 +187,43 @@ class NaV12Tests(unittest.TestCase):
                 self.assertIn('aria-label="Log in to save 812 Superfast to your garage"', html)
                 self.assertIn('Save to garage', html)
                 self.assertNotIn('action="/garage/', html)
-                for href in self.guest_save_links(response):
+                for index, href in enumerate(self.guest_save_links(response)):
                     target = urlsplit(href)
                     self.assertEqual(target.path, '/login')
-                    self.assertEqual(parse_qs(target.query), {'next': [route]})
+                    destination, = parse_qs(target.query)['next']
+                    path, _, anchor = destination.partition('#')
+                    self.assertEqual(path, route)
+                    if index == 0 and route.startswith('/cars/'):
+                        self.assertEqual(anchor, '')  # Main save control is already on the cover.
+                    else:
+                        self.assertIn(anchor.removeprefix('save-'), CARS)
+                        self.assertTrue(anchor.startswith('save-'))
+
+    def test_car_context_follows_a_guest_through_both_account_tabs(self):
+        for slug, car in CARS.items():
+            for path, target in (('/login', '/cars/' + slug),
+                                 ('/signup', f"/brands/{car['brand']}#save-{slug}")):
+                with self.subTest(model=slug, tab=path):
+                    response = self.client.get(path, query_string={'next': target})
+                    html = unescape(response.get_data(as_text=True))
+                    self.assertIn(f'name="next" value="{target}"', html)
+                    self.assertIn(f"<strong>{car['name']}</strong>", html)
+                    self.assertIn(ASSETS[car['images'][0]]['file'] + '-960.webp', html)
+                    self.assertNotIn('data-auth-slide', html)
+        for target in ('/cars/missing-car', '//example.org/#save-ferrari-812-superfast', '/garage'):
+            response = self.client.get('/login', query_string={'next': target})
+            self.assertNotIn(b'nv-auth-choice', response.data)
+            self.assertIn(b'data-auth-slide', response.data)
+
+    def test_return_to_the_same_card_only_for_its_own_brand(self):
+        for slug, car in CARS.items():
+            brand_path = f"/brands/{car['brand']}"
+            card = f'href="{brand_path}#car-{slug}"'.encode()
+            for origin in ('http://localhost', 'https://other.example'):
+                with self.subTest(model=slug, origin=origin):
+                    response = self.client.get('/cars/' + slug, headers={'Referer': origin + brand_path})
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(card in response.data, origin == 'http://localhost')
 
     def test_every_catalogue_route_renders(self):
         self.member()
@@ -428,7 +461,7 @@ class NaV12Tests(unittest.TestCase):
         # Signed in immediately after signup without a separate login POST.
         member = self.client.get(created.location)
         self.assertEqual(member.status_code, 200)
-        self.assertIn(b'href="/dashboard">Your garage</a>', member.data)
+        self.assertIn(b'href="/dashboard">Dashboard</a>', member.data)
         self.assertIn(b'method="post" action="/garage/add/ferrari-812-superfast"', member.data)
         self.assertNotIn(b'Log in to save', member.data)
         self.client.post('/logout', data={'csrf_token': self.token('/dashboard')})

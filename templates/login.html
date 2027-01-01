@@ -6,7 +6,7 @@
 
 {% block form %}
 <h2 id="form-title">Welcome back.</h2>
-<p class="muted">Your garage is waiting. Let's get you in.</p>
+<p class="muted">{% if auth_car %}Log in to return to the {{ auth_car.name }}.{% else %}Your garage is waiting. Let's get you in.{% endif %}</p>
 
 <form method="post" action="{{ url_for('login') }}" class="account-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -49,7 +49,7 @@
   <a class="forgot-password-link" href="{{ url_for('recovery.forgot_password') }}">Forgot password?</a>
 
   <button class="primary" type="submit">
-    Enter your garage <span>↗</span>
+    {{ 'Log in and return' if auth_car else 'Enter your garage' }} <span>{{ arrow() }}</span>
   </button>
 </form>
 

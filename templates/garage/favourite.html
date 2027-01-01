@@ -1,20 +1,32 @@
 {% set heart_icon -%}
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
 {%- endset %}
+{# A card can be many screens down, even on a related model's page. #}
+{% set on_cover = request.endpoint == 'collection.car' and request.view_args.car_slug == car.slug %}
+{% set destination = request.full_path.rstrip('?') %}
+{% if not on_cover and request.endpoint != 'dashboard' %}
+  {% set destination = destination ~ '#save-' ~ car.slug %}
+{% endif %}
 {% if session.get('username') %}
 {% set is_saved = car.slug in saved_car_slugs %}
-<form class="nv-favourite-form" method="post" action="{{ url_for('garage.remove' if is_saved else 'garage.add', car_slug=car.slug) }}">
+{% set add_url = url_for('garage.add', car_slug=car.slug) %}
+{% set remove_url = url_for('garage.remove', car_slug=car.slug) %}
+<form class="nv-favourite-form" method="post" action="{{ remove_url if is_saved else add_url }}"
+      data-slug="{{ car.slug }}" data-label="{{ gallery_brands[car.brand].name }} {{ car.name }}"
+      data-add="{{ add_url }}" data-remove="{{ remove_url }}"
+      data-thumb="{{ url_for('static', filename=gallery_assets[car.images[0]].file ~ '-480.webp') if car.images else '' }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+  <input type="hidden" name="next" value="{{ destination }}">
   <button class="nv-favourite-button{% if is_saved %} is-saved{% endif %}" type="submit"
-          aria-label="{{ 'Remove ' ~ car.name ~ ' from favourites' if is_saved else 'Save ' ~ car.name ~ ' to favourites' }}">
+          id="save-{{ car.slug }}" aria-pressed="{{ 'true' if is_saved else 'false' }}"
+          aria-label="Save {{ car.name }} to your garage">
     {{ heart_icon }}
-    <span>{{ 'Saved to favourites' if is_saved else 'Save to favourites' }}</span>
+    <span>{{ 'Saved to garage' if is_saved else 'Save to garage' }}</span>
   </button>
 </form>
 {% else %}
 <div class="nv-favourite-cta">
-  <a class="nv-favourite-button" href="{{ url_for('login', next=request.full_path.rstrip('?')) }}"
+  <a class="nv-favourite-button" href="{{ url_for('login', next=destination) }}"
      aria-label="Log in to save {{ car.name }} to your garage">
     {{ heart_icon }}
     <span>Save to garage</span>

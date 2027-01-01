@@ -147,15 +147,23 @@ def recommendations(car):
 FILTER_KEYS = ('q', 'brand', 'powertrain', 'character', 'engine')
 
 
-def catalogue_return_url(slug):
-    """Keep car URLs shareable and restore the originating list without a session."""
+def _local_source():
+    """Only accept the public origin. Never forward arbitrary referrer URLs."""
     try:
         source = urlsplit(request.referrer or '')
         # Render terminates TLS before the request reaches the production app.
         public_scheme = 'https' if current_app.config.get('PRODUCTION') else request.scheme
-        if (source.scheme, source.netloc, source.path) != (
-                public_scheme, request.host, url_for('collection.index')):
-            return None
+        if (source.scheme, source.netloc) == (public_scheme, request.host):
+            return source
+    except ValueError:
+        return None
+
+
+def catalogue_return_url(slug, source):
+    """Keep car URLs shareable and restore the originating list without a session."""
+    if not source or source.path != url_for('collection.index'):
+        return None
+    try:
         params = parse_qs(source.query, keep_blank_values=True, max_num_fields=32)
     except ValueError:
         return None
@@ -304,9 +312,11 @@ def register_collection(app, login_required=None):
         if car is None:
             abort(404)
         story = MODEL_STORIES.get(car_slug)
+        source = _local_source()
+        from_brand = source and source.path == url_for('collection.brand', brand_slug=car['brand'])
         template = FEATURE_TEMPLATES.get(car_slug, 'collection/model.html' if story else 'collection/car.html')
         return render_template(template, title=BRANDS[car['brand']]['name'] + ' ' + car['name'],
-                               catalogue_return=catalogue_return_url(car_slug),
+                               catalogue_return=catalogue_return_url(car_slug, source), from_brand=from_brand,
                                story=story, layout=LAYOUTS.get(car_slug), milestone_year=milestone_year(car),
                                has_cockpit=car_slug in COCKPITS,
                                car=car, brand=BRANDS[car['brand']], related=recommendations(car),

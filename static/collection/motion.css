@@ -1,0 +1,52 @@
+/* Navigation remains ordinary server-rendered HTML, including Back and Forward. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  ::view-transition { pointer-events: none; }
+  :root:has(.nv-auth-shell)::view-transition-old(root) { display: none; }
+  ::view-transition-group(root) { animation-duration: .3s; }
+  ::view-transition-old(root) { animation: nv-away .24s ease-out both; }
+  ::view-transition-new(root) { animation: nv-arrive .36s cubic-bezier(.22,.75,.25,1) both; }
+  @keyframes nv-away { to { opacity: 0; } }
+  @keyframes nv-arrive { from { opacity: 0; transform: translateY(5px); } }
+  /* Keep the masthead in one place as the page behind it changes. */
+  #nv-header { view-transition-name: nv-masthead; }
+  ::view-transition-group(nv-masthead) { z-index: 3; animation-duration: .32s; }
+  ::view-transition-group(nv-car) {
+    z-index: 2;
+    animation-duration: .56s;
+    animation-timing-function: cubic-bezier(.22,.78,.16,1);
+  }
+  ::view-transition-image-pair(nv-car) { overflow: clip; isolation: isolate; }
+  ::view-transition-old(nv-car), ::view-transition-new(nv-car) {
+    width: 100%; height: 100%; object-fit: cover;
+    animation-duration: .39s; animation-delay: .06s; animation-fill-mode: both;
+  }
+  :root[data-journey="return"]::view-transition-group(nv-car) { animation-duration: .48s; }
+  :root[data-journey]::view-transition-new(root) { animation-delay: .06s; }
+  :root[data-journey="open"] .sf-slide.is-current img,
+  :root[data-journey="return"] .ms-model:target { animation: none; }
+  /* On the edge-to-edge covers the incoming image sits above the lettering
+     during capture. Let the type rise into view as the photograph settles. */
+  @media (min-width: 841px) {
+    :root[data-journey="open"] .sf:not(.edition) .sf-intro > :not(.sf-stage) {
+      animation-duration: .68s;
+      animation-delay: .54s;
+    }
+    :root[data-journey="open"] .sf:not(.edition) .sf-intro .sf-actions { animation-delay: .62s; }
+  }
+  .nv-card-link .nv-arrow {
+    transition: transform .38s cubic-bezier(.22,.78,.16,1);
+  }
+  .nv-card-link:is(:hover,:focus-visible) .nv-arrow { transform: translate(2px,-2px); }
+  .nv-card .nv-favourite-button, .ms-model .nv-favourite-button {
+    transition: color .2s, transform .25s cubic-bezier(.22,.78,.16,1);
+  }
+  .nv-card .nv-favourite-button:active, .ms-model .nv-favourite-button:active { transform: scale(.97); }
+}
+.ms-model { scroll-margin-top: 90px; }
+.ms-model:target .ms-gallery { outline: 1px solid var(--accent, #ff8580); outline-offset: 4px; }
+
+@media (pointer: coarse) {
+  :is(.nv-card-link, .ms-angle, .nv-favourite-button, .nv-profile summary) {
+    -webkit-tap-highlight-color: rgb(255 255 255 / 8%);
+  }
+}

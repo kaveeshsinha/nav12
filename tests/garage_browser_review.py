@@ -202,6 +202,7 @@ def run():
             page.locator('[name=password]').fill('Disposable-garage-2026')
             page.locator('.account-form button[type=submit]').click()
             page.wait_for_url(base + '/dashboard')
+            page.locator('.nv-profile summary').click()
             page.locator('form[action="/logout"] button').click()
             page.wait_for_url(base + '/login')
             page.locator('[name=username]').fill('GarageBrowserQA')
@@ -216,19 +217,19 @@ def run():
             for slug in [FERRARI, BUGATTI, PORSCHE]:
                 page.goto(base + '/cars/' + slug)
                 page.locator(f'form[action="/garage/add/{slug}"] .nv-favourite-button').click()
-                expect(page.locator(f'form[action="/garage/remove/{slug}"] button')).to_contain_text('Saved to favourites')
+                expect(page.locator(f'form[action="/garage/remove/{slug}"] button')).to_contain_text('Saved to garage')
             page.goto(base + '/collection?brand=bmw')
             expect(page.locator('.nv-card')).to_have_count(2)
             m3 = page.locator('.nv-card:has(.nv-card-link[href="/cars/bmw-m3-e30"]) .nv-favourite-button')
             m4 = page.locator('.nv-card:has(.nv-card-link[href="/cars/bmw-m4-competition"]) .nv-favourite-button')
             m3.click()
             assert 'brand=bmw' in page.url
-            expect(m3).to_contain_text('Saved to favourites')
-            expect(m4).to_contain_text('Save to favourites')
+            expect(m3).to_contain_text('Saved to garage')
+            expect(m4).to_contain_text('Save to garage')
             m3.click()
             assert 'brand=bmw' in page.url
-            expect(m3).to_contain_text('Save to favourites')
-            expect(m4).to_contain_text('Save to favourites')
+            expect(m3).to_contain_text('Save to garage')
+            expect(m4).to_contain_text('Save to garage')
             page.goto(base + '/garage')
             check_showroom(page, screenshot)
             for slug in CARS:

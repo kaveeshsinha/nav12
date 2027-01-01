@@ -1,7 +1,7 @@
 {% extends 'auth.html' %}
 {% block form %}
 <h2 id="form-title">Find your drive.</h2>
-<p class="muted">Join a world built around automotive passion.</p>
+<p class="muted">{% if auth_car %}Create an account to return to the {{ auth_car.name }}.{% else %}Join a world built around automotive passion.{% endif %}</p>
 <form method="post" action="{{ url_for('signup') }}" class="account-form">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if auth_next %}<input type="hidden" name="next" value="{{ auth_next }}">{% endif %}
@@ -13,7 +13,7 @@
     <input id="password" name="password" type="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" maxlength="128" required>
     <button class="password-toggle" type="button" data-password-toggle aria-controls="password" aria-pressed="false" aria-label="Show password" hidden>Show</button>
   </div>
-  <button class="primary" type="submit">Create account <span>↗</span></button>
+  <button class="primary" type="submit">Create account <span>{{ arrow() }}</span></button>
 </form>
 <p class="switch">Already part of the crew? <a href="{{ url_for('login', next=auth_next) if auth_next else url_for('login') }}">Log in</a></p>
 <div class="panel-foot">INSTANT ACCESS. ADD A RECOVERY EMAIL ANYTIME.</div>

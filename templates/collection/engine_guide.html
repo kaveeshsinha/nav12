@@ -31,7 +31,7 @@
 {% block engine_intro %}
 <section class="eg-studio" aria-labelledby="eg-title">
   <nav class="nv-path-line" aria-label="Breadcrumb">
-    {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
+    {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
     <span aria-hidden="true">/</span><a href="{{ url_for('collection.index') }}">Collection</a>
     <span aria-hidden="true">/</span><a href="{{ url_for('collection.engines') }}">Engine types</a>
   </nav>

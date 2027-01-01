@@ -26,7 +26,7 @@
       <img src="{{ url_for('static', filename=lead.file ~ '-1600.jpg') }}" alt="{{ lead.alt }}" width="{{ lead.width }}" height="{{ lead.height }}" fetchpriority="high">
     </picture>
     <nav class="nv-path-line" aria-label="Breadcrumb">
-      {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
+      {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
       <span aria-hidden="true">/</span><a href="{{ url_for('collection.index') }}">Collection</a>
       <span aria-hidden="true">/</span><span aria-current="page">{{ brand.name }}</span>
     </nav>
@@ -137,7 +137,7 @@
     </div>
     <div class="ms-pair">
       {% for car in cars %}
-      <article class="ms-model" data-enter>
+      <article class="ms-model" id="car-{{ car.slug }}" data-enter>
         <div class="ms-gallery" role="group" aria-label="{{ car.name }} photographs">
           {% for image in car.images %}
           <a class="ms-angle" href="{{ url_for('collection.car', car_slug=car.slug) }}" {% if not loop.first %}hidden{% endif %}>

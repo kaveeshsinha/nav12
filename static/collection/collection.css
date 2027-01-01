@@ -1099,3 +1099,12 @@
   .nv-filter-options summary {gap:6px; font-size:13px}
   .nv-filter-grid {grid-template-columns:minmax(0,1fr)}
 }
+
+/* A two-car result belongs side by side, without an empty third column. */
+@media (min-width: 1101px) {
+  .nv-index .nv-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .nv-index .nv-grid:has(> :nth-child(2):last-child) .nv-photo { aspect-ratio: 2.08; }
+}
+.nv-index .nv-card-body { padding-bottom: 10px; }
+.nv-index .nv-card-variant { min-height: 0; }
+.nv-index .nv-card .nv-card-specs { margin-top: 18px; }

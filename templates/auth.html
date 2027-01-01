@@ -1,7 +1,17 @@
 {% extends 'base.html' %}
+{% from 'collection/components.html' import arrow %}
 {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='password-toggle.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='recovery.css') }}">{% endblock %}
 {% block content %}
-<section class="nv-auth-shell">
+<section class="nv-auth-shell{% if auth_car %} nv-auth-return{% endif %}">
+  {% if auth_car %}
+  <aside class="nv-auth-visual nv-auth-choice" aria-label="Selected car">
+    <a class="nv-auth-back" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Back to home</a>
+    <img src="{{ url_for('static', filename=auth_photo.file ~ '-960.webp') }}"
+         srcset="{% for size in (480, 960, 1600) %}{{ url_for('static', filename=auth_photo.file ~ '-' ~ size ~ '.webp') }} {{ size }}w{% if not loop.last %}, {% endif %}{% endfor %}"
+         sizes="(max-width: 980px) 100vw, 52vw" fetchpriority="high" alt="">
+    <div><span>{{ auth_brand.name }}</span><strong>{{ auth_car.name }}</strong></div>
+  </aside>
+  {% else %}
   <aside class="nv-auth-visual" aria-label="Automotive heritage showcase">
     <a class="nv-auth-back" href="{{ url_for('index') }}"><span aria-hidden="true">←</span> Back to home</a>
 
@@ -37,6 +47,7 @@
       {% endif %}
     </div>
   </aside>
+  {% endif %}
 
   <div class="nv-auth-stage">
     <section class="nv-auth-card auth-panel" aria-labelledby="form-title">
@@ -56,4 +67,4 @@
   </div>
 </section>
 {% endblock %}
-{% block scripts %}{% if request.endpoint in ('login', 'signup') %}<script defer src="{{ url_for('static', filename='password-toggle.js') }}"></script><script defer src="{{ url_for('static', filename='auth-showcase.js') }}"></script>{% endif %}{% endblock %}
+{% block scripts %}{% if request.endpoint in ('login', 'signup') %}<script defer src="{{ url_for('static', filename='password-toggle.js') }}"></script>{% if not auth_car %}<script defer src="{{ url_for('static', filename='auth-showcase.js') }}"></script>{% endif %}{% endif %}{% endblock %}
