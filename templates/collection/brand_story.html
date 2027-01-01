@@ -40,10 +40,12 @@
     </div>
   </header>
   <nav class="ms-nav" aria-label="{{ brand.name }} chapters">
-    <a href="#overview">{{ brand.name }}</a>
+    <a href="#overview" class="ms-overview">
+      <span>{{ brand.name }}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+    </a>
     <a href="#history">History</a>
     <a href="#engineering">Engineering</a>
-    <a href="#models">Models</a>
+    <a href="#models" class="ms-choose">Models<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
   </nav>
 
   <section class="ms-history ms-section" id="history" aria-labelledby="ms-history-title" data-switcher>
@@ -141,7 +143,7 @@
         <div class="ms-gallery" role="group" aria-label="{{ car.name }} photographs">
           {% for image in car.images %}
           <a class="ms-angle" href="{{ url_for('collection.car', car_slug=car.slug) }}" {% if not loop.first %}hidden{% endif %}>
-            {{ photo(car, gallery_assets, asset_id=image, sizes='(max-width: 800px) 90vw, 43vw') }}
+            {{ photo(car, gallery_assets, asset_id=image, sizes='(max-width: 679px) 90vw, 43vw') }}
           </a>
           {% endfor %}
           <div class="ms-counter" aria-live="polite" aria-atomic="true" hidden></div>

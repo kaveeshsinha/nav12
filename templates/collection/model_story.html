@@ -94,7 +94,7 @@
         {% endfor %}
       </dl>
       <nav class="sf-studio" aria-label="Interactive studies">
-        {% if has_cockpit %}<a href="{{ url_for('collection.cockpit', car_slug=car.slug) }}">Virtual cockpit <span aria-hidden="true">↗</span></a>{% endif %}
+        {% if has_cockpit %}<a href="{{ url_for('collection.cockpit', car_slug=car.slug) }}">Virtual cockpit {{ arrow() }}</a>{% endif %}
         <a href="{{ url_for('collection.time_machine', brand_slug=brand.slug, _anchor='year-' ~ milestone_year) }}">{{ brand.name }} Time Machine {{ arrow() }}</a>
         <a href="{{ url_for('collection.wind_tunnel', car_slug=car.slug) }}">Wind Tunnel {{ arrow() }}</a>
         <a href="{{ url_for('collection.xray', car_slug=car.slug) }}">X-Ray Mode {{ arrow() }}</a>
@@ -114,7 +114,7 @@
             {{ photo(car, gallery_assets, asset_id=key) }}
             <span class="sf-circle">{{ icon('expand') }}</span>
           </a>
-          <figcaption>{{ asset.view }} <a href="{{ url_for('collection.credits') }}#{{ key }}" aria-label="Photo credit for {{ asset.view }}">Credit ↗</a></figcaption>
+          <figcaption>{{ asset.view }} <a href="{{ url_for('collection.credits') }}#{{ key }}" aria-label="Photo credit for {{ asset.view }}">Credit {{ arrow() }}</a></figcaption>
         </figure>
         {% endfor %}
       </div>

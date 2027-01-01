@@ -59,14 +59,16 @@
     element.addEventListener('touchstart', event => {
       start = event.touches.length === 1 ? event.touches[0] : null;
     }, {passive: true});
+    element.addEventListener('touchcancel', () => { start = null; }, {passive: true});
     element.addEventListener('touchend', event => {
-      if (!start || element.classList.contains('is-zoomed')) return;
+      const first = start;
+      start = null;
+      if (!first || element.classList.contains('is-zoomed')) return;
       const end = event.changedTouches[0];
-      const dx = end.clientX - start.clientX;
-      if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - start.clientY) * 1.5)) {
+      const dx = end.clientX - first.clientX;
+      if (Math.abs(dx) > Math.max(45, Math.abs(end.clientY - first.clientY) * 1.5)) {
         advance(dx < 0 ? 1 : -1);
       }
-      start = null;
     }, {passive: true});
   }
 
@@ -81,8 +83,11 @@
   const zoomButton = viewer.querySelector('[data-zoom]');
   const author = viewer.querySelector('[data-author]');
   let current = 0;
+  let zoomMotion;
   function zoom(enabled, x = .5, y = .5, animate = true) {
+    // Start a reversed zoom at the current frame, not the previous destination.
     const before = image.getBoundingClientRect();
+    zoomMotion?.cancel();
     canvas.classList.toggle('is-zoomed', enabled);
     zoomButton.setAttribute('aria-pressed', String(enabled));
     zoomButton.setAttribute('aria-label', enabled ? 'Zoom out' : 'Zoom in');
@@ -93,12 +98,13 @@
       const dx = before.left - after.left;
       const dy = before.top - after.top;
       const initial = `translate(${dx}px, ${dy}px) scale(${before.width / after.width})`;
-      image.animate([{transform: initial}, {transform: 'none'}],
-        {duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)'});
+      zoomMotion = image.animate([{transform: initial}, {transform: 'none'}],
+        {duration: 300, easing: 'cubic-bezier(.22,.8,.22,1)'});
     }
   }
 
   function show(index) {
+    const switching = viewer.open;
     current = index;
     image.getAnimations().forEach(animation => animation.cancel());
     zoom(false, .5, .5, false);
@@ -109,7 +115,9 @@
       image.src = photo.href;
     };
     image.onload = () => {
-      if (!reduced.matches) image.animate([{opacity: .4}, {opacity: 1}], {duration: 260, easing: 'ease-out'});
+      if (switching && viewer.open && !reduced.matches) {
+        image.animate([{opacity: .62}, {opacity: 1}], {duration: 210, easing: 'ease-out'});
+      }
     };
     image.src = photo.dataset.webp;
     viewer.querySelector('[data-gallery-counter]').textContent = (index + 1) + ' / ' + photos.length;
@@ -139,6 +147,9 @@
         advance(event.key === 'ArrowLeft' ? -1 : 1);
       }
     });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches) image.getAnimations().forEach(animation => animation.cancel());
+    });
     viewer.querySelector('[data-close]').addEventListener('click', () => viewer.close());
     author.addEventListener('click', () => viewer.close());
     zoomButton.addEventListener('click', () => zoom(!canvas.classList.contains('is-zoomed')));
@@ -158,7 +169,7 @@
     });
     const start = performance.now();
     function frame(now) {
-      const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, now - start) / 950);
+      const progress = reduced.matches ? 1 : Math.min(1, Math.max(0, now - start) / 650);
       for (const {node, prefix, value, format} of figures) {
         node.textContent = prefix + format.format(value * (1 - (1 - progress) ** 4));
       }
@@ -176,8 +187,8 @@
         if (entry.target === stats) animateFigures();
         else entry.target.classList.add('is-visible');
       }
-    }, {rootMargin: '0px 0px -5% 0px'});
-    reveal.observe(stats);
+    });
+    if (location.hash !== '#performance') reveal.observe(stats);
     document.querySelectorAll('[data-reveal]').forEach(element => reveal.observe(element));
   }
 

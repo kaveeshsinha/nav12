@@ -11,10 +11,9 @@ body.marque {
   --nv-muted: #b2b3b6;
   --nv-line: #ffffff26;
   --ms-edge: max(6vw, (100vw - 1560px) / 2);
-  --ms-space: clamp(72px, 8.5vw, 144px);
+  --ms-space: clamp(40px, 5.25vw, 92px);
   --ms-head: 76px;
-  --ms-rail: 62px;
-  --ms-ease: cubic-bezier(.2,.72,.15,1);
+  --ms-rail: 58px;
   background: var(--nv-bg);
   -webkit-font-smoothing: antialiased;
 }
@@ -47,16 +46,17 @@ body.marque {
 
 /* Full-bleed cover and sticky chapter rail. */
 .ms-hero {
+  scroll-margin-top: var(--ms-head);
   position: relative;
   overflow: hidden;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: calc(100svh - var(--ms-head));
-  min-height: 530px;
+  height: calc(100svh - var(--ms-head) - var(--ms-rail));
+  min-height: 436px;
   max-height: 80vw;
-  padding: 0 var(--ms-edge) clamp(24px, 4vh, 56px);
+  padding: 0 var(--ms-edge) clamp(16px, 2.5svh, 32px);
   background: #080a09;
 }
 .ms-backdrop, .ms-hero::before {
@@ -69,12 +69,13 @@ body.marque {
   pointer-events: none;
   background: linear-gradient(180deg, #050708c9, #06090b36 31%, transparent 50%, transparent 60%, #06080ad9 95%, #090a0b);
 }
-.ms-hero .nv-path-line { position: relative; padding-top: 20px; font-size: 12px; color: #ddd; }
+.ms-hero .nv-path-line { position: relative; padding-top: 12px; font-size: 13px; color: #eee; }
 .ms-hero .nv-path-line > span { color: #ffffff85; }
 .ms-hero .nv-path-line > [aria-current] { color: white; }
-.ms-title { position: absolute; top: 9%; left: 0; width: 100%; text-align: center; }
+.ms-hero .nv-path-line a { display: inline-flex; align-items: center; min-height: 40px; }
+.ms-title { position: absolute; top: max(55px, 9%); left: 0; width: 100%; text-align: center; }
 .ms-title p, .marque .ms-eyebrow {
-  font-size: clamp(10px, .8vw, 13px); line-height: 1.5; letter-spacing: .16em;
+  font-size: clamp(12px, .9vw, 14px); line-height: 1.45; letter-spacing: .115em;
   text-transform: uppercase; color: inherit; font-weight: 600;
 }
 .ms-title p { display: flex; align-items: center; justify-content: center; gap: 12px; }
@@ -84,7 +85,7 @@ body.marque {
 }
 .ms-title h1 {
   margin: 12px 0 0;
-  font-size: min(13.5vw, 19svh, 236px);
+  font-size: min(13vw, 17svh, 218px);
   font-weight: 540;
   line-height: .93;
   letter-spacing: -.075em;
@@ -96,7 +97,6 @@ body.marque {
 .ms-start span, .ms-controls button {
   width: 46px; height: 46px; display: inline-grid; place-items: center;
   border-radius: 50%; border: 1px solid #ffffff73; color: white; background: #0002;
-  transition: background .25s, color .25s;
 }
 .ms-start svg, .ms-controls svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 .ms-subject span { color: #ffffff80; }
@@ -106,53 +106,56 @@ body.marque {
   padding: 0 var(--ms-edge); height: var(--ms-rail);
   background: #0c0d0eed; backdrop-filter: saturate(1.4) blur(18px);
   border-block: 1px solid var(--nv-line);
-  font-size: 13px; font-weight: 500;
+  font-size: 14px; font-weight: 520;
 }
-.ms-nav a { position: relative; display: flex; align-items: center; color: #c8c8ca; }
+.ms-nav a { position: relative; display: flex; align-items: center; color: #d5d6d9; transition: color var(--nv-hover); }
 .ms-nav a:first-child { margin-right: auto; letter-spacing: -.04em; font-size: 20px; font-weight: 600; color: white; }
 .ms-nav a:is(:hover, [aria-current]) { color: white; }
 .ms-nav a:not(:first-child)::after {
   content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
-  background: var(--accent, var(--nv-red)); transform: scaleX(0); transition: transform .35s var(--ms-ease);
+  background: var(--accent, var(--nv-red)); transform: scaleX(0); transition: transform var(--nv-switch) var(--nv-ease);
 }
 .ms-nav a[aria-current]::after { transform: scaleX(1); }
+.ms-nav .ms-overview svg { display: none; }
+.ms-nav .ms-choose { gap: 8px; color: white; }
+.ms-nav .ms-choose svg { color: var(--accent); width: 17px; height: 17px; }
+.ms-nav svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
 
 /* The timeline and the engine layouts are also readable as static chapters. */
 .ms-section { padding: var(--ms-space) var(--ms-edge); }
-.ms-history, .ms-engineering, .ms-models { padding-top: clamp(54px, 9svh, 120px); }
 .ms-heading, .ms-links { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
-.ms-heading { justify-content: space-between; align-items: end; margin-bottom: clamp(32px, 4.5vw, 84px); }
-.ms-section h2 { font-size: clamp(38px, 5vw, 86px); font-weight: 515; letter-spacing: -.065em; margin: 16px 0 0; }
+.ms-heading { justify-content: space-between; align-items: end; margin-bottom: clamp(22px, 2.7vw, 48px); }
+.ms-section h2 { font-size: clamp(36px, 4.3vw, 76px); font-weight: 530; letter-spacing: -.058em; margin: 12px 0 0; }
 .ms-section .ms-eyebrow { color: var(--nv-muted); }
 .ms-heading .ms-eyebrow { display: flex; align-items: center; gap: 12px; }
 .ms-heading .ms-eyebrow::before { content: ""; width: 32px; height: 2px; background: var(--accent, var(--nv-red)); }
-.ms-section h3 { font-size: clamp(32px, 4vw, 74px); letter-spacing: -.058em; margin: 14px 0 20px; }
+.ms-section h3 { font-size: clamp(30px, 3.5vw, 64px); letter-spacing: -.054em; margin: 10px 0 16px; }
 .ms-copy { max-width: 46ch; font-size: clamp(16px, 1.22vw, 21px); line-height: 1.65; text-wrap: pretty; }
 .ms-link { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 14px; font-weight: 550; }
 .ms-link .nv-arrow { color: var(--accent, var(--nv-red)); }
 .ms-link, .ms-hero-links a { letter-spacing: -.01em; }
-.marque .nv-arrow { transition: transform .28s var(--ms-ease); }
+.marque .nv-arrow { transition: transform var(--nv-hover) var(--nv-ease); }
 .marque a:hover .nv-arrow { transform: translate(2px,-2px); }
 .ms-controls { display: flex; gap: 10px; }
-.ms-controls button, .ms-years button, .ms-select button { cursor: pointer; }
+.ms-controls button, .ms-years button, .ms-select button { cursor: pointer; touch-action: manipulation; }
 .ms-controls button { padding: 0; border-color: #ffffff50; }
 .ms-years {
-  position: relative; display: flex; margin-bottom: clamp(34px, 4vw, 78px);
+  position: relative; display: flex; margin-bottom: clamp(22px, 2.6vw, 46px);
   background: repeating-linear-gradient(to right, #ffffff50 0 1px, transparent 1px 1%) left bottom / 100% 7px no-repeat;
   border-bottom: 1px solid #ffffff35;
 }
 .ms-years button {
-  flex: 1; background: none; border: 0; color: #a6a7ac;
-  padding: 4px 0 28px;
-  font-size: clamp(17px, 1.7vw, 31px); font-weight: 500;
-  font-variant-numeric: tabular-nums; letter-spacing: -.04em; transition: color .25s;
+  flex: 1; background: none; border: 0; color: #c4c6cb;
+  padding: 4px 0 23px;
+  font-size: clamp(16px, 1.6vw, 27px); font-weight: 500;
+  font-variant-numeric: tabular-nums; letter-spacing: -.04em;
 }
 .ms-years button:is(:hover,[aria-selected=true]) { color: white; }
 .ms-years::after {
-  content: ""; height: 22px; position: absolute; bottom: -1px; left: 0;
+  content: ""; height: 17px; position: absolute; bottom: -1px; left: 0;
   width: var(--step); transform: translateX(calc(var(--current) * 100%));
   background: linear-gradient(var(--accent, var(--nv-red)),var(--accent, var(--nv-red))) center / 3px 100% no-repeat;
-  pointer-events: none; transition: transform .6s var(--ms-ease);
+  pointer-events: none; transition: transform var(--nv-switch) var(--nv-ease);
 }
 .ms-panels { display: grid; gap: var(--ms-space); }
 .ms-era, .ms-layout {
@@ -161,37 +164,49 @@ body.marque {
 }
 .ms-era .nv-photo { aspect-ratio: 1.66; height: auto; border-radius: 15px; background: #1c1d1f; }
 .ms-era img { object-position: center 70%; }
-.ms-era figcaption { margin-top: 10px; color: var(--nv-muted); font-size: 12px; }
+.ms-era figcaption { margin-top: 10px; color: #c3c5c9; font-size: 13px; line-height: 1.5; }
 .ms-era figcaption svg { width: 13px; }
 .ms-era .ms-eyebrow, .ms-layout .ms-eyebrow { color: var(--accent, #ff7874); }
-.ms-era .ms-link, .ms-links { margin-top: 18px; }
+.ms-era .ms-link, .ms-links { margin-top: 10px; }
 
 .ms-quote { background: var(--paper,#eeeae2); color: var(--ink,#191919); text-align: center; padding: var(--ms-space) var(--ms-edge); }
 .ms-quote blockquote {
   margin: 0 auto; max-width: 21ch; font-family: Georgia, 'Times New Roman', serif;
   font-weight: 400; font-style: italic; line-height: 1.03; letter-spacing: -.05em;
-  font-size: clamp(44px, 6.2vw, 122px); text-wrap: balance;
+  font-size: clamp(38px, 5vw, 94px); text-wrap: balance;
 }
-.ms-quote figcaption { margin-top: 32px; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 14px; font-weight: 600; }
+.ms-quote figcaption { margin-top: 24px; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 14px; font-weight: 600; }
 .ms-quote figcaption > a { border-left: 1px solid currentColor; padding-left: 18px; font-weight: 450; }
 .ms-quote a:hover { text-decoration: underline; text-underline-offset: 5px; }
-.ms-select { border-radius: 40px; background: #212225; padding: 4px; display: flex; gap: 2px; }
+/* One moving selection under the two engine names, even when a name wraps. */
+.ms-select {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 100%; border-radius: 40px; background: #212225; padding: 4px;
+}
+.ms-select::before {
+  content: ""; grid-area: 1 / 1; border-radius: 32px; background: var(--nv-text);
+  transform: translateX(calc(var(--current, 0) * 100%));
+  transition: transform var(--nv-switch) var(--nv-ease);
+}
+.ms-select button { position: relative; grid-area: 1 / 1; }
+.ms-select button + button { grid-column: 2; }
 .ms-select button {
   padding: 10px 21px; border-radius: 32px; border: 0; color: #ddd;
   font-size: 14px; font-weight: 510; min-height: 44px; background: transparent;
-  transition: background .35s, color .35s;
+  transition: color var(--nv-hover); line-height: 1.25;
 }
-.ms-select button[aria-selected=true] { background: white; color: #111; }
+.ms-select button[aria-selected=true] { color: #111; }
 .ms-powertrain { display: block; width: 100%; height: auto; }
-.ms-layout figcaption { display: flex; align-items: center; gap: 18px; margin-top: 14px; font-size: 12px; }
+.ms-layout figcaption { display: flex; align-items: center; gap: 10px 16px; margin-top: 12px; font-size: 13px; }
 .ms-layout figcaption span::before {
   content: ""; display: inline-block; width: 8px; height: 8px;
   margin-right: 7px; background: #ff4944; border-radius: 50%;
 }
 .ms-layout figcaption span + span::before { background: #4bcaff; }
-.ms-layout small { color: var(--nv-muted); margin-left: auto; font-size: 12px; }
+.ms-layout small { color: var(--nv-muted); margin-left: auto; font-size: 13px; }
 .ms-models { border-top: 1px solid var(--nv-line); }
 .ms-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: clamp(20px, 3vw, 54px); }
+.ms-model { display: flex; flex-direction: column; min-width: 0; }
 .ms-gallery { position: relative; aspect-ratio: 1.55; border-radius: 16px; overflow: hidden; background: #1c1d1f; }
 .ms-gallery .ms-angle { position: absolute; inset: 0; }
 .ms-gallery .ms-angle:focus-visible { outline-offset: -5px; }
@@ -203,12 +218,12 @@ body.marque {
 .ms-gallery .ms-controls, .ms-counter { position: absolute; bottom: 18px; right: 18px; }
 .ms-gallery .ms-controls button, .ms-counter { background: #08090ad9; border: 1px solid #ffffff50; }
 .ms-counter { right: auto; left: 18px; bottom: 22px; padding: 5px 14px; border-radius: 40px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.ms-model .nv-card-link { height: auto; margin-top: 28px; }
-.ms-model h3 { display: flex; justify-content: space-between; align-items: center; font-size: clamp(32px, 3.3vw, 62px); letter-spacing: -.05em; margin: 9px 0 12px; }
+.ms-model .nv-card-link { height: auto; flex: 1; margin-top: 20px; }
+.ms-model h3 { display: flex; justify-content: space-between; align-items: center; font-size: clamp(29px, 2.9vw, 54px); letter-spacing: -.05em; margin: 6px 0 9px; }
 .ms-model h3 svg { width: .72em; height: .72em; }
 .ms-model .nv-card-link > p:last-child { font-size: 15px; }
-.ms-model :is(.nv-favourite-form,.nv-favourite-cta) { margin: 12px 0 0; }
-.ms-end { padding: 0 var(--ms-edge) 48px; }
+.ms-model :is(.nv-favourite-form,.nv-favourite-cta) { margin: 6px 0 0; }
+.ms-end { padding: 0 var(--ms-edge) 28px; }
 .ms-end .ms-link { margin-top: 22px; }
 
 /* The edition colours carry through the chapter markers, links and pull quote. */
@@ -307,12 +322,12 @@ body.marque {
 .marque-jaguar .ms-title p::before { height: 2px; width: 38px; }
 
 .marque:not(.marque-ferrari) .ms-title h1 {
-  font-size: min(var(--size), 17svh, 220px);
+  font-size: min(var(--size), 15.5svh, 206px);
   font-weight: var(--weight);
   letter-spacing: var(--tracking);
   white-space: nowrap;
 }
-.marque:not(.marque-ferrari) .ms-title { top: max(60px, 10%); }
+.marque:not(.marque-ferrari) .ms-title { top: max(55px, 9%); }
 .marque:not(.marque-ferrari) .ms-backdrop img { object-position: 50% 45%; }
 .marque:not(.marque-ferrari) .ms-hero::before {
   background: linear-gradient(180deg, #030507eb, #04080b88 23%, transparent 48% 64%, #040607e6 98%);
@@ -330,8 +345,8 @@ body.marque {
 .marque:not(.marque-ferrari) .ms-start:hover span { background: white; }
 .ms-era figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 3px 12px; }
 .ms-era figcaption a:hover { text-decoration: underline; }
-.ms-quote.ms-quote-long blockquote { font-size: clamp(30px, 4vw, 72px); max-width: 34ch; line-height: 1.14; }
-.ms-quote figcaption div span { display: block; margin-top: 3px; font-size: .88em; font-weight: 450; }
+.ms-quote.ms-quote-long blockquote { font-size: clamp(29px, 3.4vw, 64px); max-width: 34ch; line-height: 1.14; }
+.ms-quote figcaption div span { display: block; margin-top: 3px; font-size: 13px; font-weight: 450; }
 .ms-heading h2, .ms-section h3 { text-wrap: balance; }
 .ms-layout figcaption { flex-wrap: wrap; }
 .ms-hero .ms-subject { text-align: right; }
@@ -386,14 +401,14 @@ body.marque {
   }
   .marque .site-nav-account { gap: 6px; font-size: 12px; }
   .marque :is(.auth-pill,.nav-button) { padding: 10px 14px; font-size: 12px; }
-  .ms-hero .nv-path-line { gap: 10px; font-size: 11px; }
+  .ms-hero .nv-path-line { gap: 10px; font-size: 13px; }
   .ms-title { top: 12%; }
   .ms-title h1 { font-size: 15vw; }
-  .ms-hero-links { font-size: 12px; }
+  .ms-hero-links { font-size: 13px; }
   .ms-hero-links a { gap: 8px; }
 }
 @media (max-aspect-ratio: 5/4) {
-  .ms-hero { max-height: none; }
+  .ms-hero { max-height: 144vw; }
   .marque:not(.marque-ferrari) .ms-title { top: 15%; }
   .marque:not(.marque-ferrari) .ms-title h1 { font-size: min(var(--size), 13svh); }
   .marque:not(.marque-ferrari) .ms-hero::before { background: linear-gradient(#07090ac9,transparent 44% 68%,#080a09); }
@@ -412,34 +427,40 @@ body.marque {
 @media (max-width: 800px) {
   .ms-heading { gap: 22px; }
   .ms-heading .ms-controls button { height: 44px; width: 44px; }
-  .ms-era, .ms-layout, .ms-pair { grid-template-columns: minmax(0,1fr); gap: 24px; }
-  .ms-pair { gap: 50px; }
-  .ms-nav { gap: 20px; font-size: 12px; }
-  .ms-layout small, .ms-layout figcaption { font-size: 11px; }
+  .ms-era, .ms-layout { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .ms-nav { gap: 20px; }
+  .ms-layout small { margin-left: 0; }
   .ms-section h3 { margin-block: 9px 14px; }
-  .ms-model .nv-card-link { margin-top: 22px; }
+  .ms-model .nv-card-link { margin-top: 16px; }
   .ms-gallery .ms-controls { bottom: 12px; right: 12px; gap: 7px; }
   .ms-counter { left: 12px; bottom: 16px; }
   .ms-copy { max-width: 60ch; }
-  .ms-heading h2 { font-size: clamp(33px,6.5vw,48px); }
+  .ms-heading h2 { font-size: clamp(30px,6.4vw,46px); }
+}
+@media (max-width: 679px) {
+  .ms-pair { grid-template-columns: minmax(0,1fr); gap: 30px; }
 }
 @media (max-width: 580px) {
-  body.marque { --ms-edge: 5.5vw; --ms-space: 62px; }
+  body.marque { --ms-edge: 5.5vw; --ms-space: 36px; --ms-head: 96px; }
   .marque .site-header:has(.nv-garage-link) .site-nav-account { grid-column: 1/-1; justify-content: space-between; }
   .ms-nav { gap: 0; justify-content: space-between; }
   .ms-nav a:first-child { margin-right: 0; }
-  .ms-hero .nv-path-line { padding-top: 18px; }
-  .ms-hero { min-height: 464px; }
-  .ms-title { top: 16%; }
-  .ms-title h1 { font-size: 24vw; margin-top: 16px; }
-  .ms-title p { gap: 8px; font-size: 9px; }
+  .ms-hero .nv-path-line { padding-top: 6px; }
+  .ms-nav .ms-overview { width: 44px; justify-content: center; margin-left: -12px; }
+  .ms-nav .ms-overview svg { display: block; width: 20px; height: 20px; }
+  .ms-nav .ms-overview span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ms-nav .ms-choose { gap: 4px; }
+  .ms-hero-links { justify-content: center; }
+  /* The chapter links are already visible at compact sizes. */
+  .ms-hero .ms-start { display: none; }
+  .ms-hero { min-height: 398px; padding-bottom: 10px; }
+  .ms-title { top: 12%; }
+  .ms-title h1 { font-size: 22vw; margin-top: 10px; }
+  .ms-title p { gap: 7px; font-size: 11px; letter-spacing: .08em; }
   .ms-title p::before { width: 19px; height: 10px; }
-  .ms-backdrop { top: 57%; }
-  .ms-subject { font-size: 11px; }
-  .ms-nav a:first-child { font-size: clamp(13px, 4vw, 17px); line-height: 1.1; }
-  .marque:not(.marque-ferrari) .ms-hero-links { flex-direction: column-reverse; gap: 8px; }
-  .marque:not(.marque-ferrari) .ms-subject { text-align: center; min-height: 38px; }
-  .marque:not(.marque-ferrari) .ms-title { top: 15%; }
+  .ms-backdrop { top: 58%; }
+  .ms-subject { font-size: 14px; }
+  .marque:not(.marque-ferrari) .ms-title { top: 12%; }
   .marque-audi, .marque-bmw { --size: 21vw; }
   .marque-bentley, .marque-bugatti, .marque-porsche { --size: 12vw; }
   .marque-lotus { --size: 14vw; }
@@ -447,54 +468,62 @@ body.marque {
   .marque-jaguar { --size: 18vw; }
   .marque-mclaren { --size: 16vw; }
   .marque-lamborghini { --size: 11.3vw; }
-  .marque:not(.marque-ferrari) .ms-backdrop { top: 53%; }
+  .marque:not(.marque-ferrari) .ms-backdrop { top: 56%; }
   .ms-quote blockquote { font-size: clamp(32px,9vw,44px); }
   .ms-quote.ms-quote-long blockquote { font-size: clamp(25px,6.6vw,34px); }
   .ms-hero-links a { gap: 6px; }
-  .ms-start span { width: 36px; height: 36px; }
   .ms-history .ms-heading { position: relative; margin-bottom: 20px; }
   .ms-history .ms-controls { position: absolute; top: -16px; right: 0; }
-  .ms-heading h2 { margin-top: 27px; }
-  .ms-quote figcaption { font-size: 12px; flex-direction: column; gap: 16px; }
+  .ms-history .ms-heading h2, .ms-models .ms-heading h2 { margin-top: 21px; }
+  .ms-quote figcaption { flex-direction: column; gap: 10px; margin-top: 18px; }
   .ms-quote figcaption > a { padding-left: 0; border: 0; text-decoration: underline; }
   .ms-layout figcaption { gap: 9px; flex-wrap: wrap; }
   .ms-select { width: 100%; }
-  .ms-select button { flex: 1; padding-inline: 9px; }
+  .ms-select button { padding-inline: 9px; }
   .ms-links { gap: 12px 18px; }
-  .ms-models .ms-heading { gap: 8px; margin-bottom: 18px; }
+  .ms-models .ms-heading { position: relative; margin-bottom: 20px; }
+  .ms-models .ms-heading .ms-link { position: absolute; top: -13px; right: 0; }
 }
 @media (max-width: 365px) {
   .marque .site-nav-primary, .marque .site-nav-account, .ms-hero-links { font-size: 11px; }
-  .ms-nav { font-size: 11px; }
-  .ms-start span { display: none; }
+  .ms-nav, .ms-subject { font-size: 13px; }
+  .ms-title p { letter-spacing: .03em; }
+  .ms-heading .ms-eyebrow { gap: 7px; letter-spacing: .065em; }
+  .ms-heading .ms-eyebrow::before { width: 18px; }
   .marque:not(.marque-ferrari) .ms-title h1 { margin-top: 8px; }
   .ms-links { gap: 4px 12px; }
-  .ms-layout small { margin-left: 0; }
 }
 
-@keyframes ms-arrive { from { opacity: 0; transform: translateY(16px); } }
-@keyframes ms-develop { from { transform: scale(1.055); opacity: .7; } }
-@keyframes ms-zoom { from { transform: scale(1.08); } }
+@keyframes ms-arrive { from { opacity: 0; transform: translateY(10px); } }
+@keyframes ms-develop { from { transform: scale(1.024); opacity: .65; } }
+@keyframes ms-zoom { from { transform: scale(1.045); } }
 @media (prefers-reduced-motion: no-preference) {
-  .ms-backdrop img { animation: ms-zoom 2.4s var(--ms-ease); }
-  .ms-title { animation: ms-arrive 1s .12s var(--ms-ease) backwards; }
-  .ms-hero-links { animation: ms-arrive .85s .35s var(--ms-ease) backwards; }
+  /* Smooth chapter jumps only. Direct URLs and restored card positions stay immediate. */
+  :root:has(.marque :is(.ms-nav,.ms-hero-links):focus-within) { scroll-behavior: smooth; }
+  .ms-backdrop img { animation: ms-zoom var(--nv-hero) var(--nv-ease); }
+  .marque :is(.ms-controls button,.ms-start span,.ms-nav svg,.ms-years button) {
+    transition: background var(--nv-hover), color var(--nv-hover), scale var(--nv-press) var(--nv-ease);
+  }
+  .marque :is(.ms-controls button,.ms-years button):active,
+  .ms-start:active span, .ms-nav a:active svg { scale: .93; }
+  .ms-title { animation: ms-arrive .68s .055s var(--nv-ease) backwards; }
+  .ms-hero-links { animation: ms-arrive .48s .14s var(--nv-ease) backwards; }
   .ms-panels [role="tabpanel"] > div, .ms-panels [role="tabpanel"] .ms-powertrain {
-    animation: ms-arrive .56s var(--ms-ease);
+    animation: ms-arrive var(--nv-switch) var(--nv-ease);
   }
   .ms-panels [role="tabpanel"] .nv-photo img, .ms-gallery .nv-photo img {
-    animation: ms-develop .65s var(--ms-ease);
+    animation: ms-develop var(--nv-switch) var(--nv-ease);
   }
-  .ms-gallery .nv-photo img { transition: transform .65s var(--ms-ease); }
-  [data-enter].ms-in { animation: ms-arrive .85s var(--ms-ease); }
+  .ms-gallery .nv-photo img { transition: transform var(--nv-hover) var(--nv-ease); }
+  [data-enter].ms-in { animation: ms-arrive .44s var(--nv-ease); }
   @supports (animation-timeline: view()) {
-    @keyframes ms-drift { to { translate: 0 12%; } }
+    @keyframes ms-drift { to { translate: 0 6%; } }
     .ms-hero { view-timeline: --ms-opening block; }
     .ms-backdrop { animation: ms-drift linear both; animation-timeline: --ms-opening; animation-range: exit; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .marque #gallery-content *, .marque #gallery-content *::after { transition: none; animation: none; }
+  .marque #gallery-content *, .marque #gallery-content *::before, .marque #gallery-content *::after { transition: none; animation: none; }
   .marque a:hover .nv-arrow, .ms-angle:hover .nv-photo img { transform: none; }
 }
 .ms-era .ms-time {margin-right:22px}

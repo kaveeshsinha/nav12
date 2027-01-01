@@ -79,9 +79,9 @@ body.rv {
 }
 @media (max-width: 840px), (max-aspect-ratio: 10/11) {
   .rv .sf-hero {
-    --scene: min(82vw, 46svh);
-    height: auto; min-height: calc(100svh - var(--head));
-    padding-block: 0 24px; justify-content: space-between; align-items: stretch; gap: 22px;
+    --scene: min(82vw, 38svh);
+    height: auto; min-height: 0;
+    padding-block: 0 14px; justify-content: space-between; align-items: stretch; gap: 22px;
   }
   .rv .sf-intro { align-items: center; }
   .rv h1 { font-size: min(16vw, 105px); margin-top: 14px; }
@@ -109,14 +109,12 @@ body.rv {
   .rv .sf-stats div { gap: 8px; }
   .rv .sf-hero { gap: 14px; }
   .rv .sf-sub { margin-top: 12px; }
-  .rv .rv-photo { font-size: 11px; gap: 4px; }
+  .rv .rv-photo { font-size: 12px; gap: 4px; }
   .rv-photo svg { flex-shrink: 0; }
   .rv .sf-grid { grid-template-columns: 1fr 1fr; gap: 16px 10px; }
   .rv .sf-grid figure > a { aspect-ratio: 1.14; }
-  .rv .sf-grid figcaption { flex-direction: column; font-size: 11px; }
   .rv .sf-grid .sf-circle { width: 28px; height: 28px; right: 8px; bottom: 8px; }
   .rv .sf-grid .sf-circle svg { width: 15px; }
-  .rv .sf-specs .sf-label { font-size: 10px; }
   .rv .sf-cabin > div { bottom: 4%; }
 }
 @media (max-width: 360px) {
@@ -131,6 +129,5 @@ body.rv {
   .rv .sf-sub { margin-top: 6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rv .sf-slide[data-cover].is-current img { animation-duration: 2.35s; }
-  .rv .sf-bar { animation: sf-fade 1.1s .27s backwards; }
+  .rv .sf-bar { animation: sf-fade .55s .2s backwards; }
 }

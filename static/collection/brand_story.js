@@ -7,6 +7,7 @@
     surface.addEventListener('touchstart', event => {
       start = event.touches.length === 1 ? event.touches[0] : null;
     }, {passive: true});
+    surface.addEventListener('touchcancel', () => { start = null; }, {passive: true});
     surface.addEventListener('touchend', event => {
       if (!start) return;
       const dx = event.changedTouches[0].clientX - start.clientX;
@@ -28,17 +29,22 @@
     const tabs = [...list.querySelectorAll('button')];
     const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
     const controls = section.querySelector('.ms-controls');
+    const panelGroup = section.querySelector('.ms-panels');
     let current = 0;
 
     async function select(index, focus = false) {
       current = (index + tabs.length) % tabs.length;
       if (focus) tabs[current].focus({preventScroll: true});
       const panel = panels[current];
+      // Move the year marker immediately. Keep the previous photograph in
+      // place until the latest selection has decoded, even on rapid swipes.
+      list.style.setProperty('--current', current);
       if (panel.hidden && panel.querySelector('img')) {
+        panelGroup.setAttribute('aria-busy', 'true');
         await prepareImage(panel);
         if (panel !== panels[current]) return;
       }
-      list.style.setProperty('--current', current);
+      panelGroup.removeAttribute('aria-busy');
       tabs.forEach((tab, i) => {
         tab.setAttribute('aria-selected', i === current);
         tab.tabIndex = i === current ? 0 : -1;
@@ -115,11 +121,13 @@
     let photo = 0;
     async function show(step) {
       photo = (photo + step + photos.length) % photos.length;
-      if (step) {
-        const next = photos[photo];
+      const next = photos[photo];
+      if (next.hidden) {
+        gallery.setAttribute('aria-busy', 'true');
         await prepareImage(next);
         if (next !== photos[photo]) return;
       }
+      gallery.removeAttribute('aria-busy');
       photos.forEach((item, index) => { item.hidden = index !== photo; });
       counter.textContent = (photo + 1) + ' / ' + photos.length;
     }

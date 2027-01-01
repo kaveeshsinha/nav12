@@ -8,7 +8,14 @@
   const modelPath = /^\/cars\/[a-z0-9-]+$/;
 
   function cardPhoto(path) {
+    // The featured model also appears in the grid. Prefer the visible cover
+    // when the visitor opens it, and the matching card for fragment returns.
+    const cover = document.querySelector(`.nv-cover a[href="${path}"]`)?.closest('.nv-cover');
     const link = document.querySelector(`.nv-card-link[href="${path}"], .dl-card > a[href="${path}"]`);
+    if (cover && !location.hash.startsWith('#car-') && cover.getBoundingClientRect().bottom > 0 &&
+        (cover.contains(document.activeElement) || !link || link.getBoundingClientRect().top >= innerHeight)) {
+      return cover.querySelector('.nv-photo');
+    }
     return link?.querySelector('.nv-photo') ||
       link?.closest('.ms-model')?.querySelector('.ms-angle:not([hidden]) .nv-photo');
   }

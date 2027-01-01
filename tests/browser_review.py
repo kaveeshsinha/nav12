@@ -40,6 +40,10 @@ def guest_catalogue(browser):
     guest = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True,
                              has_touch=True, reduced_motion='reduce')
     guest.goto(BASE + '/collection')
+    # The first car and all three filter controls fit on the opening screen.
+    expect(guest.locator('.nv-grid .nv-card').first).to_be_in_viewport()
+    for control in ('#search-cars', '.nv-filter-options summary', '.nv-filter-submit'):
+        expect(guest.locator(control)).to_be_in_viewport(ratio=1)
     guest.locator('.nv-browse').tap()
     expect(guest.locator('#catalogue-title')).to_be_in_viewport()
     expect(guest.locator('#brand-filter')).to_be_hidden()
@@ -61,6 +65,19 @@ def guest_catalogue(browser):
     expect(guest.locator('.nv-card')).to_have_count(2)
     guest.get_by_role('link', name='Reset filters').tap()
     expect(guest.locator('.nv-card')).to_have_count(24)
+    # On narrow two-column layouts the longer hybrid figures need room
+    # alongside the save action, or a row of their own.
+    guest.set_viewport_size({'width': 570, 'height': 844})
+    guest.evaluate("document.fonts.ready")
+    collisions = guest.locator('.nv-grid .nv-card').evaluate_all("""cards => cards.filter(card => {
+        const save = card.querySelector('.nv-favourite-button').getBoundingClientRect();
+        return [...card.querySelectorAll('.nv-card-specs span')].some(spec => {
+            const rect = spec.getBoundingClientRect();
+            return rect.right > save.left && rect.left < save.right &&
+                   rect.bottom > save.top && rect.top < save.bottom;
+        });
+    }).map(card => card.id)""")
+    assert not collisions, collisions
     assert not guest.context.cookies()
     guest.close()
     passed('Guest phone search, filters, return to the selected car and reset without cookies')

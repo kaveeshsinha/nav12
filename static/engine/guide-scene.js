@@ -205,7 +205,7 @@ export function createScene(canvas, context, spec) {
       if (delta) changed = true;
       if (instant || Math.abs(delta) < .0004) pose[key] = goal[key];
       else {
-        pose[key] += delta * (1 - Math.exp(-dt * (key === 'yaw' || key === 'pitch' ? 11 : 7)));
+        pose[key] += delta * (1 - Math.exp(-dt * (key === 'yaw' || key === 'pitch' ? 16 : 12)));
         moving = true;
       }
     }

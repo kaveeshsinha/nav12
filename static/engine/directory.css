@@ -6,29 +6,37 @@
   font-display: swap;
 }
 body.collection-page {--nv-bg: #090a0b; --nv-line: #ffffff26}
-.nv-engine-intro {grid-template-columns: 1fr 1.1fr; gap: 3%; padding: 24px 0 40px}
+.nv-engine-intro {grid-template-columns: 1fr 1.1fr; gap: 3%; padding: 12px 0 24px}
+.nv-engine-intro h1 {font-size: clamp(50px, 5vw, 80px); line-height: 1.04; margin: 14px 0 16px}
+.nv-engine-intro>div>p:last-child {max-width: 48ch; line-height: 1.55; color: #c5c7cc}
+.nv-engine-intro .nv-text-link {min-height: 44px; display: inline-flex; gap: 6px; align-items: center; margin: 6px 14px 0 0; padding: 0}
+.nv-engine-group {padding-top: clamp(28px, 3vw, 50px)}
+.nv-engine-group .nv-section-heading {margin-bottom: 20px}
+.nv-engine-jumps {padding: 2px 0}
+.nv-engine-jumps a {font-size: 14px; gap: 8px; min-height: 44px; align-items: center}
+.nv-engine-jumps a span {color: #7cdfff}
 .eg-feature {
   position: relative; display: grid; place-items: center; isolation: isolate;
   background: radial-gradient(ellipse at center, #18465c99, transparent 65%);
 }
 .eg-feature::before {
-  position: absolute; content: ''; width: 63%; aspect-ratio: 1; z-index: -1;
+  position: absolute; content: ''; width: min(63%, 42svh); aspect-ratio: 1; z-index: -1;
   border-radius: 50%; border: 1px solid #7cdfff52; outline: 1px dashed #7cdfff33; outline-offset: 9px;
   mask-image: linear-gradient(#000 20%, transparent 85%);
 }
-.eg-feature img {width: 93%; height: auto}
+.eg-feature img {width: 86%; height: auto; max-height: min(26vw, 41svh); object-fit: contain}
 .eg-feature span {display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 550}
 .eg-feature svg {color: #45dcff}
 .eg-feature:hover span {color: #7cdfff}
 .nv-engine-grid .nv-engine-card {overflow: hidden; background: #121316; border-color: #ffffff21}
 .nv-engine-grid .nv-engine-card:hover {background: #17181c; border-color: #ffffff57}
 .nv-engine-card .eg-example {
-  margin-bottom: 9px; color: #b9bbc0; font-size: 10px; font-weight: 620;
-  line-height: 1.5; text-transform: uppercase; letter-spacing: .14em;
+  margin-bottom: 7px; color: #c3c6cb; font-size: 12px; font-weight: 580;
+  line-height: 1.5; letter-spacing: .02em;
 }
 .eg-display {
   position: relative; display: grid; place-items: center; isolation: isolate;
-  margin: -26px -26px 22px; aspect-ratio: 1.7; overflow: hidden;
+  margin: -26px -26px 18px; aspect-ratio: 1.92; overflow: hidden;
   background: radial-gradient(ellipse at 50% 46%, #293039, #0e0f12 74%); container-type: inline-size;
 }
 .eg-display span {
@@ -37,19 +45,58 @@ body.collection-page {--nv-bg: #090a0b; --nv-line: #ffffff26}
 }
 .eg-display img {
   display: block; position: absolute; width: 100%; height: 100%; object-fit: contain;
-  transition: transform .7s cubic-bezier(.2,.8,.15,1);
 }
+.nv-engine-card h3 {font-size: clamp(23px, 2vw, 31px); margin-bottom: 10px}
+.nv-engine-card p {font-size: 15px; line-height: 1.55; margin: 0 0 16px; color: #c2c3c8}
+.nv-engine-card-bottom {font-size: 13px; padding-top: 12px}
 .nv-engine-card .nv-engine-card-bottom svg {color: white}
+@media (prefers-reduced-motion: no-preference) {
+  .eg-feature {animation: eg-reveal var(--nv-hero, 820ms) var(--nv-ease) backwards}
+  @keyframes eg-reveal {from {opacity: 0; transform: translateY(10px)}}
+  :is(.eg-feature,.nv-engine-card) img {transition: transform var(--nv-switch, 300ms) var(--nv-ease)}
+  .nv-engine-card svg {transition: transform var(--nv-hover, 210ms) var(--nv-ease)}
+  .nv-engine-card:is(:hover,:focus-visible) svg {transform: translate(2px,-2px)}
+  .nv-engine-grid .nv-engine-card {transition: border-color var(--nv-hover, 210ms), background var(--nv-hover, 210ms), transform var(--nv-press, 130ms)}
+  .nv-engine-grid .nv-engine-card:active {transform: scale(.988)}
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .eg-feature img {transition: transform .8s cubic-bezier(.2,.8,.15,1)}
   .eg-feature:is(:hover,:focus-visible) img {transform: translateY(-2%) scale(1.03)}
-  .nv-engine-card:is(:hover,:focus-visible) img {transform: scale(1.09) translateY(-1%)}
+  .nv-engine-card:is(:hover,:focus-visible) img {transform: scale(1.055) translateY(-1%)}
 }
 @media (max-width: 850px) {
-  .nv-engine-intro {grid-template-columns: 1fr; gap: 10px}
+  .nv-engine-intro {grid-template-columns: 52% 45%; padding-block: 20px}
+  .nv-engine-intro h1 {font-size: 5.8vw}
   .eg-feature {max-width: 510px; margin: auto}
+  .eg-feature img {width: 100%}
+  .nv-engine-intro>div>p:last-child {font-size: 15px}
+  .nv-engine-intro .nv-text-link {margin: 0 10px 0 0}
 }
-@media (max-width: 520px) {
-  .nv-engine-grid .nv-engine-card {padding: 20px}
-  .eg-display {margin: -20px -20px 20px}
+@media (max-width: 680px) {
+  .nv-engine-intro {grid-template-columns: 52% 45%; gap: 4px 3%; padding-block: 22px 12px}
+  .nv-engine-intro>div {display: contents}
+  .nv-engine-intro .nv-kicker {align-self: end}
+  .nv-engine-intro h1 {margin: 3px 0 0; font-size: clamp(26px, 7.45vw, 42px); align-self: start}
+  .nv-engine-intro>div>p:last-child {grid-column: 1/-1; max-width: none; margin-top: 8px}
+  .nv-engine-intro .nv-text-link {margin: 4px 9px 0 0; font-size: 13px; border: 0; color: #eaecf0}
+  .nv-engine-intro .nv-text-link:last-child {margin-right: 0}
+  .nv-engine-intro .nv-text-link :is(svg,span) {color: #7bdfff}
+  .eg-feature {grid-row: 1/3; grid-column: 2}
+  .eg-feature span {font-size: 12px; gap: 5px}
+  .eg-feature img {max-height: 27vw}
+  .nv-engine-jumps {gap: 10px; justify-content: space-between}
+  .nv-engine-jumps a {font-size: 13px; line-height: 1.3; white-space: normal; text-wrap: balance; gap: 5px}
+  .nv-engine-group .nv-section-heading {margin-bottom: 14px}
+  .nv-engine-group .nv-section-heading h2 {font-size: clamp(25px, 7vw, 32px); margin-top: 5px}
+  .nv-engine-group .nv-engine-grid {grid-template-columns: 1fr; gap: 12px}
+  /* A wide thumbnail keeps the model and reference car on the same line. */
+  .nv-engine-grid .nv-engine-card {
+    display: grid; grid-template-columns: min(34%, 146px) 1fr; column-gap: 14px;
+    padding: 16px; align-items: center; border-radius: 18px;
+  }
+  .eg-display {margin: 0; grid-row: 1/3; aspect-ratio: 1.14; border-radius: 12px}
+  .eg-display span {font-size: 36cqw}
+  .nv-engine-card .eg-example {align-self: end; margin-bottom: 4px; line-height: 1.35}
+  .nv-engine-card h3 {align-self: start; margin: 0; font-size: clamp(21px, 5.7vw, 29px)}
+  .nv-engine-card p {grid-column: 1/-1; margin: 12px 0; font-size: 14px; line-height: 1.5}
+  .nv-engine-card-bottom {grid-column: 1/-1; padding-top: 10px}
 }

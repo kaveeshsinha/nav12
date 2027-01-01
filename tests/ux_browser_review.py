@@ -106,7 +106,7 @@ def check_profile(page):
     expect(profile).to_be_focused()
 
 
-def check_brand_motion(page, reduced):
+def check_catalogue_motion(page, reduced):
     # Inspect the actual captured pair on Chromium, including the return trip.
     page.add_init_script("""addEventListener('pagereveal', event => {
         const view = event.viewTransition;
@@ -125,6 +125,13 @@ def check_brand_motion(page, reduced):
             assert not paired, 'Reduced motion should disable the shared transition'
         elif page.evaluate("'onpagereveal' in window && 'navigation' in window"):
             assert paired, f'No shared photograph during navigation to {page.url}'
+
+    # The Revuelto also appears much further down in the grid. Pair the
+    # visible hero and keep access to it independent of motion preferences.
+    page.goto('/collection')
+    page.locator('.nv-cover .nv-text-link').tap()
+    expect(page).to_have_url('/cars/lamborghini-revuelto')
+    check_transition()
 
     slug = 'ferrari-812-superfast'
     origin = '/brands/ferrari#car-' + slug
@@ -179,11 +186,11 @@ def run():
                     expect(page.locator('.nv-garage-count')).to_have_text('2')
                     check_without_script(browser, base, page.context.storage_state())
                 check_profile(page)
-                check_brand_motion(page, reduced=signup)
+                check_catalogue_motion(page, reduced=signup)
                 page.close()
             browser.close()
         assert not errors, errors
-        print('Passed mobile auth return, saving, undo, ranking, results, Profile keyboard, brand transitions, reduced motion and no-script checks.')
+        print('Passed mobile auth return, saving, undo, ranking, results, Profile keyboard, catalogue and brand transitions, reduced motion and no-script checks.')
     finally:
         server.shutdown()
         server.server_close()
