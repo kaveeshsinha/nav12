@@ -49,29 +49,67 @@
     root.querySelectorAll('[data-reveal]').forEach(section => observer.observe(section));
   }
 
-  const toggle = root.querySelector('[data-explode]');
-  if (!toggle) return;
-  const poster = root.querySelector('[data-poster]');
-  const assembled = poster.getAttribute('src');
-  const originalAlt = poster.alt;
-  toggle.hidden = false;
-  toggle.addEventListener('click', async () => {
-    const explode = toggle.getAttribute('aria-pressed') !== 'true';
-    const src = explode ? toggle.dataset.src : assembled;
-    const next = new Image();
-    next.src = src;
-    toggle.disabled = true;
+  // A save can change the hero, podium, stats and duel. Refresh those from
+  // Flask without moving the shortlist out from under the driver's pointer.
+  let refresh;
+  document.addEventListener('garage:changed', async () => {
+    refresh?.abort();
+    refresh = new AbortController();
+    const {signal} = refresh;
     try {
-      await next.decode();
-      poster.setAttribute('src', src);
-      poster.alt = explode ? 'Exploded view · ' + originalAlt : originalAlt;
-      toggle.setAttribute('aria-pressed', String(explode));
-      toggle.querySelector('span').textContent = explode ? 'Assembled view' : 'Exploded view';
-      if (motion()) intro(poster, {opacity:.3, scale:explode ? '.86' : '1.09'}, 600);
-    } catch {
-      toggle.querySelector('span').textContent = 'Retry view';
-    } finally {
-      toggle.disabled = false;
+      const response = await fetch(location.pathname, {mode:'same-origin', signal});
+      if (!response.ok || response.redirected) return;
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const next = page.querySelector('[data-lounge]');
+      if (signal.aborted || !next) return;
+      const picks = root.querySelector('#picks');
+      const before = picks.getBoundingClientRect().top;
+      root.dataset.model = next.dataset.model;
+      root.style.cssText = next.style.cssText;
+      document.querySelector('.sr-defs').replaceWith(page.querySelector('.sr-defs'));
+      for (const selector of ['.dl-utility h1', '.dl-hero']) {
+        root.querySelector(selector).replaceWith(next.querySelector(selector));
+      }
+      // Keep the original cards attached, including focus and the Undo target.
+      while (picks.previousElementSibling) picks.previousElementSibling.remove();
+      const sections = next.querySelector('.dl-content');
+      while (sections.firstElementChild.id !== 'picks') picks.before(sections.firstElementChild);
+      root.querySelector('.dl-intro')?.remove();
+      if (next.querySelector('.dl-intro')) picks.after(next.querySelector('.dl-intro'));
+      bindEngine();
+      window.scrollBy({top:picks.getBoundingClientRect().top - before, behavior:'instant'});
+    } catch (error) {
+      // The save already succeeded. A later visit will load the new stats.
+      if (!signal.aborted) console.warn('Unable to refresh garage highlights.', error);
     }
   });
+
+  function bindEngine() {
+    const toggle = root.querySelector('[data-explode]');
+    if (!toggle) return;
+    const poster = root.querySelector('[data-poster]');
+    const assembled = poster.getAttribute('src');
+    const originalAlt = poster.alt;
+    toggle.hidden = false;
+    toggle.addEventListener('click', async () => {
+      const explode = toggle.getAttribute('aria-pressed') !== 'true';
+      const src = explode ? toggle.dataset.src : assembled;
+      const next = new Image();
+      next.src = src;
+      toggle.disabled = true;
+      try {
+        await next.decode();
+        poster.setAttribute('src', src);
+        poster.alt = explode ? 'Exploded view · ' + originalAlt : originalAlt;
+        toggle.setAttribute('aria-pressed', String(explode));
+        toggle.querySelector('span').textContent = explode ? 'Assembled view' : 'Exploded view';
+        if (motion()) intro(poster, {opacity:.3, scale:explode ? '.86' : '1.09'}, 600);
+      } catch {
+        toggle.querySelector('span').textContent = 'Retry view';
+      } finally {
+        toggle.disabled = false;
+      }
+    });
+  }
+  bindEngine();
 })();

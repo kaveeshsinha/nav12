@@ -129,6 +129,20 @@ def auth_and_public_context():
     if endpoint == 'collection.brand':
         context['brand_quote'] = next((q for q in ENRICHED_QUOTES
                                        if q.get('brand') == request.view_args['brand_slug']), None)
+    if endpoint in {'login', 'signup'} and context['auth_next']:
+        # Keep the selected model in view through both tabs. Only use trusted
+        # catalogue records for the artwork and label, never text from next.
+        target = urlsplit(context['auth_next'])
+        slug = ''
+        if target.fragment.startswith('save-'):
+            slug = target.fragment.removeprefix('save-')
+        elif target.path.startswith('/cars/'):
+            slug = target.path.removeprefix('/cars/')
+        car = CARS.get(slug)
+        if car and car['images']:
+            context.update(auth_car=car, auth_brand=BRANDS[car['brand']],
+                           auth_photo=ASSETS[car['images'][0]])
+            return context
     if endpoint in {'login', 'signup'} or endpoint.startswith('recovery.'):
         slides = auth_showcase_slides()
         if endpoint == 'signup' and len(slides) > 1:

@@ -2,7 +2,8 @@
 from collections import Counter
 from urllib.parse import unquote, urlsplit
 
-from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
+from flask import (Blueprint, abort, before_render_template, current_app, redirect,
+                   render_template, request, session, url_for)
 from sqlalchemy import CheckConstraint, Column, ForeignKey, Integer, String, Table, delete, insert, select, update
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -195,24 +196,44 @@ class GarageStore:
                 favourites.c.user_id == user_id, favourites.c.car_slug == slug
             ).values(rank=rank))
 
-    def add(self, username, slug):
+    def add(self, username, slug, restore_position=None):
         if slug not in CARS:
             raise ValueError('Unknown car.')
+        if restore_position is not None and (
+                type(restore_position) is not int or not 1 <= restore_position <= len(CARS)):
+            raise ValueError('Choose an available dream rank.')
         # Reuse the account transaction lock. This serializes rank changes and
-        # duplicate saves across workers, including with Neon's pooled endpoint.
+        # duplicate saves across workers. Return the count from this same write.
         with self.accounts._write() as connection:
             user_id = self._user_id(connection, username)
             slugs = self._ordered(connection, user_id)
-            if slug not in slugs:
-                connection.execute(insert(favourites).values(
-                    user_id=user_id, car_slug=slug, rank=len(slugs) + 1))
+            if slug in slugs:
+                return dict(slug=slug, saved=True, count=len(slugs), position=slugs.index(slug) + 1, changed=False)
+            count = len(slugs) + 1
+            # Another tab may have removed more cars since the undo was offered.
+            position = min(restore_position, count) if restore_position is not None else count
+            if position < count:
+                connection.execute(update(favourites).where(
+                    favourites.c.user_id == user_id, favourites.c.rank >= position
+                ).values(rank=favourites.c.rank + 1))
+            connection.execute(insert(favourites).values(
+                user_id=user_id, car_slug=slug, rank=position))
+            return dict(slug=slug, saved=True, count=count, position=position, changed=True)
 
     def remove(self, username, slug):
         with self.accounts._write() as connection:
             user_id = self._user_id(connection, username)
+            slugs = self._ordered(connection, user_id)
+            if slug not in slugs:
+                return dict(slug=slug, saved=False, count=len(slugs), position=None, changed=False)
+            position = slugs.index(slug) + 1
             connection.execute(delete(favourites).where(
                 favourites.c.user_id == user_id, favourites.c.car_slug == slug))
-            self._rerank(connection, user_id, self._ordered(connection, user_id))
+            if position < len(slugs):
+                connection.execute(update(favourites).where(
+                    favourites.c.user_id == user_id, favourites.c.rank > position
+                ).values(rank=favourites.c.rank - 1))
+            return dict(slug=slug, saved=False, count=len(slugs) - 1, position=position, changed=True)
 
     def rank(self, username, slug, position):
         with self.accounts._write() as connection:
@@ -246,14 +267,26 @@ def register_garage(app, login_required):
                 raise
         return cache['slugs']
 
-    @app.context_processor
-    def garage_context():
+    @before_render_template.connect_via(app)
+    def garage_context(sender, template, context, **extra):
+        # Unlike a context processor, this hook can distinguish an error page
+        # from a successful response for the same endpoint. Never retry storage
+        # on an error, or show a misleading zero when there is no count.
+        context.update(saved_car_slugs=set(), garage_count=None, driver_dna=None)
+        if template.name in {'error.html', 'collection/not_found.html'}:
+            return
         endpoint = request.endpoint or ''
-        if (request.method == 'GET' and session.get('username') and not _garage_cache().get('read_failed')
-                and (endpoint == 'dashboard' or endpoint.startswith(('collection.', 'garage.')))):
+        if request.method != 'GET' or not session.get('username') or _garage_cache().get('read_failed'):
+            return
+        if endpoint in {'quotes_page', 'recovery.account_security', 'recovery.change_password'}:
+            try:
+                context['garage_count'] = len(saved_slugs())
+            except StorageUnavailable:
+                # Access to account settings must not depend on the count badge.
+                pass
+        elif endpoint == 'dashboard' or endpoint.startswith(('collection.', 'garage.')):
             slugs = saved_slugs()
-            context = {'saved_car_slugs': set(slugs), 'garage_count': len(slugs),
-                       'driver_dna': current_driver_dna()}
+            context.update(saved_car_slugs=set(slugs), garage_count=len(slugs), driver_dna=current_driver_dna())
             if endpoint == 'dashboard':
                 cars = [CARS[slug] for slug in slugs if slug in CARS]
                 first = cars[0] if cars else CARS['ferrari-812-superfast']
@@ -266,8 +299,6 @@ def register_garage(app, login_required):
                     **picks, cars=cars, stats=_garage_stats(cars), first=first,
                     artwork=list(artwork), guide=guide, engine=ENGINE_STORIES[guide],
                 ))
-            return context
-        return {'saved_car_slugs': set(), 'garage_count': 0, 'driver_dna': None}
 
     def require_car(car_slug):
         if car_slug not in CARS:
@@ -288,13 +319,17 @@ def register_garage(app, login_required):
     def mutate(action, car_slug, *args):
         require_car(car_slug)
         try:
-            action(session['username'], car_slug, *args)
+            result = action(session['username'], car_slug, *args)
         except PermissionError:
             abort(403, description='Please log in with an existing account.')
         except LookupError:
             abort(404, description='This car is not saved in your garage.')
         except ValueError as error:
             abort(400, description=str(error))
+        # A normal form submission (including Accept: */*) still redirects.
+        if result is not None and request.accept_mimetypes.best_match(
+                ('text/html', 'application/json')) == 'application/json':
+            return result
         return redirect(destination(), code=303)
 
     @garage.get('/garage')
@@ -343,6 +378,11 @@ def register_garage(app, login_required):
     @garage.post('/garage/add/<car_slug>')
     @login_required
     def add(car_slug):
+        if 'restore_position' in request.form:
+            position = request.form.get('restore_position', type=int)
+            if position is None or request.form.getlist('restore_position') != [str(position)]:
+                abort(400, description='Choose an available dream rank.')
+            return mutate(current_store().add, car_slug, position)
         return mutate(current_store().add, car_slug)
 
     @garage.post('/garage/remove/<car_slug>')
@@ -363,11 +403,13 @@ def register_garage(app, login_required):
     @login_required
     def compare():
         slugs = request.args.getlist('car')
+        selection = set(slugs)
+        message = 'Choose between 2 and 4 different cars from your garage.'
+        if not 2 <= len(slugs) <= 4 or len(selection) != len(slugs) or not selection.issubset(CARS):
+            abort(400, description=message)
         saved = saved_slugs()
-        owned = set(saved)
-        if (not 2 <= len(slugs) <= 4 or len(set(slugs)) != len(slugs)
-                or any(slug not in owned or slug not in CARS for slug in slugs)):
-            abort(400, description='Choose between 2 and 4 different cars from your garage.')
+        if not selection.issubset(saved):
+            abort(400, description=message)
         cars = [CARS[slug] for slug in slugs]
         metrics = _performance(cars)
         pair = None

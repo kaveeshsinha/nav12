@@ -1054,3 +1054,38 @@
     transform: none;
   }
 }
+
+/* Preserve the chosen car through authentication without making a phone
+   user scroll past a second navigation bar or the quote carousel. */
+.nv-auth-return {min-height: calc(100svh - 74px)}
+.nv-auth-choice {isolation: isolate; justify-content: flex-end; padding: 6%; color: white}
+.nv-auth-choice .nv-auth-back {position: absolute; top: 6%; left: 6%}
+.nv-auth-choice img, .nv-auth-choice::after {
+  position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover;
+}
+.nv-auth-choice::after {
+  content: ""; background: linear-gradient(0deg, #080a0df5, #080a0d00 65%);
+}
+.nv-auth-choice div {font-family: NaV12Header, system-ui, sans-serif}
+.nv-auth-choice span {font-weight: 600; letter-spacing: .18em; text-transform: uppercase; font-size: 13px}
+.nv-auth-choice strong {
+  display: block; margin-top: 8px; font-size: clamp(38px, 4.5vw, 84px);
+  font-weight: 520; letter-spacing: -.055em; line-height: 1.04; text-wrap: balance;
+}
+@media (max-width: 980px) {
+  .nv-auth-return {display: block; min-height: 0}
+  .nv-auth-choice {min-height: 0; height: clamp(132px, 23svh, 230px); padding: 18px 6%}
+  .nv-auth-choice::after {
+    background: linear-gradient(25deg, #0b0e10f5, transparent 75%), linear-gradient(0deg, #0b0e10, transparent 36%);
+  }
+  .nv-auth-choice span {font-size: 10px}
+  .nv-auth-choice strong {margin-top: 4px; font-size: clamp(25px, 7vw, 36px)}
+  .nv-auth-return .nv-auth-stage {padding: 0 5% 24px}
+  .nv-auth-return .nv-auth-card {padding: 12px 20px 18px}
+  .nv-auth-return .nv-auth-tabs {margin-bottom: 18px}
+  .nv-auth-return :is(.nv-auth-card-brand,.panel-foot,.nv-auth-back) {display: none}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nv-auth-choice img {animation: nv-auth-settle 1.1s cubic-bezier(.22,.8,.23,1)}
+  @keyframes nv-auth-settle {from {transform: scale(1.045)}}
+}

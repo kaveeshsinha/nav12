@@ -234,7 +234,7 @@ with sync_playwright() as p:
     plain.goto(BASE+'/brands/lotus')
     expect(plain.locator('.ms-era:visible')).to_have_count(5)
     expect(plain.locator('.ms-layout:visible')).to_have_count(2)
-    expect(plain.locator('.ms-model a[href="/login?next=/brands/lotus"]')).to_have_count(2)
+    expect(plain.locator('.ms-model a[href^="/login?next=/brands/lotus%23save-"]')).to_have_count(2)
     no_overflow(plain,'Lotus without JavaScript')
     passed('Guest history, engineering and save links work without JavaScript')
     plain.goto(BASE+'/collection')
@@ -262,6 +262,7 @@ with sync_playwright() as p:
     cdp=context.new_cdp_session(page);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4});page.goto(BASE+'/collection');open_brands(page);start=time.perf_counter();page.locator('.nv-brands-dropdown [data-brand-link]').nth(1).hover();page.locator('#nav-brands-lamborghini').wait_for(state='visible');report['preview_4x_cpu_ms']=round((time.perf_counter()-start)*1000,1);cdp.send('Emulation.setCPUThrottlingRate',{'rate':1})
     passed('Preview responds under 4x CPU throttle; measured host timing recorded')
     page.goto(BASE+'/dashboard')
+    page.locator('.nv-profile summary').click()
     page.locator('form[action="/logout"] button').click()
     page.goto(BASE+'/dashboard')
     assert page.url == BASE+'/login'
@@ -329,13 +330,14 @@ with sync_playwright() as p:
     filtered = '/collection?q=812&brand=ferrari'
     page.goto(BASE+filtered)
     assert page.url == BASE+filtered
+    save_target = filtered + '#save-ferrari-812-superfast'
     page.get_by_role('link', name='Log in to save 812 Superfast to your garage').click()
     login = urlsplit(page.url)
-    assert login.path == '/login' and parse_qs(login.query) == {'next': [filtered]}
+    assert login.path == '/login' and parse_qs(login.query) == {'next': [save_target]}
     page.locator('[name=username]').fill(username)
     page.locator('[name=password]').fill('Disposable-review-2026')
     page.locator('.account-form button[type=submit]').click()
-    assert page.url == BASE+filtered
+    assert page.url == BASE+save_target
     assert page.locator('form[action="/garage/add/ferrari-812-superfast"]').is_visible()
     passed('Logout protects the dashboard, and guest save restores collection filters after login')
     for name in ('firefox','webkit'):

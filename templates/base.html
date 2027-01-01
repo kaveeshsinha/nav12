@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  {% include 'collection/motion.html' %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · NaV12</title>
   <meta name="description" content="{% block meta_description %}NaV12: manufacturer-sourced car specifications, verified automotive founder quotes, an interactive V12 engine study, and your personal dream-car garage.{% endblock %}">
@@ -13,28 +14,54 @@
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   {% block head_extra %}<link rel="stylesheet" href="{{ url_for('static', filename='recovery.css') }}">{% endblock %}
   {% if session.get('username') or request.blueprint == 'collection' %}<link rel="stylesheet" href="{{ url_for('static', filename='garage/garage.css') }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='navigation.css') }}">
+  {% if request.endpoint in ('dashboard', 'collection.index', 'collection.brand', 'collection.car', 'collection.engine') %}
+  {# Register pagereveal before the first paint. Other pages only need CSS. #}
+  <script defer blocking="render" src="{{ url_for('static', filename='collection/motion.js') }}"></script>
+  {% endif %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
-  <header class="site-header">
-    <a class="logo" href="{{ url_for('index') }}">NaV<span>12</span></a>
+  {% set member = session.get('username') %}
+  {% set engines_page = request.endpoint in ('collection.engines', 'collection.engine') %}
+  <header class="site-header" id="nv-header">
+    <a class="logo" href="{{ url_for('dashboard' if member else 'index') }}" aria-label="NaV12 {{ 'dashboard' if member else 'home' }}">NaV<span>12</span></a>
     <nav class="site-nav-wrap" aria-label="Main navigation">
       <div class="site-nav-primary">
-        {% if not session.get('username') %}
+        {% if not member %}
         <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}>Overview</a>
         {% endif %}
-        <a href="{{ catalogue_return or url_for('collection.index') }}" {% if (request.endpoint or '').startswith('collection.') %}aria-current="page"{% endif %}>Collection</a>
-        <a class="engine-nav-link" href="{{ url_for('engine') }}" {% if request.endpoint == 'engine' %}aria-current="page"{% endif %}>Engine study</a>
+        <a href="{{ catalogue_return or url_for('collection.index') }}" {% if request.blueprint == 'collection' and not engines_page %}aria-current="page"{% endif %}>Collection</a>
+        <a href="{{ url_for('collection.engines') }}" {% if engines_page %}aria-current="page"{% endif %}>Engines</a>
         <a href="{{ url_for('quotes_page') }}" {% if request.endpoint == 'quotes_page' %}aria-current="page"{% endif %}>Quotes</a>
       </div>
       <div class="site-nav-account">
-        {% if session.get('username') %}
-        <span class="member-tag">● DRIVER CONNECTED</span>
-        <a class="security-nav-link" href="{{ url_for('recovery.account_security') }}" {% if (request.endpoint or '') in ('recovery.account_security', 'recovery.change_password') %}aria-current="page"{% endif %}>Account security</a>
-        <a class="nv-garage-link" href="{{ url_for('garage.index') }}" {% if (request.endpoint or '').startswith('garage.') %}aria-current="page"{% endif %}>My Garage <span class="nv-garage-count">{{ garage_count }}</span></a>
-        <form method="post" action="{{ url_for('logout') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button class="nav-button" type="submit">Log out</button>
-        </form>
+        {% if member %}
+        <a class="nv-garage-link" href="{{ url_for('garage.index') }}" {% if request.blueprint == 'garage' %}aria-current="page"{% endif %}>My Garage{% if garage_count is not none %} <span class="nv-garage-count">{{ garage_count }}</span>{% endif %}</a>
+        <details class="nv-profile">
+          <summary>
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+            Profile
+            <svg class="nv-chevron" aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg>
+          </summary>
+          <div class="nv-profile-panel">
+            <div class="nv-profile-name">Signed in as <bdi>{{ member }}</bdi></div>
+            <a href="{{ url_for('dashboard') }}" {% if request.endpoint == 'dashboard' %}aria-current="page"{% endif %}>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>
+              Dashboard
+            </a>
+            <a href="{{ url_for('recovery.account_security') }}" {% if request.endpoint in ('recovery.account_security', 'recovery.change_password') %}aria-current="page"{% endif %}>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8.5 11.5l2.5 2.5 4.5-5"/></svg>
+              Account security
+            </a>
+            <form method="post" action="{{ url_for('logout') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>
+                Log out
+              </button>
+            </form>
+          </div>
+        </details>
         {% else %}
         <a class="auth-pill auth-header-login" href="{{ url_for('login', next=auth_next) if auth_next else url_for('login') }}" {% if request.endpoint == 'login' %}aria-current="page"{% endif %}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
@@ -56,7 +83,14 @@
     {% endwith %}
     {% block content %}{% endblock %}
   </main>
-  <footer><span>NaV12 / THE DRIVER'S COLLECTION</span><a href="{{ url_for('collection.credits') }}">Photography credits</a><span>PASSION. PRECISION. PERFORMANCE.</span></footer>
+  <footer><span>NaV12 / THE DRIVER'S COLLECTION</span><a href="{{ url_for('engine') }}">V12 Engine study</a><a href="{{ url_for('collection.credits') }}">Photography credits</a><span>PASSION. PRECISION. PERFORMANCE.</span></footer>
+  {% if member and (request.endpoint == 'dashboard' or request.blueprint in ('collection', 'garage')) %}
+  <script defer src="{{ url_for('static', filename='navigation.js') }}"></script>
+  {% endif %}
+  {% if member and request.endpoint in ('dashboard', 'collection.index', 'collection.car', 'collection.brand', 'collection.engine') %}
+  {% include 'garage/feedback.html' %}
+  <script defer src="{{ url_for('static', filename='garage/favourites.js') }}"></script>
+  {% endif %}
   {% block scripts %}{% endblock %}
 </body>
 </html>

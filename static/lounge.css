@@ -27,7 +27,7 @@
   font-size:13px; font-weight:480; letter-spacing:-.015em
 }
 .dl-utility .nv-search-menu {grid-column:auto}
-.dl-utility .nv-search-menu>summary {min-width:44px; width:44px; justify-content:center; padding:0}
+.dl-utility .nv-search-menu>summary.nv-nav-search {min-width:44px; width:44px; justify-content:center; padding:0}
 .dl-utility .nv-nav-open {background:#181a20}
 .dl .dl-hero {
   isolation:isolate; overflow:hidden; position:relative; display:flex; align-items:center;
@@ -237,7 +237,7 @@
   .dl-utility .nv-explore-nav .nv-nav-track {grid-template-columns:repeat(2,minmax(0,1fr)) 40px; gap:0}
   .dl-utility .nv-search-menu {grid-column:3; grid-row:1/3}
   .dl-utility .nv-explore-menu>summary {font-size:12px; justify-content:space-between; min-height:40px; padding:6px}
-  .dl-utility .nv-search-menu>summary {justify-content:center; width:40px; min-width:40px}
+  .dl-utility .nv-search-menu>summary.nv-nav-search {justify-content:center; width:40px; min-width:40px}
   .dl-utility h1 {font-size:18px; text-align:center}
   .dl .dl-hero {padding:34px var(--edge) 38px; display:grid; min-height:auto; text-align:center}
   .dl-copy {display:contents}

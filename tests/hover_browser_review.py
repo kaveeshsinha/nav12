@@ -23,6 +23,7 @@ def menu_checks(browser):
     page.locator('[name=password]').fill(password)
     page.locator('.account-form button[type=submit]').click()
     page.wait_for_url(BASE + '/dashboard')
+    page.locator('.nv-profile summary').click()
     page.locator('form[action="/logout"] button').click()
     page.wait_for_url(BASE + '/login')
     page.locator('[name=username]').fill(username)

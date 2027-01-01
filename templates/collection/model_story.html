@@ -5,6 +5,7 @@
 {{ super() }}
 <link rel="preload" as="font" href="{{ url_for('static', filename='collection/fonts/inter-latin.woff2') }}" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url_for('static', filename='collection/model_story.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='collection/powertrain.css') }}">
 {% endblock %}
 
 {% macro icon(name) -%}
@@ -36,9 +37,9 @@
 <article id="gallery-content">
   <section id="overview" class="sf-hero" aria-label="{{ brand.name }} {{ car.name }}">
     <nav class="nv-path-line" aria-label="Breadcrumb">
-      {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Your garage</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
+      {% if session.get('username') %}<a href="{{ url_for('dashboard') }}">Dashboard</a>{% else %}<a href="{{ url_for('index') }}">Home</a>{% endif %}
       {{ icon('right') }}<a href="{{ catalogue_return or url_for('collection.index', _anchor='catalogue') }}">{{ 'Results' if catalogue_return else 'Collection' }}</a>
-      {{ icon('right') }}<a href="{{ url_for('collection.brand', brand_slug=brand.slug) }}">{{ brand.name }}</a>
+      {{ icon('right') }}<a href="{{ url_for('collection.brand', brand_slug=brand.slug, _anchor='car-' ~ car.slug if from_brand else none) }}">{{ brand.name }}</a>
     </nav>
     {% block signature %}{% endblock %}
     <div class="sf-intro">
@@ -137,7 +138,7 @@
       </div>
       {% include 'collection/technical_record.html' %}
     </section>
-    {% block compare %}{% endblock %}
+    {% include 'garage/compare_shortcut.html' %}
     <section class="sf-width sf-more">
       <div class="sf-section-head"><h2>Keep exploring</h2><a href="{{ url_for('collection.index', _anchor='catalogue') }}">All cars {{ arrow() }}</a></div>
       <div class="nv-grid">{% for other, reason in related %}{{ card(other, gallery_brands, gallery_assets, reason) }}{% endfor %}</div>

@@ -1,11 +1,4 @@
 {% extends 'collection/model_story.html' %}
-{% block head_extra %}
-{{ super() }}
-<link rel="stylesheet" href="{{ url_for('static', filename='collection/powertrain.css') }}">
-{% endblock %}
-{% block compare %}
-{% include 'garage/compare_shortcut.html' %}
-{% endblock %}
 {% block scripts %}
 {{ super() }}
 <script defer src="{{ url_for('static', filename='collection/powertrain.js') }}"></script>
