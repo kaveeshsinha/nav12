@@ -1,5 +1,5 @@
 /* Each tab highlights the corresponding physical components in the illustration. */
-.rv-engine { padding-top: clamp(64px, 7vw, 136px); }
+.rv-engine { padding-top: var(--chapter); }
 .rv-layout {
   display: grid; grid-template-columns: minmax(365px, 2fr) 3fr;
   column-gap: 5%; align-items: start;
@@ -11,7 +11,7 @@
   font-size: 12px; color: var(--nv-muted); margin: 16px 1.5% 0;
 }
 .rv-drivetrain { display: block; width: 100%; height: auto; overflow: visible; }
-.rv-layout:has(.is-active) [data-part] { cursor: pointer; transition: opacity .38s ease, filter .42s ease; }
+.rv-layout:has(.is-active) [data-part] { cursor: pointer; transition: opacity var(--nv-switch) ease, filter var(--nv-switch) ease; }
 .rv-layout:has(.is-active) [data-part]:not(.is-active) { opacity: .46; }
 .rv-drivetrain [data-part="v12"], .rv-parts [data-component="v12"] { --part: var(--accent); }
 .rv-drivetrain [data-part="battery"], .rv-parts [data-component="battery"] { --part: #8ceccc; }
@@ -25,11 +25,11 @@
 .rv-parts button {
   background: transparent; color: #bdbdc2; padding: 12px 0;
   min-height: 46px; font-size: clamp(13px, 1vw, 17px); font-weight: 540;
-  border: 0; border-bottom: 2px solid transparent; cursor: pointer; transition: color .3s, border-color .3s;
+  border: 0; border-bottom: 2px solid transparent; cursor: pointer; transition: color var(--nv-hover), border-color var(--nv-hover);
 }
 .rv-parts button[aria-selected="true"] { color: var(--part); border-color: var(--part); }
 .rv-parts button:hover { color: white; }
-.rv-detail { padding-top: 26px; }
+.rv-detail { padding-top: 18px; }
 .rv-detail[role=tabpanel] { min-height: 11em; }
 .rv-detail h3 { margin: 0 0 12px; font-size: clamp(22px, 1.9vw, 32px); font-weight: 525; }
 .rv-detail p, .sf-compare p { color: #c2c4c9; font-size: clamp(16px, 1.18vw, 20px); line-height: 1.55; }
@@ -38,14 +38,14 @@
 .rv-guides :is(.sf-text,.nv-engine-links) { margin: 0; }
 .rv-guides .sf-text { color: var(--accent); }
 .sf-compare {
-  margin-top: clamp(58px, 7vw, 108px); padding: 38px 0;
-  border-block: 1px solid var(--nv-line); gap: 24px;
+  margin-top: var(--section); padding: clamp(24px, 2.6vw, 36px) 0;
+  border-block: 1px solid var(--nv-line); gap: 18px;
 }
 .sf section.sf-compare h2 { margin: 0 0 10px; font-size: clamp(30px, 3vw, 52px); }
 .sf-compare :is(a,button) {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   min-height: 48px; border-radius: 9px; border: 0; font: 560 14px var(--nv-font);
-  padding: 12px 22px; cursor: pointer; transition: background .3s;
+  padding: 12px 22px; cursor: pointer; transition: background var(--nv-hover);
 }
 
 @media (max-width: 940px), (max-aspect-ratio: 6/5) {
@@ -60,10 +60,9 @@
 .sf-compare :is(a,button) { color: #151410; background: var(--accent); }
 .sf-compare :is(a,button):hover { background: color-mix(in srgb, var(--accent), white 30%); }
 @media (max-width: 580px) {
-  .rv-map figcaption { font-size: 11px; }
   .rv-guides .nv-engine-links { gap: 6px; }
   .rv-guides .nv-engine-links a { padding-inline: 12px; gap: 6px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .rv-detail[role="tabpanel"] { animation: sf-enter .44s var(--settle); }
+  .rv-detail[role="tabpanel"] { animation: sf-enter var(--nv-switch) var(--settle); }
 }

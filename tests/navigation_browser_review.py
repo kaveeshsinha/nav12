@@ -86,15 +86,18 @@ def check_navigation(page, label):
     for index, expected in enumerate(LABELS):
         assert expected in summaries.nth(index).inner_text(), (label, index)
     boxes = summaries.evaluate_all('items => items.map(e => e.getBoundingClientRect().toJSON())')
-    # The dashboard has a compact two-row layout with Search spanning both
-    # rows on the right. Other mobile pages place Search on its own row.
+    # The dashboard and catalogue reserve the right column for Search.
     dashboard = page.locator('[data-lounge]').count() > 0
     columns = 2 if page.viewport_size['width'] <= (775 if dashboard else 850) else len(boxes)
-    if dashboard and columns == 2:
+    if columns == 2 and (dashboard or page.locator('body.nv-index').count()):
         search = boxes.pop()
         assert all(box['right'] <= search['left'] + 1 for box in boxes), (label, boxes, search)
-        assert abs(search['top'] - boxes[0]['top']) <= 1, label
-        assert abs(search['bottom'] - boxes[-1]['bottom']) <= 1, label
+        if dashboard:
+            assert abs(search['top'] - boxes[0]['top']) <= 1, label
+            assert abs(search['bottom'] - boxes[-1]['bottom']) <= 1, label
+        else:
+            assert min(search['height'], search['width']) >= 44, label
+            assert abs(search['top'] + search['bottom'] - boxes[0]['top'] - boxes[-1]['bottom']) <= 2, label
     for start in range(0, len(boxes), columns):
         row = boxes[start:start + columns]
         assert max(box['y'] for box in row) - min(box['y'] for box in row) <= 2, (label, boxes)

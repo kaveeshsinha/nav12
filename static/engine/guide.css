@@ -3,21 +3,21 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 .engine-guide #gallery-content {margin-inline: var(--inset)}
 .eg-studio {
   position: relative; isolation: isolate; overflow: hidden;
-  margin-inline: calc(-1 * var(--inset)); padding: 0 var(--inset) 20px;
+  margin-inline: calc(-1 * var(--inset)); padding: 0 var(--inset) 16px;
   border-bottom: 1px solid var(--nv-line);
   background: radial-gradient(ellipse at 78% 43%, color-mix(in srgb, var(--signal) 23%, #090a0b) 0%, color-mix(in srgb, var(--signal) 6%, #090a0b) 31%, transparent 60%), #090a0b;
 }
-.engine-guide .nv-path-line {position: relative; inset: auto; margin: 0; padding-top: 22px; font-size: 11px; color: #aaa9ad}
+.engine-guide .nv-path-line {position: relative; inset: auto; margin: 0; padding-top: 16px; font-size: 13px; color: #c6c6ca}
 .eg-show {
   display: grid; align-items: center; grid-template-columns: 38% 62%;
-  align-content: center; min-height: clamp(500px, 100svh - 275px, min(53vw, 850px));
-  padding: clamp(30px, 5vh, 76px) 0; position: relative;
+  align-content: center; min-height: clamp(420px, 100svh - 272px, min(48vw, 740px));
+  padding: clamp(24px, 3.5svh, 56px) 0; position: relative;
 }
 .eg-title, .eg-intro {grid-column: 1; position: relative; z-index: 1}
 .eg-title {align-self: end}
-.eg-intro {align-self: start; margin-top: clamp(24px, 4vh, 52px)}
+.eg-intro {align-self: start; margin-top: clamp(20px, 3svh, 40px)}
 .engine-guide .eg-tag {
-  color: #f3eef0; font-size: clamp(10px, .8vw, 14px); letter-spacing: .19em;
+  color: #f3eef0; font-size: clamp(12px, .91vw, 15px); letter-spacing: .13em;
   line-height: 1.4; font-weight: 630; display: inline-flex; align-items: center;
   text-transform: uppercase; gap: 12px;
 }
@@ -27,21 +27,24 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 }
 .eg-tag svg {color: var(--signal)}
 .engine-guide a.eg-tag:hover, .engine-guide .eg-more:hover, .engine-guide .eg-next:hover {color: var(--signal)}
-.engine-guide h1 {margin: clamp(21px, 2vw, 36px) 0 0 -.04em; font-size: clamp(29px, 3.14vw, 56px); letter-spacing: -.06em; font-weight: 490}
+.engine-guide h1 {margin: clamp(14px, 1.4vw, 26px) 0 0 -.04em; font-size: clamp(29px, 3.14vw, 56px); letter-spacing: -.06em; font-weight: 490}
 .engine-guide h1 strong {
-  display: block; font-size: clamp(136px, min(16vw, 25svh), 300px);
+  display: block; font-size: clamp(116px, min(15vw, 22svh), 248px);
   letter-spacing: -.095em; margin: .042em 0 0 -.045em; font-weight: 690; line-height: .89;
   color: transparent; background: linear-gradient(168deg, white 28%, #dcdbde 55%, #8e9096 88%);
   background-clip: text;
 }
-.engine-guide h1 .eg-long {font-size: clamp(80px, 12vw, 214px); letter-spacing: -.083em}
-[data-guide="w16"] h1 strong, [data-guide="w12"] h1 strong {font-size: clamp(112px, 14.6vw, 258px)}
+.engine-guide h1 .eg-long {font-size: clamp(72px, min(11.8vw, 19svh), 195px); letter-spacing: -.083em}
+[data-guide="w16"] h1 strong, [data-guide="w12"] h1 strong {font-size: clamp(110px, min(14.6vw, 22svh), 230px)}
 [data-guide="v10"] h1 strong, [data-guide="v8"] h1 strong {transform: skew(-8deg); width: fit-content; padding-right: .1em}
 [data-guide="v12"] h1 strong, [data-guide="w12"] h1 strong, [data-guide="naturally-aspirated"] h1 strong {
   font-family: Georgia, "Times New Roman", serif; font-weight: 500; letter-spacing: -.085em; padding-right: .08em;
 }
-.engine-guide .eg-caption p {color: #c1bfc4; font-size: clamp(15px, 1.18vw, 21px); line-height: 1.55; letter-spacing: -.02em}
-.eg-caption {max-width: 25em; margin-top: 21px; min-height: 4.8em; font-size: clamp(15px, 1.18vw, 21px)}
+.engine-guide .eg-caption p {color: #d1d0d6; font-size: clamp(16px, 1.18vw, 20px); line-height: 1.5; letter-spacing: -.02em}
+/* Size to the longest explanation so changing views never moves the throttle. */
+.eg-caption {display: grid; max-width: 26em; margin-top: 17px}
+.eg-caption p {grid-area: 1 / 1}
+.engine-guide .eg-caption p[hidden] {display: block!important; visibility: hidden}
 .engine-guide .eg-fallback {display: inline-block; margin-top: 18px; color: white}
 .eg-object {position: absolute; inset: -3% -4% 0 36%; isolation: isolate; user-select: none}
 .eg-object::before, .eg-object::after {
@@ -59,29 +62,48 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 #eg-model {cursor: grab; touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent}
 #eg-model:active {cursor: grabbing}
 #eg-model:focus-visible {outline: 1px solid var(--signal); outline-offset: -6px}
-.eg-tools {display: flex; align-items: center; gap: 12px; position: absolute; bottom: 5%; right: 6%; color: #d3cdd0; font-size: 12px}
+.eg-tools {display: flex; align-items: center; gap: 12px; position: absolute; bottom: 5%; right: 6%; color: #d3cdd0; font-size: 13px}
 .engine-guide .eg-round {
   border-radius: 50%; background: #19191c99; color: white; width: 44px; height: 44px;
   padding: 0; flex: none; display: grid; place-items: center; border: 1px solid #ffffff40;
-  transition: background .22s, transform .3s var(--settle);
+  transition: background var(--nv-hover, 210ms), transform var(--nv-hover, 210ms) var(--nv-ease);
 }
 .engine-guide .eg-play {background: white; border: none; color: #111; width: 52px; height: 52px}
-.engine-guide .eg-round:hover {background: #38383c; transform: scale(1.05)}
-.engine-guide .eg-play:hover {background: #ddd}
+@media (hover: hover) {
+  .engine-guide .eg-round:hover {background: #38383c; transform: scale(1.045)}
+  .engine-guide .eg-play:hover {background: #ddd}
+}
+.engine-guide :is(.eg-round, .eg-modes button, .eg-banks button):active {
+  transform: scale(.95); transition-duration: var(--nv-press, 130ms);
+}
 .eg-play[data-running] .eg-run, .eg-play:not([data-running]) .eg-hold {display: none}
 .eg-modes {
-  border: 1px solid #ffffff2e; background: #ffffff0a; border-radius: 32px;
-  padding: 4px; display: flex; width: fit-content; max-width: 100%;
+  position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(3, 1fr);
+  border: 1px solid #ffffff2e; background: #101216b3; border-radius: 32px;
+  padding: 4px; width: min(100%, 400px);
 }
 .eg-modes button {
-  color: #c4c2c5; border-radius: 30px; border: none; padding: 0 clamp(14px, 1.5vw, 28px);
-  background: transparent; font-size: clamp(13px, .98vw, 17px); font-weight: 550;
-  letter-spacing: -.018em; min-height: 42px; transition: background .28s, color .28s;
+  min-width: 0; min-height: 44px; padding: 0; color: #c5c7cd; background: none;
+  border: none; border-radius: 30px; font-size: clamp(13px, 1vw, 16px); font-weight: 540;
+  letter-spacing: -.016em; cursor: pointer;
+  transition: color var(--nv-hover, 210ms), transform var(--nv-press, 130ms);
 }
 .eg-modes button:hover {color: white}
-.eg-modes [aria-pressed=true] {color: #111!important; background: #f8f8f8}
+.eg-modes [aria-pressed=true] {background: #303439; color: white}
+@supports selector(:has(*)) {
+  .eg-modes::before {
+    content: ''; position: absolute; z-index: -1; inset: 4px auto 4px 4px;
+    width: calc((100% - 8px) / 3); border-radius: inherit; pointer-events: none;
+    background: linear-gradient(170deg, #ffffff1f, transparent), color-mix(in srgb, var(--signal) 18%, #121417);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 45%, transparent), 0 2px 8px #0004;
+    transition: transform var(--nv-switch, 300ms) var(--nv-ease);
+  }
+  .eg-modes:has([data-view=cutaway][aria-pressed=true])::before {transform: translateX(100%)}
+  .eg-modes:has([data-view=exploded][aria-pressed=true])::before {transform: translateX(200%)}
+  .eg-modes [aria-pressed=true] {background: none; text-shadow: 0 1px 2px #0003; font-weight: 640}
+}
 .eg-controls, .eg-time {display: flex; align-items: center; gap: clamp(18px, 2vw, 44px); font-variant-numeric: tabular-nums}
-.eg-controls {padding: 30px 0 22px; border-top: 1px solid #ffffff2b}
+.eg-controls {padding: 21px 0 18px; border-top: 1px solid #ffffff2b}
 .eg-readout {font-size: clamp(28px, 2.9vw, 52px); font-weight: 530; letter-spacing: -.065em; line-height: 1; min-width: 3.38em}
 .eg-readout small {font-size: 12px; color: #c4c3c7; letter-spacing: .06em; text-transform: uppercase}
 .eg-scale {flex: 1; position: relative}
@@ -89,7 +111,7 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
   position: absolute; inset: 3px 7px auto; height: 7px; content: ''; pointer-events: none;
   background: repeating-linear-gradient(90deg, #fff5 0 1px, transparent 1px 2.5%);
 }
-.eg-scale > div {position: absolute; inset: auto 0 -9px; display: flex; justify-content: space-between; font-size: 10px; color: #b6b6bb; pointer-events: none}
+.eg-scale > div {position: absolute; inset: auto 0 -11px; display: flex; justify-content: space-between; font-size: 12px; color: #c7c8ce; pointer-events: none}
 .engine-guide input[type=range] {
   display: block; appearance: none; cursor: pointer; width: 100%; height: 44px;
   margin: 0; border: 0; border-radius: 0; padding: 0;
@@ -104,16 +126,16 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 .eg-rate span {display: block}
 .engine-guide .eg-next {border-left: 1px solid #fff3; padding-left: 3vw; font-size: 14px; font-weight: 550}
 .eg-next span {color: var(--signal); margin-left: 6px; font-size: 20px}
-.engine-guide #eg-speed {font-size: 11px; color: #a6a5ae}
+.engine-guide #eg-speed {font-size: 12px; line-height: 1.4; color: #bbbac2}
 .eg-cycle, .eg-reference {
   display: grid; grid-template-columns: 44% 52%; justify-content: space-between;
-  align-items: center; padding-block: clamp(64px, 8vw, 144px);
+  align-items: center; padding-block: clamp(40px, 4.8vw, 86px);
 }
-.eg-cycle {grid-template-rows: auto auto; row-gap: 36px; align-content: center}
+.eg-cycle {grid-template-rows: auto auto; row-gap: 24px; align-content: center}
 .eg-heading {align-self: end}
 .engine-guide h2:is(#eg-cycle-title, #eg-reference-title) {
-  font-size: clamp(45px, 5vw, 98px); letter-spacing: -.062em; font-weight: 550;
-  line-height: 1; margin: 22px 0;
+  font-size: clamp(42px, 4.5vw, 76px); letter-spacing: -.062em; font-weight: 550;
+  line-height: 1.04; margin: 14px 0;
 }
 .engine-guide :is(.eg-heading, .eg-reference) h2+p {max-width: 30em; font-size: clamp(16px, 1.32vw, 23px); letter-spacing: -.018em; line-height: 1.6}
 .eg-cut {
@@ -126,10 +148,10 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 .eg-time .eg-play {height: 44px; width: 44px}
 .eg-time span {font-size: 14px; width: 4em; text-align: right}
 .eg-steps {align-self: start; padding: 0; list-style: none; margin: 0}
-.eg-steps li {border-top: 1px solid var(--nv-line); padding-bottom: 18px}
+.eg-steps li {border-top: 1px solid var(--nv-line); padding-bottom: 12px}
 .eg-key {
   position: absolute; bottom: 7%; left: 8%; display: flex; align-items: center; gap: 16px;
-  font-size: clamp(10px, .86vw, 14px); color: #ddd; pointer-events: none;
+  font-size: clamp(12px, .94vw, 15px); color: #ddd; pointer-events: none;
 }
 .eg-key span::before {content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin: 0 6px 1px 0; background: var(--tone)}
 .eg-steps li:first-child, .eg-key span:first-child, .eg-banks [data-phase="0"] {--tone: #7dceff}
@@ -153,12 +175,12 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 .eg-reference img {object-position: 57% center}
 .eg-reference figcaption {
   position: absolute; inset: auto 0 0; padding: 38px 18px 14px;
-  background: linear-gradient(transparent, #000c); font-size: 11px; border-radius: 0 0 22px 22px;
+  background: linear-gradient(transparent, #000c); font-size: 12px; border-radius: 0 0 22px 22px;
 }
 .eg-reference figcaption a:hover, .engine-guide a.eg-source:hover {text-decoration: underline}
 .eg-compare {
   display: grid; grid-template-columns: 42% 54%; gap: 4%; align-items: start;
-  border-top: 1px solid var(--nv-line); padding-block: clamp(38px, 5vw, 90px);
+  border-top: 1px solid var(--nv-line); padding-block: clamp(30px, 3.8vw, 68px);
 }
 .eg-compare .nv-kicker {color: var(--signal); margin-bottom: 14px}
 .eg-compare p {max-width: 58ch; line-height: 1.7}
@@ -171,7 +193,7 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 [data-layout^="w"] .eg-banks > div:nth-child(even) {margin-left: 19px}
 [data-layout^="w"] .eg-banks > div:nth-child(3) {margin-top: 6px}
 .eg-banks button {
-  width: 40px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: none;
+  width: 44px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: none;
   padding: 0; border: 0; color: var(--tone); transition: color .16s;
 }
 .eg-banks button::before {
@@ -180,13 +202,18 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
   box-shadow: 0 0 0 1px currentColor, 0 0 0 4px #252830;
 }
 .eg-banks button:hover::before, .eg-banks [aria-pressed=true]::before {outline: 2px solid white; outline-offset: 4px}
-.eg-reference dl {margin: 26px 0; display: flex; gap: 10%}
-.eg-reference dt {font-size: 12px; color: var(--nv-muted)}
+.eg-reference dl {margin: 20px 0; display: flex; gap: 8%}
+.eg-reference dt {font-size: 13px; color: var(--nv-muted)}
 .eg-reference dd {margin: 0; font-size: clamp(16px, 1.4vw, 24px); font-weight: 540; letter-spacing: -.035em}
 .engine-guide .eg-more {font-weight: 580; font-size: 16px}
-.engine-guide .eg-source {color: #b9bbc0; font-size: 12px; margin-top: 20px; display: flex; align-items: center; gap: 6px; width: fit-content}
+.engine-guide .eg-source {color: #b9bbc0; font-size: 13px; margin-top: 12px; display: flex; align-items: center; gap: 6px; width: fit-content}
 .eg-explore {border-top: 1px solid var(--nv-line)}
-.engine-guide .nv-engine-next {margin-bottom: 80px}
+.engine-guide .nv-engine-matches {padding-top: clamp(28px, 3vw, 54px)}
+.engine-guide .nv-engine-next {margin-block: 36px 44px; padding-top: 28px}
+.engine-guide .nv-engine-next a {font-size: 14px; min-height: 44px; align-items: center}
+.engine-guide :is(.eg-more, .eg-next, .eg-tag, .nv-engine-next a) {
+  transition: color var(--nv-hover, 210ms), border-color var(--nv-hover, 210ms);
+}
 @media (max-width: 1050px) {
   .eg-show {grid-template-columns: 43% 57%}
   .eg-object {left: 40%}
@@ -196,78 +223,88 @@ body.engine-guide {--inset: max(6vw, (100vw - 1580px) / 2); --signal: #b4c1d2}
 }
 @media (max-width: 840px), (max-aspect-ratio: 10/11) {
   .eg-studio {background: radial-gradient(ellipse 95% 34% at 65% 44%, color-mix(in srgb, var(--signal) 24%, #090a0b), transparent), #090a0b}
-  .engine-guide .nv-path-line {padding-top: 14px; font-size: 10px}
-  .eg-show {display: flex; flex-direction: column; align-items: stretch; padding: 25px 0 15px; min-height: 0}
+  .engine-guide .nv-path-line {padding-top: 11px; font-size: 12px}
+  .eg-show {display: flex; flex-direction: column; align-items: stretch; padding: 14px 0 12px; min-height: 0}
   .eg-title {align-self: stretch; text-align: center}
-  .engine-guide h1 {font-size: clamp(20px, 5.3vw, 40px); margin: 10px 0 0}
-  .engine-guide h1 .eg-long {font-size: clamp(64px, 21vw, 138px)}
-  [data-guide="w16"] h1 strong, [data-guide="w12"] h1 strong {font-size: clamp(78px, 22vw, 148px)}
+  .engine-guide h1 {font-size: clamp(20px, 5.3vw, 40px); margin: 7px 0 0}
+  .engine-guide h1 .eg-long {font-size: clamp(48px, 16vw, 110px)}
+  [data-guide="w16"] h1 strong, [data-guide="w12"] h1 strong {font-size: clamp(55px, 17vw, 120px)}
   [data-guide="v10"] h1 strong, [data-guide="v8"] h1 strong {width: auto; padding: 0}
   .eg-compare {grid-template-columns: 100%; gap: 0}
   .eg-compare p {font-size: 14px}
   .eg-trace {padding-top: 12px; margin-top: 9px}
-  .eg-trace > div:first-child, .eg-trace [data-follow] {font-size: 11px}
+  .eg-trace > div:first-child, .eg-trace [data-follow] {font-size: 12px}
   .eg-banks {margin-top: 6px}
-  .eg-banks button {width: 36px; height: 32px}
+  .eg-banks button {width: min(44px, 13vw); height: 40px}
   .eg-banks button::before {width: 16px; height: 16px}
-  .engine-guide h1 strong {margin: .05em 0 0 -.06em; font-size: clamp(84px, 22vw, 150px)}
-  .engine-guide .eg-tag {font-size: 10px; gap: 9px}
+  .engine-guide h1 strong {margin: .05em 0 0 -.06em; font-size: clamp(55px, 17vw, 120px)}
+  .engine-guide .eg-tag {font-size: 12px; gap: 8px; letter-spacing: .11em}
   .eg-tag::before {width: 21px; height: 9px}
   .eg-intro {align-self: stretch; margin: 8px 0 0; text-align: center}
-  .eg-object {position: relative; inset: auto; margin: -14px -5vw -2px; height: min(78vw, 50svh, 540px); min-height: 235px}
+  .eg-object {position: relative; inset: auto; margin: -9px -5vw -2px; height: min(75vw, 33svh, 450px); min-height: 202px}
   .eg-dial {height: 103%; top: 56%}
-  .engine-guide .eg-tools {right: 2%; bottom: 2%; font-size: 10px; gap: 6px}
+  .engine-guide .eg-tools {right: 2%; bottom: 2%; font-size: 12px; gap: 6px}
   .engine-guide .eg-tools span {display: none}
   .engine-guide .eg-tools {width: 96%; justify-content: space-between; pointer-events: none}
   .engine-guide .eg-tools button {pointer-events: auto; margin-left: auto}
   .eg-key[hidden] + .eg-tools span {display: block; margin-left: 3%; color: #b8b8bd}
-  .eg-key {left: 5%; bottom: 6%; gap: 9px; font-size: 10px}
+  .eg-key {left: 5%; bottom: 6%; gap: 9px; font-size: 12px}
   .eg-key span::before {margin-right: 4px}
   .engine-guide .eg-modes {margin: auto; width: min(100%, 410px)}
-  .eg-modes button {padding-inline: 0; flex: 1; font-size: 13px}
-  .engine-guide .eg-caption {margin: 14px auto 0; min-height: 4.1em; max-width: 34em}
-  .engine-guide .eg-caption p {font-size: 14px; line-height: 1.45}
-  .eg-controls {display: grid; grid-template-columns: auto auto 1fr; column-gap: 14px; padding: 15px 0 10px; row-gap: 12px}
+  .eg-modes button {font-size: clamp(13px, 3.55vw, 16px)}
+  .engine-guide .eg-caption {margin: 11px auto 0; max-width: 34em}
+  .engine-guide .eg-caption p {font-size: 15px; line-height: 1.4}
+  .eg-controls {display: grid; grid-template-columns: auto auto 1fr; column-gap: 13px; padding: 10px 0 2px; row-gap: 7px}
   .engine-guide .eg-readout {font-size: 25px; min-width: 3.7em}
-  .eg-readout small {font-size: 10px}
+  .eg-readout small {font-size: 11px}
   .engine-guide .eg-play {width: 44px; height: 44px}
-  .engine-guide .eg-rate {grid-column: 1/3; width: max-content; font-size: 11px; white-space: nowrap}
-  .eg-rate strong {font-size: 13px}
+  .engine-guide .eg-rate {grid-column: 1/3; width: max-content; font-size: 12px; white-space: nowrap}
+  .eg-rate strong {font-size: 14px}
   .eg-rate span {display: inline}
-  .engine-guide .eg-next {padding: 0; border: 0; justify-self: end; font-size: 11px; white-space: nowrap}
+  .engine-guide .eg-next {padding: 0; border: 0; justify-self: end; font-size: 13px; white-space: nowrap; min-height: 44px; display: flex; align-items: center}
   .eg-next span {font-size: 14px}
-  .engine-guide #eg-speed {font-size: 10px; text-align: center}
-  .eg-cycle, .eg-reference {display: flex; flex-direction: column; gap: 26px; padding-block: 52px; align-items: stretch}
+  .engine-guide #eg-speed {text-align: center; text-wrap: balance}
+  .eg-cycle, .eg-reference {display: flex; flex-direction: column; gap: 18px; padding-block: 34px; align-items: stretch}
   .eg-cut {padding: 8px; border-radius: 20px}
-  .eg-section {max-height: max(255px, 45svh)}
-  .engine-guide :is(#eg-cycle-title, #eg-reference-title) {margin: 14px 0 16px; font-size: clamp(35px, 10vw, 64px)}
-  .eg-reference figure {min-height: 0; aspect-ratio: 1.35}
-  .eg-steps:has([aria-pressed]) {width: 100%; position: relative; display: flex; gap: 12px; justify-content: space-between; min-height: 146px}
+  .eg-section {max-height: clamp(230px, 36svh, 380px)}
+  .engine-guide :is(#eg-cycle-title, #eg-reference-title) {margin: 10px 0 12px; font-size: clamp(32px, 9vw, 52px)}
+  .eg-reference figure {min-height: 0; aspect-ratio: 1.56}
+  .eg-steps:has([aria-pressed]) {width: 100%; position: relative; display: flex; gap: 6px; justify-content: space-between; min-height: 132px}
   .eg-steps:has([aria-pressed]) li {border: 0; padding: 0}
-  .eg-steps [aria-pressed] {font-size: clamp(12px, 3.5vw, 19px); display: grid; gap: 4px; padding: 0 0 10px; min-height: 48px}
+  .eg-steps [aria-pressed] {font-size: clamp(13px, 3.55vw, 19px); display: grid; gap: 4px; padding: 0 0 10px; min-height: 48px}
   .eg-steps [aria-pressed=true] {border-bottom: 2px solid var(--tone)}
   .eg-steps [aria-pressed=false]+p {display: none}
-  .eg-steps [aria-pressed=true]+p {position: absolute; top: 68px; left: 0; padding-left: 0}
+  .eg-steps [aria-pressed=true]+p {position: absolute; top: 60px; left: 0; padding-left: 0}
   .eg-steps li {padding-bottom: 12px}
   .eg-steps button {padding-block: 8px}
 }
 @media (max-width: 380px) {
-  .engine-guide .eg-next {font-size: 10px}
-  .eg-key {gap: 6px; left: 3%; font-size: 9px}
+  .engine-guide .eg-next {font-size: 12px}
+  .eg-key {gap: 6px; left: 3%; font-size: 11px}
+  .engine-guide .eg-caption p {font-size: 14px}
   .eg-controls {column-gap: 8px}
-  .engine-guide .eg-rate {font-size: 10px}
-  .eg-rate strong {font-size: 11px}
+  .engine-guide .eg-rate {font-size: 11px}
+  .eg-rate strong {font-size: 13px}
+}
+@media (max-width: 350px) {
+  .engine-guide .eg-rate {max-width: 150px; white-space: normal; text-align: left}
+  .eg-key {display: grid; grid-template-columns: auto auto; gap: 0 10px; bottom: 3%}
+  .eg-steps [aria-pressed] {font-size: 12px}
+  .eg-steps:has([aria-pressed]) {min-height: 148px}
 }
 @media (prefers-reduced-motion: no-preference) {
-  .eg-title, .eg-intro, .eg-object {animation: eg-enter 1.15s var(--settle) both}
-  .eg-object {animation-delay: .08s}
-  .eg-intro {animation-delay: .19s}
-  @keyframes eg-enter {from {opacity: 0; transform: translateY(18px)}}
+  .eg-object {animation: eg-enter var(--nv-hero, 820ms) var(--nv-ease) backwards}
+  .eg-title, .eg-intro {animation: eg-enter 580ms var(--nv-ease) backwards}
+  .eg-intro {animation-delay: 90ms}
+  .eg-caption p:not([hidden]) {animation: eg-caption var(--nv-switch, 300ms) var(--nv-ease) backwards}
+  @keyframes eg-enter {from {opacity: 0; transform: translateY(13px)}}
+  @keyframes eg-caption {from {opacity: .3; transform: translateY(4px)}}
 }
 @media (prefers-reduced-motion: reduce) {
   .engine-guide *, .engine-guide *::before, .engine-guide *::after {transition: none!important; animation: none!important}
 }
 @media (forced-colors: active) {
   .engine-guide h1 strong {color: CanvasText}
+  .eg-modes [aria-pressed=true] {outline: 2px solid Highlight; outline-offset: -2px}
   .engine-guide input[type=range] {appearance: auto}
 }

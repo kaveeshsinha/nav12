@@ -13,6 +13,7 @@
     const compact = matchMedia('(max-width: 840px)');
     const fitFilters = () => { filters.open = !compact.matches; };
     fitFilters();
+    filters.addEventListener('click', () => filters.classList.add('is-ready'), {once:true});
     compact.addEventListener('change', fitFilters);
   }
   const panelFor = row => row.querySelector('.nv-brand-preview');
@@ -309,7 +310,7 @@
       cancelClose();
       closeTimer = setTimeout(() => {
         if (!nav.matches(':hover') && !nav.contains(document.activeElement)) close();
-      }, 260);
+      }, 160);
     });
     nav.addEventListener('focusout', () => {
       setTimeout(() => { if (!nav.contains(document.activeElement)) close(); }, 0);
